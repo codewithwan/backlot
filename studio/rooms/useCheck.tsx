@@ -1,0 +1,125 @@
+/** What was put up for somebody to look at: look, say "Good" or what is not right yet, and the next one comes. Nothing else has to be known here.
+    A Studio with things of its own kind says how it shows and names them. */
+import { Fragment, type ReactNode, useState } from 'react'
+import type { Card, Verdict } from '../../deeds/review'
+import { act } from '../client'
+import { Badge, Btn, Empty, Note } from '../parts/Btn'
+import { Seg } from '../parts/Chips'
+import { Group } from '../parts/Groups'
+import { List } from '../parts/List'
+import { TextArea } from '../parts/Text'
+
+const STATE: Record<Verdict, string> = { open: 'To look at', again: 'Not yet', good: 'Good' }
+/** The game itself, or a picture. Null for a thing of the Studio. */
+const plain = (what: string) =>
+  what === 'play' ? (
+    <div className="s-play">
+      <iframe title="The game" src="/" style={{ width: '100%', height: '100%' }} />
+    </div>
+  ) : what.endsWith('.png') ? (
+    <div className="s-play">
+      <img src={`/__backlot/picture?file=${encodeURIComponent(what)}`} alt="What it looks like" />
+    </div>
+  ) : null
+const day = (at: string) =>
+  new Date(at).toLocaleString('en', {
+    ...{ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
+  })
+type SayIt = (state: Verdict, words: string) => Promise<void>
+function Judge({ card, say }: { card: Card; say: SayIt }) {
+  const [words, set] = useState('')
+  return (
+    <>
+      <Group id="check/note" name="What to look at">
+        <Note>{card.note || (card.asked ? 'A remark of your own.' : 'Nothing was said about it.')}</Note>
+        <Badge how={card.state === 'open' ? undefined : card.state === 'good' ? 'good' : 'bad'}>
+          {STATE[card.state]}
+        </Badge>
+      </Group>
+      <Group id="check/say" name="What do you say">
+        <Btn wide kind="main" press={() => void say('good', words)}>
+          Good
+        </Btn>
+        <TextArea
+          aria-label="What is not right yet"
+          placeholder="What is not right yet?"
+          rows={4}
+          value={words}
+          onChange={(e) => set(e.target.value)}
+        />
+        <Btn wide off={!words.trim()} press={() => void say('again', words)}>
+          Not yet
+        </Btn>
+      </Group>
+      {(card.words || card.before) && (
+        <Group id="check/before" name="Said so far">
+          {card.words && <Note>{`${day(card.said ?? card.at)}: ${card.words}`}</Note>}
+          {card.before?.map((b) => (
+            <Note
+              key={b.said}
+            >{`${day(b.said)}, ${STATE[b.state].toLowerCase()}${b.words && `: ${b.words}`}`}</Note>
+          ))}
+        </Group>
+      )}
+    </>
+  )
+}
+type Props = {
+  cards: Card[]
+  read: () => Promise<void>
+  /** Which one is looked at. */ now: string
+  go: (id: string) => void
+  /** A thing of the Studio, such as robot/run: how it is called, and how it is shown. */
+  nameOf: (what: string) => string
+  show: (what: string) => ReactNode
+}
+/** All of a room but its frame: hand it to <Room>. */
+export function useCheck({ cards, read, now, go, nameOf, show }: Props) {
+  const sorted = (['open', 'again', 'good'] as const).flatMap((s) => cards.filter((c) => c.state === s)),
+    card = cards.find((c) => c.id === now) ?? sorted[0],
+    [picked, pick] = useState({ id: '', n: 0 }),
+    [says, tell] = useState('')
+  if (!card)
+    return {
+      ...{ title: 'Check', page: true },
+      children: (
+        <Empty>
+          Nothing waits for you. When Claude has made something, it puts it up here, and you say whether it is
+          good.
+        </Empty>
+      ),
+    }
+  const n = picked.id === card.id ? picked.n : 0,
+    say: SayIt = async (state, words) => {
+      try {
+        tell((await act('review_say', { id: card.id, state, words })).text)
+        await read()
+        const next = sorted.find((c) => c.state === 'open' && c.id !== card.id)
+        go(next?.id ?? card.id)
+      } catch (e) {
+        tell(String((e as Error).message))
+      }
+    }
+  const what = card.look[n] ?? 'play',
+    called = (l: string) => (l === 'play' ? 'The game' : l.endsWith('.png') ? 'Picture' : nameOf(l))
+  return {
+    ...{ title: card.title, badge: day(card.at), says },
+    tools: card.look.length > 1 && (
+      <Seg
+        list={card.look.map((l, i) => [String(i), called(l)] as const)}
+        now={String(n)}
+        on={(k) => pick({ id: card.id, n: Number(k) })}
+      />
+    ),
+    left: (
+      <List
+        name="check"
+        items={sorted.map((c) => ({ id: c.id, name: c.title, group: STATE[c.state] }))}
+        now={card.id}
+        on={go}
+      />
+    ),
+    right: { other: <Judge key={card.id + card.state} {...{ card, say }} />, close: () => {} },
+    children: <Fragment key={card.id + n}>{plain(what) ?? show(what)}</Fragment>,
+  }
+}

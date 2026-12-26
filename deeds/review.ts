@@ -44,7 +44,7 @@ function newId(title: string, cards: Card[]) {
 /** A picture may be made anew at any time: the one that was shown is kept beside it. */
 function hold(p: Project, id: string, look: string[]) {
   return look.map((l, i) => {
-    if (l === 'play' || /^[\w-]+(\/[\w-]*)?$/.test(l)) return l
+    if (l === 'play' || /^[\w:+-]+(\/[\w:+-]*)?$/.test(l)) return l
     const from = p.at(l),
       inside = !relative(p.root, from).startsWith('..')
     if (!l.endsWith('.png') || !inside || !existsSync(from))
