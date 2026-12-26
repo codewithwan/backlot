@@ -1,9 +1,13 @@
 /** One list of what can be done, three doors: the terminal, the Studio and an AI. */
 import { expect, test } from 'bun:test'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { read } from '../cli'
 import { DEEDS, deed } from '../deeds/all'
 import { fit, schema } from '../deeds/deed'
 import { later, news, point } from '../deeds/versions'
+import { settings } from '../lens/serve'
 import { answer, tool } from '../mcp'
 import { readPlace, ROOMS, writePlace } from '../studio/address'
 
@@ -52,6 +56,15 @@ test('an AI is greeted in its own version, and mistakes come back as answers', a
   expect((await say('tools/call', { name: 'rm' })).error.code).toBe(-32602)
   const r = (await say('tools/call', { name: 'info' })).result
   expect([r.isError, r.content[0].text]).toEqual([true, expect.stringContaining('rakit.json')])
+})
+test('Lens finds the Studio by itself, and a page of its own where a game names one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rakit-lens-')),
+    own = { dir: '.', start: 'x {port}', page: '/#own' }
+  expect(() => settings(dir)).toThrow('no lens.json')
+  writeFileSync(join(dir, 'rakit.json'), '{}')
+  expect(settings(dir).page).toBe('/studio#film')
+  writeFileSync(join(dir, 'rakit.json'), JSON.stringify({ lens: own }))
+  expect(settings(dir)).toEqual(own)
 })
 test('versions are numbers, not letters; the news is only what is new', () => {
   expect(later('0.10.0', '0.9.9')).toBe(true)

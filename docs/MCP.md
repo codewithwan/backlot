@@ -6,10 +6,12 @@ Every game brings a `.mcp.json`. Open its folder in Claude Code, allow the serve
 { "mcpServers": { "rakit": { "command": "bun", "args": ["node_modules/rakit/cli.ts", "mcp"] } } }
 ```
 
+Does the game lie in a folder of a larger repository? Then its `.mcp.json` lies at the top and names that folder last: `["game/node_modules/rakit/cli.ts", "mcp", "game"]`.
+
 For the Claude desktop app, which knows no folder, the paths have to be whole ones:
 
 ```json
-{ "mcpServers": { "my-game": { "command": "bun", "args": ["/path/to/my-game/node_modules/rakit/cli.ts", "mcp"], "cwd": "/path/to/my-game" } } }
+{ "mcpServers": { "my-game": { "command": "bun", "args": ["/path/to/my-game/node_modules/rakit/cli.ts", "mcp", "/path/to/my-game"] } } }
 ```
 
 The same words work in a terminal (`rakit look`, `rakit set_value robot.speed 8`) and in the Studio, because there is only one list of them, in `deeds/`.

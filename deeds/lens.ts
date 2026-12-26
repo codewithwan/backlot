@@ -1,6 +1,6 @@
 /** Lens, for everybody who is not in a browser: pictures of anything in the Studio, frame by frame, with a verdict about its movement. */
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { type Project, RAKIT } from '../build/project'
 import { type Answer, type Deed, sh } from './deed'
 
@@ -10,7 +10,12 @@ async function ask(p: Project, ...words: string[]): Promise<Answer> {
   const { out, err, code } = await lens(p, ...words),
     text = (out + (code ? err : '')).trim(),
     file = text.split('\n').findLast((l) => l.endsWith('.png'))
-  return { text: text || 'nothing', picture: file && existsSync(file) ? file : undefined, bad: code !== 0 }
+  const picture = file && resolve(p.root, file)
+  return {
+    text: text || 'nothing',
+    picture: picture && existsSync(picture) ? picture : undefined,
+    bad: code !== 0,
+  }
 }
 /** A word may never be taken for an option. */
 const id = (v: unknown) => {

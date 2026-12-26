@@ -34,7 +34,7 @@ export type Settings = {
   /** What `rakit test` and `rakit check` run besides our own. */ test?: string
   check?: string
   /** The finished game never takes more, in MB. */ most?: number
-  /** Without `rakit studio`: a page of one's own for Lens. */ lens?: object
+  /** For a game with a page and a Studio of its own: how Lens finds them, see lens/serve.ts. */ lens?: object
 }
 export type Walk = {
   /** Script with `globalThis.test = (n) => ...`, which prints "walk done". */ script: string

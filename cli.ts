@@ -59,7 +59,10 @@ const OWN: Record<string, [about: string, run: () => Promise<unknown> | unknown]
     'the game in a window of the real engine; every change plays in it at once',
     async () => process.exit(await dev(project())),
   ],
-  mcp: ['for an AI: see docs/MCP.md', async () => (await import('./mcp')).serve()],
+  mcp: [
+    '[folder of the game]: for an AI, see docs/MCP.md',
+    async () => (await import('./mcp')).serve(rest[0] && project(rest[0]).root),
+  ],
   lens: [
     'everything Lens can do, see docs/LENS.md',
     async () => {

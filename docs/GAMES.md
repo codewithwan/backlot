@@ -25,6 +25,7 @@ It lies in the folder of the game. Only `name` and `id` are needed.
 | `network` | One sentence: why the game talks to others on the Wi-Fi. Without it a Mac refuses |
 | `entry` | Instead of `app`: a start of your own that calls `play`, see `native/play.tsx` |
 | `ahead` | A file that makes things once, when the game is packed. Its default export gets (game folder, where to) |
+| `lens` | For a game with a page of its own: how Lens starts and finds it, the same words as in a `lens.json` ([Lens](LENS.md)) |
 | `icons`, `covers`, `forms`, `mark` | Your own icons, pictures of installers, forms of installers, second drawing of the splash |
 
 ## The world

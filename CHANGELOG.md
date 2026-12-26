@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.1
+
+- `rakit mcp <folder>`: for a game that lies inside a larger repository.
+- `lens` in rakit.json: a game with a page and a Studio of its own gets films and verdicts too.
+
 ## 0.1.0
 
 The first version. The engine and the Studio come out of a finished game, and know nothing about it any more.

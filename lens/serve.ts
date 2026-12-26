@@ -17,11 +17,14 @@ export type Settings = {
   seeds?: string
 }
 export const ROOT = process.cwd()
-/** From a file lens.json, for a page of one's own. In a game made with Rakit it is the Studio, and there is nothing to write. */
-export function settings(): Settings {
-  const p = join(ROOT, 'lens.json')
-  if (existsSync(p)) return JSON.parse(readFileSync(p, 'utf8')) as Settings
-  if (!existsSync(join(ROOT, 'rakit.json'))) throw new Error('no lens.json here: see docs/LENS.md')
+const read = (file: string) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null)
+/** For a page of one's own: from lens.json, or what rakit.json calls `lens`. Otherwise a game made with Rakit shows its Studio, and there is
+    nothing to write. */
+export function settings(root = ROOT): Settings {
+  const game = read(join(root, 'rakit.json')) as { lens?: Settings } | null,
+    own = (read(join(root, 'lens.json')) as Settings | null) ?? game?.lens
+  if (own) return own
+  if (!game) throw new Error('no lens.json here: see docs/LENS.md')
   return {
     ...{
       dir: '.',
@@ -39,12 +42,12 @@ const free = () =>
     })
   })
 /** The address, and how to stop it. LENS_URL uses a server that is already there. */
-export async function serve(q: Settings): Promise<{ url: string; stop: () => Promise<void> }> {
+export async function serve(q: Settings, root = ROOT): Promise<{ url: string; stop: () => Promise<void> }> {
   if (process.env.LENS_URL) return { url: process.env.LENS_URL.replace(/\/$/, ''), stop: async () => {} }
   const port = await free(),
     url = `http://localhost:${port}`,
     run = Bun.spawn(q.start.replace('{port}', `${port}`).split(' '), {
-      cwd: join(ROOT, q.dir),
+      cwd: join(root, q.dir),
       stdout: 'ignore',
       stderr: 'pipe',
     }),
