@@ -1,6 +1,6 @@
 {
   "name": "rakit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An engine and a Studio for 3D games written in TypeScript",
   "private": true,
   "type": "module",

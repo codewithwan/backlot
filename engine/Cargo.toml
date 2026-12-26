@@ -1,6 +1,6 @@
 [package]
 name = "rakit-engine"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 publish = false
 description = "Window, graphics, input, sound and files for games whose rules are script. See docs/ENGINE.md."
