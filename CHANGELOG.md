@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.1
+
+- A game with a Studio of its own can have the room Check too: `useCheck` in `backlot/studio/rooms/useCheck`.
+- Things whose names have `:` or `+` in them can be put up with `review_show`.
+
 ## 0.2.0
 
 Rakit is called Backlot now. A game from before changes the name by hand, once: see [Versions](docs/UPDATES.md#from-rakit).
