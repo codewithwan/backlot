@@ -1,0 +1,9 @@
+{
+  "name": "Gallery",
+  "id": "game.backlot.gallery",
+  "about": "One of everything the engine can draw",
+  "back": "#20242c",
+  "app": "src/App.tsx",
+  "assets": "public",
+  "icon": "icon.png"
+}
