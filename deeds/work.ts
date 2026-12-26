@@ -30,13 +30,13 @@ const info: Deed = {
     const apps = built(p),
       data = {
         ...{ name: p.s.name, id: p.s.id, version: p.version, about: p.s.about ?? '', root: p.root },
-        ...{ rakit: VERSION, values: p.s.values ?? [], studio: p.s.studio ?? null, apps },
+        ...{ backlot: VERSION, values: p.s.values ?? [], studio: p.s.studio ?? null, apps },
         pictures: pictures(p),
         assets: existsSync(p.assets) ? sizeOf(p.assets) / 1e6 : 0,
       }
     return {
       text: [
-        `${data.name} ${data.version}, made with Rakit ${VERSION}, in ${p.root}`,
+        `${data.name} ${data.version}, made with Backlot ${VERSION}, in ${p.root}`,
         data.about,
         `pictures and sounds: ${data.assets.toFixed(1)} MB`,
         ...apps.map((a) => `built: ${a.name}, ${a.mb.toFixed(1)} MB`),
@@ -57,11 +57,16 @@ const picture: Deed = {
       about: 'Of the window, such as 1280x800 (that is what it is without this) or 844x390 for a phone.',
     },
     frames: { kind: 'number', about: 'The picture after so many is kept, 90 without it.' },
-    script: { kind: 'string', about: 'JavaScript that plays, see above.' },
+    script: {
+      kind: 'string',
+      about: 'JavaScript that plays, see above, or a file of the game with it, such as test/play.js.',
+    },
   },
   ...{ does: 'reads', slow: true },
   async run(p, q) {
-    const r = await look(p, q)
+    const file = /^[\w./-]+\.js$/.test(`${q.script}`) ? p.at(`${q.script}`) : '',
+      script = file ? readFileSync(file, 'utf8') : (q.script as string | undefined),
+      r = await look(p, { ...q, script })
     return { text: `${r.file}\n${r.says}`, picture: r.file, bad: !!r.wrong }
   },
 }
@@ -158,7 +163,7 @@ const build: Deed = {
 }
 const log: Deed = {
   name: 'log',
-  about: 'What the window of `rakit dev` said last: mistakes stand here.',
+  about: 'What the window of `backlot dev` said last: mistakes stand here.',
   asks: { many: { kind: 'number', about: 'Lines, 60 without it.' } },
   does: 'reads',
   run(p, { many = 60 }) {
@@ -170,7 +175,7 @@ const log: Deed = {
             .split('\n')
             .slice(-(many as number))
             .join('\n') || 'nothing yet'
-        : 'rakit dev has not run yet',
+        : 'backlot dev has not run yet',
     }
   },
 }

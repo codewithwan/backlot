@@ -5,5 +5,5 @@ dist
 .DS_Store
 .env*
 .lens
-.rakit
+.backlot
 .claude/settings.local.json

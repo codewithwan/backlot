@@ -18,6 +18,7 @@ export type Deed = {
   /** `reads` changes nothing, `writes` changes files here, `sends` lets something leave this computer. */
   does: 'reads' | 'writes' | 'sends'
   /** Takes longer than a moment: the Studio shows what it says meanwhile. */ slow?: boolean
+  /** Only a person may do it, in the Studio or the terminal: an AI is not offered it. */ person?: boolean
   run: (p: Project, q: Words, say: (line: string) => void) => Promise<Answer> | Answer
 }
 /** Looks at what was asked before anything happens. */

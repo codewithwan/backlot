@@ -1,12 +1,12 @@
 /** Puts the finished program, the packed game and its pictures and sounds together, the way this system wants an app to be:
-    a .dmg on a Mac, an installer and a .zip on Windows, a .deb and a .tar.gz on Linux. Run by `rakit build`. */
+    a .dmg on a Mac, an installer and a .zip on Windows, a .deb and a .tar.gz on Linux. Run by `backlot build`. */
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dmg as makeDmg } from './dmg'
 import { dressed, engine } from './engine'
 import { icons } from './icons'
-import { type Project, RAKIT } from './project'
+import { type Project, BACKLOT } from './project'
 
 const CPU = process.arch === 'arm64' ? 'arm64' : 'x64'
 type Words = Record<string, string>
@@ -33,7 +33,7 @@ export function forms(p: Project) {
     }
   return (name: string, more: Words = {}) => {
     const own = s.forms ? p.at(s.forms, name) : '',
-      text = readFileSync(own && existsSync(own) ? own : join(RAKIT, 'build/forms', name), 'utf8')
+      text = readFileSync(own && existsSync(own) ? own : join(BACKLOT, 'build/forms', name), 'utf8')
     return Object.entries({ ...all, ...more }).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), text)
   }
 }

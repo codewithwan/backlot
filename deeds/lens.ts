@@ -1,11 +1,11 @@
 /** Lens, for everybody who is not in a browser: pictures of anything in the Studio, frame by frame, with a verdict about its movement. */
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { type Project, RAKIT } from '../build/project'
+import { type Project, BACKLOT } from '../build/project'
 import { type Answer, type Deed, sh } from './deed'
 
 const lens = (p: Project, ...words: string[]) =>
-  sh([process.execPath, join(RAKIT, 'lens/cli.ts'), ...words], p.root)
+  sh([process.execPath, join(BACKLOT, 'lens/cli.ts'), ...words], p.root)
 async function ask(p: Project, ...words: string[]): Promise<Answer> {
   const { out, err, code } = await lens(p, ...words),
     text = (out + (code ? err : '')).trim(),

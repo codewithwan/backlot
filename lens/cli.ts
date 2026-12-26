@@ -1,14 +1,14 @@
 /**
  * Lens on the command line: look at anything in the project without opening a window.
- *   rakit lens list [word]                 what there is to look at
- *   rakit lens film <id> [..]              pictures in a row, with a curve of the motion and what is wrong with it
+ *   backlot lens list [word]                 what there is to look at
+ *   backlot lens film <id> [..]              pictures in a row, with a curve of the motion and what is wrong with it
  *        --moments a,b   --angles front,side,half,back,above,below   --from 2 --secs 3 --frames 12 --cols 6
  *        --size 480x320  --zoom 0.7  --yaw 0.4 --pitch 0.2  --real (as people see it, not by itself)  --seed 3  --out file.png
- *   rakit lens judge [id or group ..]      only the verdict about the motion, for many
- *   rakit lens keep <id> / compare <id>    remember how it looks now / put then and now beside each other
- *   rakit lens sound [id ..]               length, loudness, clicks, silence of the sound files
- *   rakit lens play <file with steps>      drives the playable room, a picture after every step (steps between lines of ---)
- *   rakit lens seeds [n]                   tries so many worlds and says which share is broken
+ *   backlot lens judge [id or group ..]      only the verdict about the motion, for many
+ *   backlot lens keep <id> / compare <id>    remember how it looks now / put then and now beside each other
+ *   backlot lens sound [id ..]               length, loudness, clicks, silence of the sound files
+ *   backlot lens play <file with steps>      drives the playable room, a picture after every step (steps between lines of ---)
+ *   backlot lens seeds [n]                   tries so many worlds and says which share is broken
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -106,7 +106,7 @@ const DO: Record<string, () => Promise<void>> = {
     }),
   film: () =>
     withPage(async (b) => {
-      if (!words.length) throw new Error('which one? rakit lens list')
+      if (!words.length) throw new Error('which one? backlot lens list')
       for (const id of words) {
         const r = await call<Strip>(b, 'strip', ask(id)),
           to = words.length === 1 && flags.has('out') ? flags.get('out')! : file(id, '.png')

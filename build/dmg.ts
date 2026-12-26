@@ -132,7 +132,7 @@ export function store(rows: Row[]): Buffer {
 }
 /** `stage` = a folder with the app and the way to Applications; `cover` = the picture of the window. */
 export function dmg(name: string, stage: string, cover: string | null, icon: string, to: string) {
-  const own = mkdtempSync(join(tmpdir(), 'rakit-dmg-')),
+  const own = mkdtempSync(join(tmpdir(), 'backlot-dmg-')),
     [raw, mount] = [join(own, 'raw.dmg'), join(own, 'disk')]
   if (cover) {
     mkdirSync(join(stage, '.background'), { recursive: true })

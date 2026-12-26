@@ -53,7 +53,8 @@ function smaller(from: string, size: number, to: string) {
 export function icons(p: Project): string {
   if (p.s.icons) return p.at(p.s.icons)
   const from = p.s.icon ? p.at(p.s.icon) : ''
-  if (!from || !existsSync(from)) throw new Error('rakit.json needs an "icon": a PNG of 1024 by 1024 points')
+  if (!from || !existsSync(from))
+    throw new Error('backlot.json needs an "icon": a PNG of 1024 by 1024 points')
   const to = join(p.out, 'icons')
   mkdirSync(to, { recursive: true })
   const all = [32, 128, 256, 512, 1024].map((n) => smaller(from, n, join(to, `${n}x${n}.png`)))

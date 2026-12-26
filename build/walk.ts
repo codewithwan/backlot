@@ -1,5 +1,5 @@
 /** Walks through a game without a window, at four window sizes: does it start, does it draw, does anything complain. A game may bring a script that
-    presses every button (`walk` in rakit.json), and prints "walk done" at its end. */
+    presses every button (`walk` in backlot.json), and prints "walk done" at its end. */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { engine } from './engine'

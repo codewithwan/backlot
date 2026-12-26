@@ -14,7 +14,7 @@ const MAY: Record<string, string[]> = {
   studio: ['kit', 'lens', 'build', 'deeds'],
   build: ['native', 'studio', 'deeds'],
   deeds: ['build', 'studio'],
-  tools: ['build', 'deeds'],
+  tools: ['build', 'deeds', 'lens', 'studio'],
 }
 /** The page of the Studio may know what the server's side is made of, but never load it: only types. */
 const PAGE = /^studio\/(?!server\/)/
@@ -113,7 +113,7 @@ const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).ver
     void wrong.push(`${f}: does not say ${words}`)
 has('engine/Cargo.toml', `version = "${version}"`)
 has('CHANGELOG.md', `## ${version}`)
-has('template/package.json', `rakit.git#v${version}`)
+has('template/package.json', `backlot.git#v${version}`)
 
 console.log(wrong.length ? wrong.join('\n') : `all right: ${files.length} files`)
 process.exit(wrong.length ? 1 : 0)

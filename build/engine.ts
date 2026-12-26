@@ -1,28 +1,28 @@
-/** The finished program for this computer. While somebody works on Rakit itself it is built here; a game takes the one that belongs to its version:
+/** The finished program for this computer. While somebody works on Backlot itself it is built here; a game takes the one that belongs to its version:
     from this computer, from the release on GitHub, or built once with cargo. */
 import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { follow } from './cache'
-import { RAKIT, VERSION } from './project'
+import { BACKLOT, VERSION } from './project'
 
-const ENGINE = join(RAKIT, 'engine'),
-  EXE = process.platform === 'win32' ? 'rakit.exe' : 'rakit',
-  HOME = process.env.RAKIT_HOME ?? join(homedir(), '.rakit'),
+const ENGINE = join(BACKLOT, 'engine'),
+  EXE = process.platform === 'win32' ? 'backlot.exe' : 'backlot',
+  HOME = process.env.BACKLOT_HOME ?? join(homedir(), '.backlot'),
   /** Written by tools/release.ts before a version is tagged: what a downloaded program has to be. */
   HASHES = join(ENGINE, 'ready.json')
-export const REPO = 'codewithwan/rakit'
+export const REPO = 'codewithwan/backlot'
 /** For package.json. With `www`, because Bun takes plain github.com for a public repository and asks for no sign-in: so git does it, with the
     sign-in it has. */
 export const SOURCE = `git+https://www.github.com/${REPO}.git`
 /** Which of the finished programs this computer needs. */
 export const KIND = `${process.platform}-${process.arch}`
-export const fileName = (kind = KIND) => `rakit-${kind}${kind.startsWith('win32') ? '.exe' : ''}`
+export const fileName = (kind = KIND) => `backlot-${kind}${kind.startsWith('win32') ? '.exe' : ''}`
 export const hashOf = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
 
-/** Rakit was cloned to work on it, and not installed by a game. */
-export const ours = () => existsSync(join(RAKIT, '.git'))
+/** Backlot was cloned to work on it, and not installed by a game. */
+export const ours = () => existsSync(join(BACKLOT, '.git'))
 
 async function cargo(target: string, env: Record<string, string> = {}) {
   if (!Bun.which('cargo'))
@@ -65,14 +65,14 @@ async function fetched(to: string) {
 }
 /** The path of the program. `say` tells somebody who waits why it takes a moment. */
 export async function engine(say: (words: string) => void = () => {}): Promise<string> {
-  if (process.env.RAKIT_ENGINE) return process.env.RAKIT_ENGINE
+  if (process.env.BACKLOT_ENGINE) return process.env.BACKLOT_ENGINE
   if (ours()) {
     const exe = join(ENGINE, 'target/release', EXE)
     if (existsSync(exe) && !newer(exe)) return exe
     say('building the engine')
     return cargo(join(ENGINE, 'target'))
   }
-  await follow(SOURCE, RAKIT)
+  await follow(SOURCE, BACKLOT)
   const dir = join(HOME, 'engine', VERSION),
     exe = join(dir, EXE)
   if (existsSync(exe)) return exe
@@ -95,4 +95,4 @@ function newer(exe: string) {
 }
 /** On Windows the icon and the name are part of the program, so a finished game gets one of its own. */
 export const dressed = (icon: string, name: string) =>
-  cargo(ours() ? join(ENGINE, 'target') : join(HOME, 'target'), { RAKIT_ICON: icon, RAKIT_NAME: name })
+  cargo(ours() ? join(ENGINE, 'target') : join(HOME, 'target'), { BACKLOT_ICON: icon, BACKLOT_NAME: name })

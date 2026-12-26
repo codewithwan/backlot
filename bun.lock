@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "rakit",
+      "name": "backlot",
       "dependencies": {
         "@react-three/fiber": "^9.8.2",
         "@vitejs/plugin-react": "^6.3.1",

@@ -101,7 +101,7 @@ export function inspect(
         ...(m ? [row('Smooth', `${m.score} of 100`)] : [note('Nothing here says where its parts are.')]),
         ...faults(f, to.show),
         ...(f.fills.cut ? [note('It sticks out of the picture.')] : []),
-        code(`rakit lens film ${q.id}${f.moment ? ` --moments ${f.moment}` : ''}`),
+        code(`backlot lens film ${q.id}${f.moment ? ` --moments ${f.moment}` : ''}`),
       ],
     },
   }

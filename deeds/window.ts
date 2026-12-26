@@ -1,7 +1,7 @@
-/** The game in a window of its own, opened from the Studio or by an AI. It plays every change by itself, as `rakit dev` does. */
+/** The game in a window of its own, opened from the Studio or by an AI. It plays every change by itself, as `backlot dev` does. */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Project, RAKIT } from '../build/project'
+import { type Project, BACKLOT } from '../build/project'
 import type { Deed } from './deed'
 
 const note = (p: Project) => join(p.out, 'dev/window.json')
@@ -35,7 +35,7 @@ export const WINDOW: Deed[] = [
         return { text: pid ? 'closed' : 'there is no window that was opened from here' }
       }
       if (pid) return { text: 'it is open already' }
-      const run = Bun.spawn([process.execPath, join(RAKIT, 'cli.ts'), 'dev'], {
+      const run = Bun.spawn([process.execPath, join(BACKLOT, 'cli.ts'), 'dev'], {
         ...{ cwd: p.root, stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' },
       })
       // whoever opened it may leave: the window stays

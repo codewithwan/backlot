@@ -1,0 +1,3 @@
+#!/bin/sh
+# What kind of change is it? See docs/WORKING.md
+exec bun build/message.ts "$1"

@@ -18,10 +18,10 @@ export type Settings = {
 }
 export const ROOT = process.cwd()
 const read = (file: string) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null)
-/** For a page of one's own: from lens.json, or what rakit.json calls `lens`. Otherwise a game made with Rakit shows its Studio, and there is
+/** For a page of one's own: from lens.json, or what backlot.json calls `lens`. Otherwise a game made with Backlot shows its Studio, and there is
     nothing to write. */
 export function settings(root = ROOT): Settings {
-  const game = read(join(root, 'rakit.json')) as { lens?: Settings } | null,
+  const game = read(join(root, 'backlot.json')) as { lens?: Settings } | null,
     own = (read(join(root, 'lens.json')) as Settings | null) ?? game?.lens
   if (own) return own
   if (!game) throw new Error('no lens.json here: see docs/LENS.md')

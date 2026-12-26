@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
-/** The command `rakit`. Everything in deeds/ can be called by its name; what stands here itself needs a window or stays open. */
+/** The command `backlot`. Everything in deeds/ can be called by its name; what stands here itself needs a window or stays open. */
 import { dev } from './build/dev'
 import { engine } from './build/engine'
-import { project, RAKIT, VERSION } from './build/project'
+import { project, BACKLOT, VERSION } from './build/project'
 import { DEEDS, deed, doIt } from './deeds/all'
 import type { Deed, Words } from './deeds/deed'
 
@@ -66,7 +66,7 @@ const OWN: Record<string, [about: string, run: () => Promise<unknown> | unknown]
   lens: [
     'everything Lens can do, see docs/LENS.md',
     async () => {
-      const p = Bun.spawn([process.execPath, `${RAKIT}/lens/cli.ts`, ...rest], {
+      const p = Bun.spawn([process.execPath, `${BACKLOT}/lens/cli.ts`, ...rest], {
         stdio: ['inherit', 'inherit', 'inherit'],
       })
       process.exit(await p.exited)
@@ -84,7 +84,7 @@ const HIDDEN: Record<string, () => Promise<unknown>> = {
 }
 function help() {
   const line = (n: string, about: string) => console.log(`  ${n.padEnd(12)} ${about}`)
-  console.log(`Rakit ${VERSION}\n`)
+  console.log(`Backlot ${VERSION}\n`)
   for (const [n, [about]] of Object.entries(OWN)) line(n, about)
   console.log('')
   for (const d of DEEDS) line(d.name, d.about.split(/(?<=\.) /)[0])
@@ -96,7 +96,7 @@ async function main() {
   const d = deed(what)
   if (!d) {
     help()
-    if (!['help', '--help', '-h'].includes(what)) throw new Error(`\nthere is no "rakit ${what}"`)
+    if (!['help', '--help', '-h'].includes(what)) throw new Error(`\nthere is no "backlot ${what}"`)
     return
   }
   const a = await doIt(project(), what, read(d, rest), (l) => console.log(l))

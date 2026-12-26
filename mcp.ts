@@ -1,15 +1,17 @@
-/** Rakit for an AI, such as Claude: everything in deeds/ as tools of the Model Context Protocol, over standard input and output. A game brings a
-    `.mcp.json` that starts it with `rakit mcp`, so nothing has to be set up. Only words that belong to the protocol may go to standard output. */
+/** Backlot for an AI, such as Claude: everything in deeds/ as tools of the Model Context Protocol, over standard input and output. A game brings a
+    `.mcp.json` that starts it with `backlot mcp`, so nothing has to be set up. Only words that belong to the protocol may go to standard output. */
 import { readFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { findRoot, project, VERSION } from './build/project'
-import { DEEDS, deed, doIt } from './deeds/all'
+import { DEEDS, doIt } from './deeds/all'
 import { type Deed, schema, type Words } from './deeds/deed'
 
 type Call = { jsonrpc: '2.0'; id?: number | string; method: string; params?: Words }
+/** Verdicts of a person are not for an AI to give. */
+export const TOOLS = DEEDS.filter((d) => !d.person)
 /** Those we know, newest first. */
 const SPOKEN = ['2025-06-18', '2025-03-26', '2024-11-05']
-const HOW = `This is Rakit, the engine and Studio this 3D game is made with. Begin with \`info\`. To see the game use \`look\` (the real engine, can press buttons and hold keys); to see one thing or an animation use \`things\` and then \`film\`. Always look at a picture after you changed something that can be seen. Before you say something works, run \`check\`. Numbers and colours are changed with \`set_value\`, not by editing the file. \`git_push\` sends work to others: ask the person first.`
+const HOW = `This is Backlot, the engine and Studio this 3D game is made with. The person looks and judges, you do everything else. Begin with \`info\` and \`review_read\`: that is what they said about your last work. To see the game use \`look\` (the real engine, can press buttons and hold keys); to see one thing or an animation use \`things\` and then \`film\`. Always look at a picture after you changed something that can be seen. Before you say something works, run \`check\`; then put what can be seen, heard or felt up with \`review_show\`, so the person finds it in the Studio. Numbers and colours are changed with \`set_value\`, not by editing the file. \`git_push\` sends work to others: ask the person first.`
 
 export const tool = (d: Deed) => ({
   name: d.name,
@@ -55,14 +57,14 @@ export async function answer(m: Call, root: string): Promise<object | null> {
     return good({
       protocolVersion: SPOKEN.includes(want) ? want : SPOKEN[0],
       capabilities: { tools: {} },
-      serverInfo: { name: 'rakit', version: VERSION },
+      serverInfo: { name: 'backlot', version: VERSION },
       instructions: HOW,
     })
   }
   if (m.method === 'ping') return good({})
-  if (m.method === 'tools/list') return good({ tools: DEEDS.map(tool) })
+  if (m.method === 'tools/list') return good({ tools: TOOLS.map(tool) })
   if (m.method === 'tools/call')
-    return deed(m.params?.name as string)
+    return TOOLS.some((d) => d.name === m.params?.name)
       ? good(await use(m.params!, root))
       : bad(-32602, `no tool "${m.params?.name}"`)
   return bad(-32601, `"${m.method}" is not known here`)

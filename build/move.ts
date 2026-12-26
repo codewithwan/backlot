@@ -3,7 +3,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { later } from '../deeds/versions'
-import { type Project, RAKIT } from './project'
+import { type Project, BACKLOT } from './project'
 
 export function due(files: string[], from: string) {
   return files
@@ -12,7 +12,7 @@ export function due(files: string[], from: string) {
     .sort((a, b) => (later(a, b) ? 1 : -1))
 }
 export async function move(p: Project, from = '0.0.0') {
-  const dir = join(RAKIT, 'moves')
+  const dir = join(BACKLOT, 'moves')
   if (!existsSync(dir)) return
   for (const v of due(readdirSync(dir), from)) {
     const { default: go } = (await import(join(dir, `${v}.ts`))) as {

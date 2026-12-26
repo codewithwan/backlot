@@ -49,7 +49,7 @@ const PAGES = [
 /** The right side for one file. Before it has been listened to there is not much to say. */
 const inspect = (q: SoundFile, h: Heard | null | undefined, play: () => void) =>
   inspector({
-    what: { inside: [row('Id', q.id), row('Group', q.group), code(`rakit lens sound ${q.id}`)] },
+    what: { inside: [row('Id', q.id), row('Group', q.group), code(`backlot lens sound ${q.id}`)] },
     sound: { inside: [wave(h, q.name, play)] },
     ...(h && {
       numbers: { inside: facts(h) },

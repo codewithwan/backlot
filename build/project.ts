@@ -1,12 +1,12 @@
-/** The game somebody is working on: `rakit.json`, and where everything of it lies. */
+/** The game somebody is working on: `backlot.json`, and where everything of it lies. */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-/** The folder of Rakit itself. */
-export const RAKIT = resolve(import.meta.dirname, '..')
-export const VERSION: string = JSON.parse(readFileSync(join(RAKIT, 'package.json'), 'utf8')).version
+/** The folder of Backlot itself. */
+export const BACKLOT = resolve(import.meta.dirname, '..')
+export const VERSION: string = JSON.parse(readFileSync(join(BACKLOT, 'package.json'), 'utf8')).version
 
-/** What may stand in rakit.json. Only the first two are needed. docs/GAMES.md explains every one. */
+/** What may stand in backlot.json. Only the first two are needed. docs/GAMES.md explains every one. */
 export type Settings = {
   /** As players read it. */ name: string
   /** The folder with the saves of a player, such as org.example.mygame. Never change it once somebody has played. */ id: string
@@ -31,7 +31,7 @@ export type Settings = {
   /** A file that makes things before the game is packed: its default export gets (game folder, where to). */ ahead?: string
   /** Where everything built goes. */ out?: string
   /** A walk through the menus, see build/walk.ts. */ walk?: Walk
-  /** What `rakit test` and `rakit check` run besides our own. */ test?: string
+  /** What `backlot test` and `backlot check` run besides our own. */ test?: string
   check?: string
   /** The finished game never takes more, in MB. */ most?: number
   /** For a game with a page and a Studio of its own: how Lens finds them, see lens/serve.ts. */ lens?: object
@@ -41,7 +41,7 @@ export type Walk = {
   /** Saves it begins with: a file for every name. */ saves?: Record<string, string>
   frames: number
   sizes?: string[]
-  /** How the last picture looks from far away; `rakit check --keep` writes it. */ seen?: string
+  /** How the last picture looks from far away; `backlot check --keep` writes it. */ seen?: string
 }
 export type Project = {
   root: string
@@ -55,17 +55,18 @@ export type Project = {
 /** Looks here and in every folder above. */
 export function findRoot(from = process.cwd()): string | null {
   for (let d = resolve(from); ; d = dirname(d)) {
-    if (existsSync(join(d, 'rakit.json'))) return d
+    if (existsSync(join(d, 'backlot.json'))) return d
     if (dirname(d) === d) return null
   }
 }
 export function project(from?: string): Project {
   const root = findRoot(from)
-  if (!root) throw new Error('no rakit.json here or in any folder above. `rakit new <folder>` makes a game')
-  const s = JSON.parse(readFileSync(join(root, 'rakit.json'), 'utf8')) as Settings,
+  if (!root)
+    throw new Error('no backlot.json here or in any folder above. `backlot new <folder>` makes a game')
+  const s = JSON.parse(readFileSync(join(root, 'backlot.json'), 'utf8')) as Settings,
     at = (...p: string[]) => resolve(root, ...p)
   if (!s.name || !/^[a-z0-9][a-z0-9.-]{2,60}$/i.test(s.id ?? ''))
-    throw new Error('rakit.json needs a "name", and an "id" such as org.example.mygame')
+    throw new Error('backlot.json needs a "name", and an "id" such as org.example.mygame')
   const own = existsSync(at('package.json'))
     ? JSON.parse(readFileSync(at('package.json'), 'utf8')).version
     : ''
@@ -77,7 +78,7 @@ export function project(from?: string): Project {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || 'game',
-    out: at(s.out ?? '.rakit'),
+    out: at(s.out ?? '.backlot'),
     assets: at(s.assets ?? 'public'),
   }
 }

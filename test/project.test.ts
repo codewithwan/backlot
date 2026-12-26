@@ -8,12 +8,12 @@ import { ico, icns, sizeOf } from '../build/icons'
 import { due } from '../build/move'
 import { fill } from '../build/new'
 import { pack } from '../build/pack'
-import { type Project, project, RAKIT } from '../build/project'
+import { type Project, project, BACKLOT } from '../build/project'
 import { unlike } from '../build/walk'
 import { doIt } from '../deeds/all'
 import { type State, readState } from '../deeds/git'
 
-const root = join(mkdtempSync(join(tmpdir(), 'rakit-')), 'my game')
+const root = join(mkdtempSync(join(tmpdir(), 'backlot-')), 'my game')
 let p: Project
 const git = (...a: string[]) =>
   Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t.invalid', ...a], { cwd: root })
@@ -26,8 +26,8 @@ beforeAll(() => {
   fill(root, "Moss & Co's", 'nowhere')
   mkdirSync(join(root, 'node_modules'))
   for (const n of ['react', 'react-dom', 'three', 'scheduler'])
-    symlinkSync(join(RAKIT, 'node_modules', n), join(root, 'node_modules', n))
-  symlinkSync(RAKIT, join(root, 'node_modules/rakit'))
+    symlinkSync(join(BACKLOT, 'node_modules', n), join(root, 'node_modules', n))
+  symlinkSync(BACKLOT, join(root, 'node_modules/backlot'))
   p = project(root)
   git('init', '-q', '-b', 'main')
   git('add', '-A')
@@ -89,7 +89,7 @@ describe('git', () => {
     writeFileSync(p.at('b.txt'), 'there\n')
     expect((await state()).files.map((f) => f.file)).toContain('a file.txt')
     expect((await doIt(p, 'git_diff', { file: 'a file.txt' })).text).toContain('+hello')
-    await doIt(p, 'git_commit', { message: '-m odd "words" $HOME', files: ['a file.txt'] })
+    await doIt(p, 'git_commit', { message: 'fix: -m odd "words" $HOME', files: ['a file.txt'] })
     expect((await doIt(p, 'git_log', { many: 1 })).text).toContain('-m odd "words" $HOME')
     expect((await state()).files.map((f) => f.file)).toContain('b.txt')
   })

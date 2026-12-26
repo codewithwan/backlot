@@ -31,7 +31,7 @@ export const own = new Map<string, number>()
 export function setValue(p: Project, file: string, path: string, value: unknown) {
   if (!filesOf(p).includes(file))
     throw new Error(
-      `"${file}" is not among the values in rakit.json: ${filesOf(p).join(', ') || 'there are none'}`,
+      `"${file}" is not among the values in backlot.json: ${filesOf(p).join(', ') || 'there are none'}`,
     )
   const all = JSON.parse(readFileSync(p.at(file), 'utf8')) as Json,
     keys = path.split('.'),
@@ -69,14 +69,14 @@ const values: Deed = {
               .filter(([k]) => k.toLowerCase().includes((word as string).toLowerCase()))
               .map(([k, q]) => `${f} ${k} = ${JSON.stringify(q)}`),
           )
-          .join('\n') || 'none: see "values" in rakit.json',
+          .join('\n') || 'none: see "values" in backlot.json',
       data,
     }
   },
 }
 const set: Deed = {
   name: 'set_value',
-  about: 'Sets one value of the game. The Studio and `rakit dev` show it at once.',
+  about: 'Sets one value of the game. The Studio and `backlot dev` show it at once.',
   asks: {
     path: { kind: 'string', must: true, about: 'Such as player.speed, from `values`.' },
     value: { kind: 'any', must: true, about: 'The new value, of the same kind as the old one.' },

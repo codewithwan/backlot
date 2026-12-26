@@ -1,4 +1,4 @@
-/** A new version of Rakit. Run: bun run release 0.2.0
+/** A new version of Backlot. Run: bun run release 0.2.0
  *
  *  Before: write what is new under "## 0.2.0" in CHANGELOG.md. It then checks and tests everything, builds the engine for this kind of computer,
  *  writes down what the finished file has to be (engine/ready.json), commits, tags and pushes, puts the engine into a release on GitHub, and
@@ -36,12 +36,12 @@ const write = (file: string, change: (t: string) => string) =>
 function number() {
   write('package.json', (t) => t.replace(/"version": ".*?"/, `"version": "${to}"`))
   write('engine/Cargo.toml', (t) => t.replace(/^version = ".*?"/m, `version = "${to}"`))
-  write('engine/Cargo.lock', (t) => t.replace(/(name = "rakit-engine"\nversion = )".*?"/, `$1"${to}"`))
-  write('template/package.json', (t) => t.replace(/rakit\.git#v[\d.]+/, `rakit.git#v${to}`))
+  write('engine/Cargo.lock', (t) => t.replace(/(name = "backlot-engine"\nversion = )".*?"/, `$1"${to}"`))
+  write('template/package.json', (t) => t.replace(/backlot\.git#v[\d.]+/, `backlot.git#v${to}`))
 }
 /** The same files as in template/, in a repository of their own that GitHub offers as a template. */
 export async function mirror(version: string, send: boolean) {
-  const dir = join(mkdtempSync(join(tmpdir(), 'rakit-')), 'template')
+  const dir = join(mkdtempSync(join(tmpdir(), 'backlot-')), 'template')
   if (send) await run(['gh', 'repo', 'clone', TEMPLATE, dir, '--', '--quiet'])
   else mkdirSync(dir)
   for (const n of readdirSync(dir)) if (n !== '.git') rmSync(join(dir, n), { recursive: true })
@@ -49,7 +49,7 @@ export async function mirror(version: string, send: boolean) {
   if (!send) return dir
   await run(['git', 'add', '-A'], dir)
   if (!out(['git', 'status', '--porcelain'], dir)) return dir
-  await run(['git', 'commit', '--quiet', '-m', `The template of Rakit ${version}`], dir)
+  await run(['git', 'commit', '--quiet', '-m', `chore(release): the template of Backlot ${version}`], dir)
   await run(['git', 'push', '--quiet', 'origin', 'HEAD:main'], dir)
   return dir
 }
@@ -72,8 +72,8 @@ async function release() {
   writeFileSync(join(ROOT, 'engine/ready.json'), JSON.stringify({ [KIND]: hashOf(file) }, null, 2) + '\n')
   if (dry) return console.log(`ready: ${file}\nthe template: ${await mirror(to, false)}`)
   await run(['git', 'add', '-A'])
-  await run(['git', 'commit', '--quiet', '-m', `Rakit ${to}`])
-  await run(['git', 'tag', '-a', `v${to}`, '-m', `Rakit ${to}`])
+  await run(['git', 'commit', '--quiet', '-m', `chore(release): ${to}`])
+  await run(['git', 'tag', '-a', `v${to}`, '-m', `Backlot ${to}`])
   await run(['git', 'push', '--quiet', 'origin', 'main', `v${to}`])
   await run([
     'gh',
@@ -84,12 +84,12 @@ async function release() {
     '--repo',
     REPO,
     '--title',
-    `Rakit ${to}`,
+    `Backlot ${to}`,
     '--notes',
     notes,
   ])
   await mirror(to, true)
-  console.log(`Rakit ${to} is out`)
+  console.log(`Backlot ${to} is out`)
 }
 if (import.meta.main)
   release().catch((e) => {

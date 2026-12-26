@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Project } from '../build/project'
+import { wrongWith } from '../studio/commits'
 import { type Deed, sh } from './deed'
 
 export type Changed = {
@@ -153,13 +154,20 @@ const log: Deed = {
 const commit: Deed = {
   name: 'git_commit',
   about:
-    'Keeps the changed files, all or only those named, with a sentence that says what changed. Nothing leaves this computer.',
+    'Keeps the changed files, all or only those named, with a line that says what changed. One commit for one thing. Nothing leaves this computer.',
   asks: {
-    message: { kind: 'string', must: true, about: 'What changed, in a sentence.' },
+    message: {
+      kind: 'string',
+      must: true,
+      about:
+        'Its kind, the part of the game, and what is different now: "feat(robot): it can swim", "fix(menu): the button can be reached". More may follow after an empty line. Kinds: feat, fix, perf, refactor, docs, test, build, ci, chore, style, revert.',
+    },
     files: { kind: 'strings', about: 'Only these changed files. Without it: all.' },
   },
   does: 'writes',
   async run(p, { message, files }) {
+    const wrong = wrongWith((message as string).trim())
+    if (wrong) throw new Error(wrong)
     const list = await named(p, files),
       root = await top(p)
     if (!list.length) throw new Error('nothing changed')
