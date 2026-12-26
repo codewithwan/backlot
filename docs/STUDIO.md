@@ -8,6 +8,8 @@ It runs in the browser and only on this computer (`http://127.0.0.1:5200/studio`
 
 ![Things: the robot jumps, with its moments and numbers](pictures/things.jpg)
 
+The rooms are in the rail on the far left, those you seldom need under **More**. Then the list, the picture, and on the right the panel, where one group is open and the others wait under their names. The two buttons in the bar fold the list and the panel away.
+
 | Room | What it is for |
 |---|---|
 | **Check** | What Claude put up for you: look, then **Good**, or what is not right and **Not yet**. It is kept in `review.json` |
@@ -35,6 +37,7 @@ The address holds the place, so it can be sent to somebody who has the Studio op
 | `id`, `name`, `group` | How it is called and where it stands in the list |
 | `make(moment)` | Gives `{ object, step?, signals?, dispose? }`. `step(secs)` moves it on |
 | `moments` | States to open by themselves: `[['run', 'Runs'], ['jump', 'Jumps']]` |
+| `picture` | A small picture beside its name in the list |
 | `secs` | How long it takes before it repeats |
 
 `worldThing('island', 'Island', () => new Game())` shows a whole world. Chance is the same every time a thing is opened, so two films can be compared.

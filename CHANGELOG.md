@@ -1,5 +1,21 @@
 # Changes
 
+## 0.3.0
+
+The Studio looks like a tool now: dark, square, neutral, with one amber for what is chosen.
+
+- The rooms stand in a narrow rail on the left, the ones you seldom need under More. The list, the picture and the numbers have the rest of the window.
+- On the right only the group you came for is open. How a thing is worn, moves, is lit and counted waits under its name.
+- Your verdict in **Check** is always in sight, at the foot of the panel.
+- A thing can have a small `picture` beside its name in the list.
+- In a small window the list and the numbers lie over the picture and go away again.
+
+The engine draws the same as a browser in three more places:
+
+- Pictures and drawings with round corners are round.
+- A line on one side of a box leaves no faint ghost on the other sides.
+- A movement asked for by `transition` arrives, also when the look around it is worked out again before every picture.
+
 ## 0.2.1
 
 - A game with a Studio of its own can have the room Check too: `useCheck` in `backlot/studio/rooms/useCheck`.
