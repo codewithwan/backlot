@@ -3,16 +3,20 @@ pub mod clock;
 pub mod frame;
 pub mod glow;
 pub mod pipeline;
+pub mod sheet;
 pub mod shot;
 mod window;
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 use wgpu::util::DeviceExt;
 use winit::window::Window;
 
 /// Room of one block of values in a shader. Enough for a body with many bones.
-pub const BLOCK: u64 = 4096;
+pub const BLOCK: u64 = 16384;
+/// Pictures a material may read besides its first one.
+pub const OTHERS: u32 = 7;
 pub const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 pub const SAMPLES: u32 = 4;
 
@@ -30,9 +34,12 @@ pub struct Gpu {
     /// Smooth edges and depth, as large as the picture.
     pub layers: Option<Layers>,
     pub layout: wgpu::BindGroupLayout,
+    pub extra: wgpu::BindGroupLayout,
     pub pipelines: HashMap<u32, wgpu::RenderPipeline>,
     pub buffers: HashMap<u32, wgpu::Buffer>,
     pub textures: HashMap<u32, Texture>,
+    pub sheets: HashMap<u32, sheet::Sheet>,
+    more: RefCell<HashMap<Vec<u32>, wgpu::BindGroup>>,
     /// All values of one picture, one block after the other.
     pub values: wgpu::Buffer,
     pub triangles: u64,
@@ -87,6 +94,7 @@ impl Gpu {
         crate::tell::watch(&device);
         let mut g = Self {
             layout: Self::layout(&device),
+            extra: Self::others(&device),
             values: Self::values(&device, 1 << 20),
             name: format!("{} ({:?})", info.name, info.backend),
             clock: clock::Clock::new(&device, &queue),
@@ -98,6 +106,8 @@ impl Gpu {
             pipelines: HashMap::new(),
             buffers: HashMap::new(),
             textures: HashMap::new(),
+            sheets: HashMap::new(),
+            more: RefCell::default(),
             triangles: 0,
             glow: None,
             dark: false,
@@ -151,15 +161,18 @@ impl Gpu {
         })
     }
     /// `sharp` = every point of the picture stays a square, however near it is.
-    fn group(&self, view: &wgpu::TextureView, sharp: bool) -> wgpu::BindGroup {
-        let sampler = self.device.create_sampler(&wgpu::SamplerDescriptor {
+    fn reader(&self, sharp: bool) -> wgpu::Sampler {
+        self.device.create_sampler(&wgpu::SamplerDescriptor {
             address_mode_u: wgpu::AddressMode::Repeat,
             address_mode_v: wgpu::AddressMode::Repeat,
             mag_filter: if sharp { wgpu::FilterMode::Nearest } else { wgpu::FilterMode::Linear },
             min_filter: wgpu::FilterMode::Linear,
             mipmap_filter: wgpu::MipmapFilterMode::Linear,
             ..Default::default()
-        });
+        })
+    }
+    fn group(&self, view: &wgpu::TextureView, sharp: bool) -> wgpu::BindGroup {
+        let sampler = self.reader(sharp);
         let block = |binding| wgpu::BindGroupEntry {
             binding,
             resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
@@ -180,15 +193,19 @@ impl Gpu {
             ],
         })
     }
-    /// `levels` = the picture and its smaller copies, each half as large.
+    /// `levels` = the picture and its smaller copies, each half as large. Only the picture: the copies are made here.
     pub fn texture(&mut self, id: u32, w: u32, h: u32, levels: &[&[u8]], sharp: bool) {
-        let all: Vec<u8> = levels.concat();
+        let made = (levels.len() == 1).then(|| sheet::smaller(w as usize, h as usize, levels[0]));
+        let (many, all) = match &made {
+            Some(m) => (m.len(), m.concat()),
+            None => (levels.len(), levels.concat()),
+        };
         let t = self.device.create_texture_with_data(
             &self.queue,
             &wgpu::TextureDescriptor {
                 label: None,
                 size: wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
-                mip_level_count: levels.len() as u32,
+                mip_level_count: many as u32,
                 sample_count: 1,
                 dimension: wgpu::TextureDimension::D2,
                 format: wgpu::TextureFormat::Rgba8Unorm,
@@ -201,6 +218,7 @@ impl Gpu {
         let view = t.create_view(&Default::default());
         let group = self.group(&view, sharp);
         self.textures.insert(id, Texture { group, view, sharp });
+        self.more.borrow_mut().clear();
     }
     /// Puts numbers on the card. The same buffer is used again while they fit.
     pub fn buffer(&mut self, id: u32, data: &[u8]) {

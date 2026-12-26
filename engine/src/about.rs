@@ -1,5 +1,5 @@
 //! Who the game is. The engine itself knows no game: its name, its folder and its colours stand in `about.txt` beside the script, one
-//! `key: value` a line, written by `rakit pack` from `rakit.json`.
+//! `key: value` a line, written by `backlot pack` from `backlot.json`.
 use std::{fs, path::Path, sync::OnceLock};
 
 pub struct About {
@@ -18,7 +18,7 @@ pub struct About {
 impl Default for About {
     fn default() -> Self {
         let is = str::to_string;
-        Self { name: is("Rakit"), id: is("dev.rakit.unnamed"), short: is("rakit"), version: is("0"), back: [0.055, 0.063, 0.075], mark: is("assets/splash/mark.svg") }
+        Self { name: is("Backlot"), id: is("dev.backlot.unnamed"), short: is("backlot"), version: is("0"), back: [0.055, 0.063, 0.075], mark: is("assets/splash/mark.svg") }
     }
 }
 static NOW: OnceLock<About> = OnceLock::new();

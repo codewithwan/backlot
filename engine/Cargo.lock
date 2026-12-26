@@ -134,6 +134,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
+name = "backlot-engine"
+version = "0.1.2"
+dependencies = [
+ "bytemuck",
+ "cpal",
+ "fontdue",
+ "miniz_oxide 0.8.9",
+ "nanomp3",
+ "png",
+ "pollster",
+ "resvg",
+ "rquickjs",
+ "sys-locale",
+ "taffy",
+ "wgpu",
+ "winit",
+ "winresource",
+]
+
+[[package]]
 name = "bit-set"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1740,26 +1760,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4"
 dependencies = [
  "bytemuck",
-]
-
-[[package]]
-name = "rakit-engine"
-version = "0.1.2"
-dependencies = [
- "bytemuck",
- "cpal",
- "fontdue",
- "miniz_oxide 0.8.9",
- "nanomp3",
- "png",
- "pollster",
- "resvg",
- "rquickjs",
- "sys-locale",
- "taffy",
- "wgpu",
- "winit",
- "winresource",
 ]
 
 [[package]]

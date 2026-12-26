@@ -68,6 +68,8 @@ impl Gpu {
         self.pipelines.clear();
         self.buffers.clear();
         self.textures.retain(|id, _| *id == 0);
+        self.sheets.clear();
+        self.more.borrow_mut().clear();
     }
     /// Somebody else draws in the window for a while.
     pub fn lend(&mut self) -> Option<wgpu::Surface<'static>> {

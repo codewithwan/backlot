@@ -56,7 +56,7 @@ pub fn report(why: &str) -> String {
     let tale = TALE.lock().map(|t| t.clone()).unwrap_or_default();
     let trail = TRAIL.lock().map(|t| t.iter().cloned().collect::<Vec<_>>().join("\n")).unwrap_or_default();
     let memory = crate::screen::memory() as u32;
-    let _ = fs::write(&at, format!("{name} {version}, Rakit {own}, {system} {cpu}, {memory} MB\n\n# Why\n{why}\n\n# Where\n{tale}\n\n# Before that\n{trail}\n"));
+    let _ = fs::write(&at, format!("{name} {version}, Backlot {own}, {system} {cpu}, {memory} MB\n\n# Why\n{why}\n\n# Where\n{tale}\n\n# Before that\n{trail}\n"));
     at.display().to_string()
 }
 /// Writes a line down. Nothing is ever sent anywhere: the player decides who gets to see the file.
@@ -72,7 +72,7 @@ pub fn note(words: &str) {
         b.file = File::create(&b.at).ok();
         if let Some(f) = &mut b.file {
             let since = std::time::UNIX_EPOCH.elapsed().map_or(0, |t| t.as_secs());
-            let _ = writeln!(f, "{}, Rakit {}, {} {}, {since}", crate::about::about().name, env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
+            let _ = writeln!(f, "{}, Backlot {}, {} {}, {since}", crate::about::about().name, env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
         }
     }
     b.lines += 1;

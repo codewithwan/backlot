@@ -1,12 +1,12 @@
 [package]
-name = "rakit-engine"
+name = "backlot-engine"
 version = "0.1.2"
 edition = "2024"
 publish = false
 description = "Window, graphics, input, sound and files for games whose rules are script. See docs/ENGINE.md."
 
 [[bin]]
-name = "rakit"
+name = "backlot"
 path = "src/main.rs"
 
 [dependencies]

@@ -8,9 +8,10 @@ use crate::gpu::{
     Gpu,
     pipeline::{Blend, Lane, Look},
 };
-use rquickjs::{CatchResultExt, Context, Ctx, Exception, Function, Object, Result, Runtime, TypedArray, prelude::Rest};
+use rquickjs::{CatchResultExt, Context, Ctx, Exception, Function, Object, Result, Runtime, TypedArray, Value, prelude::Rest};
 use std::{
     cell::{Cell, RefCell},
+    hash::{Hash, Hasher},
     rc::Rc,
     time::Instant,
 };
@@ -29,6 +30,13 @@ pub struct Script {
     pub quit: Rc<RefCell<bool>>,
     /// Milliseconds, for a test: then time goes on only with the pictures, and a slow computer sees the same as a fast one.
     pub time: Rc<Cell<Option<f64>>>,
+    /// Promises that broke and that nobody has asked about yet, with why.
+    broken: Rc<RefCell<Vec<(u64, String)>>>,
+}
+fn hash(v: &Value) -> u64 {
+    let mut h = std::hash::DefaultHasher::new();
+    v.hash(&mut h);
+    h.finish()
 }
 /// What a script is told before it begins.
 #[derive(Default)]
@@ -84,7 +92,18 @@ impl Script {
         let context = Context::full(&runtime).map_err(|e| e.to_string())?;
         let menus = Rc::new(RefCell::new(Menus::new(&gpu.borrow())));
         menus.borrow_mut().ui.ahead();
-        let me = Self { _runtime: runtime, context, menus: menus.clone(), last: Rc::default(), quit: Rc::default(), time: Rc::default() };
+        let me = Self { _runtime: runtime, context, menus: menus.clone(), last: Rc::default(), quit: Rc::default(), time: Rc::default(), broken: Rc::default() };
+        let broken = me.broken.clone();
+        me._runtime.set_host_promise_rejection_tracker(Some(Box::new(move |_, promise, why, asked| {
+            let id = hash(&promise);
+            let mut all = broken.borrow_mut();
+            all.retain(|b| b.0 != id);
+            if !asked {
+                let part = |k: &str| why.as_object().and_then(|o| o.get::<_, String>(k).ok());
+                let words = part("message").or_else(|| why.as_string().and_then(|s| s.to_string().ok())).unwrap_or_else(|| "no reason given".into());
+                all.push((id, format!("{words}\n{}", part("stack").unwrap_or_default())));
+            }
+        })));
         let sound = Rc::new(sound);
         me.run(|ctx| {
             let e = Object::new(ctx.clone())?;
@@ -136,6 +155,9 @@ impl Script {
                 depth_write: s[2] == 1,
                 side: s[3],
                 flipped: s[4] == 1,
+                exact: s[5] == 1,
+                more: s[6] == 1,
+                form: s[7],
             };
             g.borrow_mut().pipeline(id, &look).map_err(|e| Exception::throw_message(&ctx, &e))
         };
@@ -206,7 +228,12 @@ impl Script {
     }
     /// Whatever waited for something goes on before the next picture.
     fn settle(&self) -> std::result::Result<(), String> {
-        self.context.with(|ctx| ctx.drain_jobs().map_err(|e| format!("something that was waiting went wrong: {e}")))
+        self.context.with(|ctx| ctx.drain_jobs().map_err(|e| format!("something that was waiting went wrong: {e}")))?;
+        // nobody caught these: said out loud, as a browser does
+        for (_, why) in self.broken.borrow_mut().drain(..) {
+            crate::tell::note(&format!("nobody caught this: {}", why.trim_end()));
+        }
+        Ok(())
     }
     /// Where the player is, for the next script when we changed something.
     pub fn carry(&self) -> String {

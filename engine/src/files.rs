@@ -150,7 +150,7 @@ mod tests {
         }
     }
     fn scratch(name: &str) -> Files {
-        Files::new("x", Some(env::temp_dir().join(format!("rakit-{name}-{}", std::process::id()))), vec!["x".into()])
+        Files::new("x", Some(env::temp_dir().join(format!("backlot-{name}-{}", std::process::id()))), vec!["x".into()])
     }
     #[test]
     fn a_save_comes_back() {

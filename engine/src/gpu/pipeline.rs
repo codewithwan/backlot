@@ -26,6 +26,12 @@ pub struct Look<'a> {
     pub side: u32,
     /// Turned inside out by a mirrored size.
     pub flipped: bool,
+    /// For a sheet whose colours are numbers: no smooth edges.
+    pub exact: bool,
+    /// Reads more than one picture.
+    pub more: bool,
+    /// 0 = triangles, 1 = a line between every two points, 2 = one line through all of them.
+    pub form: u32,
 }
 
 fn format(n: u32) -> wgpu::VertexFormat {
@@ -89,7 +95,7 @@ impl Gpu {
             .collect();
         let layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: None,
-            bind_group_layouts: &[Some(&self.layout)],
+            bind_group_layouts: &[Some(&self.layout), Some(&self.extra)][..1 + l.more as usize],
             immediate_size: 0,
         });
         self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -98,6 +104,8 @@ impl Gpu {
             vertex: wgpu::VertexState { module: &v, entry_point: None, compilation_options: Default::default(), buffers: &lanes },
             primitive: wgpu::PrimitiveState {
                 front_face: if l.flipped { wgpu::FrontFace::Cw } else { wgpu::FrontFace::Ccw },
+                topology: [wgpu::PrimitiveTopology::TriangleList, wgpu::PrimitiveTopology::LineList, wgpu::PrimitiveTopology::LineStrip][l.form.min(2) as usize],
+                strip_index_format: (l.form == 2).then_some(wgpu::IndexFormat::Uint32),
                 cull_mode: [None, Some(wgpu::Face::Back), Some(wgpu::Face::Front)][l.side.min(2) as usize],
                 ..Default::default()
             },
@@ -108,7 +116,7 @@ impl Gpu {
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
-            multisample: wgpu::MultisampleState { count: SAMPLES, ..Default::default() },
+            multisample: wgpu::MultisampleState { count: if l.exact { 1 } else { SAMPLES }, ..Default::default() },
             fragment: Some(wgpu::FragmentState {
                 module: &f,
                 entry_point: None,

@@ -1,4 +1,4 @@
-//! The engine of Rakit: a window, graphics, sound, saves. The game is script. Run: rakit [--game file.js] [--assets folder] [--shot picture.png --size 1280x800 --frames 30]
+//! The engine of Backlot: a window, graphics, sound, saves. The game is script. Run: backlot [--game file.js] [--assets folder] [--shot picture.png --size 1280x800 --frames 30]
 //! While we work on it: [--dev] keeps one window, behind the others, and plays the script anew when its file changes.
 //! For players: [--seal file.js --to game.bin]
 //! For tests: [--saves folder] [--test more.js] [--shot picture.png --splash seconds,ready,gone]
