@@ -10,9 +10,20 @@ const CLEAR = 0,
 type M = [number, number, number, number, number, number]
 type State = { m: M; fill: Color; stroke: Color; width: number }
 let ids = 0
+export const newSketch = () => ++ids
+/** The engine wants colours that are already as faint as their point. */
+export function faint(from: Uint8Array): Uint8Array {
+  let to = from
+  for (let i = 3; i < from.length; i += 4)
+    if (from[i] < 255) {
+      if (to === from) to = from.slice()
+      for (let k = i - 3; k < i; k++) to[k] = Math.round((from[k] * from[i]) / 255)
+    }
+  return to
+}
 
 export class Sketch {
-  id = ++ids
+  id = newSketch()
   private w = 300
   private h = 150
   private orders: number[] = []
@@ -141,14 +152,6 @@ export class Sketch {
   }
   putImageData(img: { width: number; height: number; data: Uint8Array }) {
     this.orders = []
-    const from = img.data
-    let to = from
-    // the engine wants colours that are already as faint as their point
-    for (let i = 3; i < from.length; i += 4)
-      if (from[i] < 255) {
-        if (to === from) to = from.slice()
-        for (let k = i - 3; k < i; k++) to[k] = Math.round((from[k] * from[i]) / 255)
-      }
-    native.ui.points(this.id, img.width, img.height, to)
+    native.ui.points(this.id, img.width, img.height, faint(img.data))
   }
 }

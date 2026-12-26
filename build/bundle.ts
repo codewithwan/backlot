@@ -37,13 +37,13 @@ export function forms(p: Project) {
     return Object.entries({ ...all, ...more }).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), text)
   }
 }
-/** Everything the program reads: the packed game, pictures and sounds. */
-function fill({ p, game }: Job, to: string) {
+/** Everything the program reads, from these folders, without what the game leaves out. */
+export function fill(p: Project, to: string, from: string[]) {
   const leave = ['\\.DS_Store$', '\\.md$', ...(p.s.leaveOut ?? [])].map((r) => new RegExp(r))
   mkdirSync(to, { recursive: true })
-  for (const from of [game, p.assets])
-    if (existsSync(from))
-      cpSync(from, to, {
+  for (const dir of from)
+    if (existsSync(dir))
+      cpSync(dir, to, {
         recursive: true,
         filter: (f) => !leave.some((r) => r.test(f.replaceAll('\\', '/'))),
       })
@@ -62,7 +62,7 @@ async function mac(j: Job) {
     to = [join(p.out, `${name}.app`), join(p.out, `${name}-${p.version}-mac-${CPU}.dmg`)]
   mkdirSync(join(inside, 'MacOS'), { recursive: true })
   cpSync(await engine(), join(inside, 'MacOS', name))
-  fill(j, join(inside, 'Resources'))
+  fill(p, join(inside, 'Resources'), [j.game, p.assets])
   cpSync(icon, join(inside, 'Resources/icon.icns'))
   writeFileSync(join(inside, 'Info.plist'), form('Info.plist'))
   // signed by nobody in particular: enough to start on the machine it was made on, see docs/BUILDS.md
@@ -90,7 +90,7 @@ async function windows(j: Job) {
     stage = join(p.out, 'stage', name),
     to = ['.zip', '-setup.exe'].map((end) => join(p.out, `${name}-${p.version}-windows-${CPU}${end}`)),
     icon = join(j.icons, 'icon.ico')
-  fill(j, join(stage, 'game'))
+  fill(p, join(stage, 'game'), [j.game, p.assets])
   cpSync(await dressed(icon, name), join(stage, `${name}.exe`))
   cpSync(icon, join(stage, 'icon.ico'))
   const zip = `Compress-Archive -Force -Path '${stage}' -DestinationPath '${to[0]}'`
@@ -117,7 +117,7 @@ async function linux(j: Job) {
     chmodSync(file, how)
   }
   const lay = (root: string) => {
-    fill(j, join(root, 'share', short))
+    fill(p, join(root, 'share', short), [j.game, p.assets])
     cpSync(exe, join(root, 'bin', short))
     chmodSync(join(root, 'bin', short), 0o755)
     cpSync(join(j.icons, '128x128.png'), join(root, `share/icons/hicolor/128x128/apps/${short}.png`))

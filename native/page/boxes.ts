@@ -4,6 +4,7 @@ import type { Element } from './element'
 import type { Look } from './look'
 import type { Node } from './node'
 import { AT, NUMBERS } from './paint'
+import { hide, show } from './photo'
 import { len } from './values'
 import { type Run, runs, tidy, write } from './words'
 
@@ -44,7 +45,11 @@ export const newBox = (el: Element | null, look: Look): Box => ({
   before: null,
   after: null,
 })
+/** A PNG belongs to all who show it, so it has to know when one of them goes. */
+const PNG = /\.png$/i
+const letGo = (b: Box) => PNG.test(b.holds) && hide(b.holds)
 export function drop(b: Box) {
+  letGo(b)
   for (const id of [b.id, ...b.loose, ...[b.before, b.after].flatMap((q) => (q ? [q.id, ...q.loose] : []))]) {
     native.ui.forget(id)
     said.delete(id)
@@ -54,7 +59,10 @@ export function drop(b: Box) {
 /** Drawings and windows: things that are not made of words. Says whether it was one. */
 function solid(b: Box, el: Element): boolean {
   const say = (key: string, f: () => void) => {
-    if (b.holds !== key) f()
+    if (b.holds !== key) {
+      letGo(b)
+      f()
+    }
     b.holds = key
     return true
   }
@@ -70,8 +78,15 @@ function solid(b: Box, el: Element): boolean {
     case 'img': {
       const src = el.getAttribute('src') ?? ''
       return say(src, () => {
+        if (PNG.test(src)) {
+          const p = show(src)
+          if (!p) native.log(`wrong: there is no picture ${src}`)
+          b.ratio = p ? drawn(b.look, p.w, p.h) : ''
+          return p ? native.ui.canvas(b.id, p.id) : native.ui.boxes(b.id)
+        }
         const text = native.asset(src.replace(/^\//, '')) ?? '',
           [w, h] = natural(text)
+        if (!text) native.log(`wrong: there is no picture ${src}`)
         b.ratio = drawn(b.look, w, h)
         native.ui.picture(b.id, text, w, h)
       })

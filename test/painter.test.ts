@@ -9,13 +9,13 @@ import { put } from '../native/numbers'
 
 const sent = { pipelines: 0, values: new Float32Array(), orders: new Uint32Array() },
   none = () => {}
-Object.assign(globalThis, {
-  engine: {
-    ...{ buffer: none, forget: none, texture: none, pipeline: () => sent.pipelines++ },
-    now: () => 0,
-    draw: (o: Uint32Array, v: Uint8Array) =>
-      Object.assign(sent, { orders: o.slice(), values: new Float32Array(v.slice().buffer) }),
-  },
+// the engine is the same for all tests, each gives it what it needs
+const world = globalThis as unknown as { engine?: object }
+Object.assign((world.engine ??= {}), {
+  ...{ buffer: none, forget: none, texture: none, pipeline: () => sent.pipelines++ },
+  now: () => 0,
+  draw: (o: Uint32Array, v: Uint8Array) =>
+    Object.assign(sent, { orders: o.slice(), values: new Float32Array(v.slice().buffer) }),
 })
 async function paint(...things: THREE.Object3D[]) {
   const { Painter } = await import('../native/painter'),

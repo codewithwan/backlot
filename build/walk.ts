@@ -2,6 +2,7 @@
     presses every button (`walk` in backlot.json), and prints "walk done" at its end. */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fill } from './bundle'
 import { engine } from './engine'
 import { HELP, start } from './look'
 import type { Project, Walk } from './project'
@@ -23,17 +24,26 @@ export function unlike(a: string, b: string): string {
 }
 export type Walked = { size: string; wrong: string[]; numbers: string; picture: string }
 type How = { keep?: boolean; window?: boolean }
-type Trip = { p: Project; w: Walk; exe: string; game: string; script: string; how: How; seen: Seen }
+type Trip = {
+  p: Project
+  w: Walk
+  exe: string
+  game: string
+  assets: string
+  script: string
+  how: How
+  seen: Seen
+}
 type Seen = Record<string, string>
 
-async function one({ p, w, exe, game, script, how, seen }: Trip, size: string): Promise<Walked> {
+async function one({ p, w, exe, game, assets, script, how, seen }: Trip, size: string): Promise<Walked> {
   const own = join(p.out, 'check', size),
     picture = join(own, 'last.png')
   rmSync(own, { recursive: true, force: true })
   mkdirSync(own, { recursive: true })
   for (const [name, from] of Object.entries(w.saves ?? {}))
     writeFileSync(join(own, `${name}.json`), readFileSync(p.at(from)))
-  const words = ['--game', game, '--assets', p.assets, '--saves', own, '--test', script]
+  const words = ['--game', game, '--assets', assets, '--saves', own, '--test', script]
   if (!how.window) words.push('--size', size, '--frames', `${w.frames}`, '--shot', picture)
   const { out, err, code } = await start(exe, words),
     lines = out.split('\n'),
@@ -54,11 +64,15 @@ export async function walk(p: Project, game: string, how: How = {}): Promise<Wal
     file = w.seen ? p.at(w.seen) : '',
     seen: Seen = file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {},
     script = join(p.out, 'check/walk.js'),
+    assets = join(p.out, 'check/assets'),
     sizes = w.sizes ?? SIZES,
     all: Walked[] = []
   mkdirSync(join(p.out, 'check'), { recursive: true })
   writeFileSync(script, HELP + (w.script ? readFileSync(p.at(w.script), 'utf8') : ''))
-  const trip = { p, w, exe: await engine(), game, script, how, seen }
+  // what the finished app has, and not a file more: a picture that is left out by mistake is missed here and not by a player
+  rmSync(assets, { recursive: true, force: true })
+  fill(p, assets, [p.assets])
+  const trip = { p, w, exe: await engine(), game, assets, script, how, seen }
   if (how.window) return [await one(trip, 'window')]
   // two at a time: a computer without a real graphics card has enough to do with that
   for (let i = 0; i < sizes.length; i += 2)

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.1
+
+- A page can show PNG pictures: `<img src="/scene/river.png">`. Until now only SVG was drawn. Each is read once, however many places show it.
+- The walk of `backlot check` and `backlot build` plays with exactly the files the finished app gets, so a picture that `leaveOut` takes away by mistake is found there. A picture that is missing is reported.
+
 ## 0.3.0
 
 The Studio looks like a tool now: dark, square, neutral, with one amber for what is chosen.
