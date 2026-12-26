@@ -94,11 +94,6 @@
 .lu .s-commit {
   padding-left: var(--lu-pad);
 }
-.s-diff,
-.s-row {
-  display: flex;
-  gap: 8px;
-}
 .s-walk {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -116,6 +111,7 @@
   margin-top: 4px;
   color: var(--lu-dim);
 }
+.s-diff,
 .s-log {
   margin: 0;
   color: var(--lu-dim);
@@ -138,7 +134,7 @@
 .s-jobs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 14px;
+  gap: 20px 14px;
 }
 .lu .s-commit > small {
   flex: none;

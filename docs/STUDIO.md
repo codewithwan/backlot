@@ -42,7 +42,7 @@ A JSON file named in `values` (rakit.json) and in `studio({ values })`. Numbers 
 
 ## A Studio of your own
 
-A game with its own page uses the door alone: `rakit({ pages: false })` from `rakit/vite` in its `vite.config.ts`. The rooms Git and Build are hooks (`rakit/studio/rooms/useGit`, `useBuild`) that give back everything a room shows, and the parts are in `rakit/studio/parts`.
+A game with its own page uses the door alone: `rakit({ pages: false })` from `rakit/vite` in its `vite.config.ts`, and starts Vite with `bun node_modules/vite/bin/vite.js`: Node cannot read it. The rooms Git and Build are hooks (`rakit/studio/rooms/useGit`, `useBuild`) that give back everything a room shows, and the parts are in `rakit/studio/parts`.
 
 ## Safe by itself
 

@@ -106,6 +106,13 @@ export function useBuild(): RoomProps {
               <Note>{about}</Note>
             </div>
           ))}
+          <div>
+            <Btn press={() => window(false)}>Play in the engine</Btn>
+            <Btn kind="quiet" press={() => window(true)}>
+              Close it
+            </Btn>
+            <Note>A window of its own, where every change plays at once</Note>
+          </div>
         </div>
         {job.name && (
           <h3>
@@ -115,12 +122,6 @@ export function useBuild(): RoomProps {
             </Badge>
           </h3>
         )}
-        <div className="s-row">
-          <Btn press={() => window(false)}>Play in the engine</Btn>
-          <Btn kind="quiet" press={() => window(true)}>
-            Close that window
-          </Btn>
-        </div>
         {job.name ? (
           <pre className="s-log">{job.lines.join('\n')}</pre>
         ) : (
