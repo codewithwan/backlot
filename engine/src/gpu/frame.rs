@@ -167,7 +167,10 @@ impl Gpu {
             } else if kind == MENU {
                 pass.set_viewport(0.0, 0.0, wide as f32, high as f32, 0.0, 1.0);
                 pass.set_scissor_rect(0, 0, wide, high);
-                menu.0.draw(&mut pass, menu.1, o.next() as usize);
+                let part = o.next() as usize;
+                if !self.bare {
+                    menu.0.draw(&mut pass, menu.1, part);
+                }
                 last = 0;
             } else if kind == MORE {
                 let ids = (0..o.next()).map(|_| o.next()).collect();

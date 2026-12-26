@@ -8,8 +8,19 @@ export type Screen = {
   /** Pictures a second the screen can show, milliseconds the last one waited for it, milliseconds of the graphics card (0 = it does not
       say), and memory in MB. */
   times: () => number[]
-  /** Keeps the next picture that is drawn, with a note beside it, and says where. */
-  photo?: (name: string, note: string, picture: boolean) => string | null
+  /** Keeps the next picture that is drawn, with a note beside it, and says where. Nobody waits for it. `most` = how wide it may be at most, 0 = as
+      it is; `bare` = without the menus; `part` = how much of the middle is kept, 1 = all. Show it again with `<img src="photo:name">`. */
+  photo?: (
+    name: string,
+    note: string,
+    picture: boolean,
+    most?: number,
+    bare?: boolean,
+    part?: number,
+  ) => string | null
+  /** One of these photos as the PNG it is, and one that nobody wants any more. */
+  kept?: (name: string) => Uint8Array | null
+  forget?: (name: string) => void
   /** What the graphics card is called. */ card: string
 }
 type Engine = {

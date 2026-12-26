@@ -123,7 +123,7 @@ impl Files {
     }
     /// Where a photo belongs, and what is said about it. Nothing for a bad name.
     pub fn photo(&self, name: &str, note: &str) -> Option<PathBuf> {
-        let to = self.dir.join("photos").join(self.place(name)?.file_name()?);
+        let to = self.album(name)?;
         if note.len() > MOST || fs::create_dir_all(to.parent()?).is_err() {
             return None;
         }
@@ -131,6 +131,19 @@ impl Files {
             self.desk.send(Job::Write(to.clone(), note.into())).ok()?;
         }
         Some(to.with_extension("png"))
+    }
+    /// A photo that was taken earlier. Nothing while it is still on its way.
+    pub fn kept(&self, name: &str) -> Option<Vec<u8>> {
+        fs::read(self.album(name)?.with_extension("png")).ok()
+    }
+    /// Throws one photo away, and what was said about it.
+    pub fn forget(&self, name: &str) {
+        if let Some(at) = self.album(name) {
+            let _ = (fs::remove_file(at.with_extension("png")), fs::remove_file(at));
+        }
+    }
+    fn album(&self, name: &str) -> Option<PathBuf> {
+        Some(self.dir.join("photos").join(self.place(name)?.file_name()?))
     }
     /// Where trouble is written down.
     pub fn log(&self) -> PathBuf {
@@ -146,11 +159,21 @@ mod tests {
         let f = Files::new("x", Some("x".into()), vec!["x".into()]);
         assert!(f.place("save").is_some());
         for bad in ["", ".ssh", "../save", "a/b", "a\\b", "c:save"] {
-            assert!(f.place(bad).is_none() && f.photo(bad, "").is_none(), "{bad}");
+            assert!(f.place(bad).is_none() && f.photo(bad, "").is_none() && f.kept(bad).is_none(), "{bad}");
         }
     }
     fn scratch(name: &str) -> Files {
         Files::new("x", Some(env::temp_dir().join(format!("backlot-{name}-{}", std::process::id()))), vec!["x".into()])
+    }
+    #[test]
+    fn a_photo_comes_back_until_it_is_forgotten() {
+        let f = scratch("photo");
+        assert_eq!(f.kept("me"), None);
+        fs::write(f.photo("me", "").unwrap(), b"png").unwrap();
+        assert_eq!(f.kept("me").as_deref(), Some(&b"png"[..]));
+        f.forget("me");
+        assert_eq!(f.kept("me"), None);
+        let _ = fs::remove_dir_all(&f.dir);
     }
     #[test]
     fn a_save_comes_back() {

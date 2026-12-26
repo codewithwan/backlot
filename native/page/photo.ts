@@ -1,4 +1,4 @@
-/** PNG pictures on a page. Each is read once, however many places show it, and thrown away when the last of them is gone. */
+/** PNG pictures on a page: files of the game, and `photo:name` for what the player has taken. Each is read once, however many places show it, and thrown away when the last of them is gone. */
 import { native } from '../engine'
 import { faint, newSketch } from './sketch'
 
@@ -13,7 +13,8 @@ export function show(src: string): Photo | null {
     had.places++
     return had
   }
-  const raw = native.bytes(src.replace(/^\//, '')),
+  const own = /^photo:(.+)$/.exec(src),
+    raw = own ? native.screen.kept!(own[1]) : native.bytes(src.replace(/^\//, '')),
     p = raw && native.picture(raw)
   if (!p) return null
   const { width: w, height: h } = p,

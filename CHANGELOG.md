@@ -1,5 +1,12 @@
 # Changes
 
+## 0.4.0
+
+A game can take photos while it is played, and show them on its own pages.
+
+- `screen.photo(name, note, picture, most, bare, part)`: the picture is read back and written beside the game, so nothing stands still for it. `most` = no wider than that, `bare` = without the menus, `part` = only the middle, as if the camera had stood closer.
+- `<img src="photo:name">` shows one, `screen.kept(name)` gives its file, `screen.forget(name)` throws it away.
+
 ## 0.3.1
 
 - A page can show PNG pictures: `<img src="/scene/river.png">`. Until now only SVG was drawn. Each is read once, however many places show it.
@@ -44,7 +51,6 @@ The engine draws much more, and a browser still shows the same picture:
 - Pictures for bumps, roughness, metal, glow and dark corners. Up to eight in a shader of your own.
 - Spots, sprites, lines, several materials on one mesh, soft glow and darker corners in `View`.
 - What breaks while it waits (a promise nobody caught) is said out loud, and fails `backlot check`.
-
 
 ## 0.1.2
 

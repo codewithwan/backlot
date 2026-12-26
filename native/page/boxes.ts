@@ -45,8 +45,8 @@ export const newBox = (el: Element | null, look: Look): Box => ({
   before: null,
   after: null,
 })
-/** A PNG belongs to all who show it, so it has to know when one of them goes. */
-const PNG = /\.png$/i
+/** Points, not a drawing: a PNG of the game, or a photo the player has taken. It belongs to all who show it, so it has to know when one of them goes. */
+const PNG = /^photo:|\.png$/i
 const letGo = (b: Box) => PNG.test(b.holds) && hide(b.holds)
 export function drop(b: Box) {
   letGo(b)
@@ -80,7 +80,8 @@ function solid(b: Box, el: Element): boolean {
       return say(src, () => {
         if (PNG.test(src)) {
           const p = show(src)
-          if (!p) native.log(`wrong: there is no picture ${src}`)
+          // a photo can be thrown away behind our back
+          if (!p && !src.startsWith('photo:')) native.log(`wrong: there is no picture ${src}`)
           b.ratio = p ? drawn(b.look, p.w, p.h) : ''
           return p ? native.ui.canvas(b.id, p.id) : native.ui.boxes(b.id)
         }

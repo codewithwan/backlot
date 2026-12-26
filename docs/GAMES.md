@@ -86,6 +86,10 @@ The folder `examples/gallery` has one of everything. The same picture comes out 
 | Models | GLB: shapes, colours, PNG pictures, bones, recorded movement. `new Moves(model).play('run')` glides from one movement to the next |
 | Film | `<View glow={0.3} corners={0.25}>`: bright things shine, corners are a little darker |
 
+## Photos
+
+`screen.photo(name, note, picture, most, bare, part)` asks for a photo of the next picture. It is read back while the game goes on and stands beside the game as `photos/name.png`. `<img src="photo:name">` shows it on a page, `screen.kept(name)` gives the file and `screen.forget(name)` throws it away. A browser has none of this: ask for `screenOf?.photo` first, and have something else to show.
+
 ## What it can not
 
 Better known before than found out later:

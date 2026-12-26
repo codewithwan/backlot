@@ -217,6 +217,7 @@ impl ApplicationHandler for App {
             let _ = on.script.keep();
             on.window.set_visible(false);
             // what has to be kept is on the disk before we go
+            on.gpu.borrow().developed();
             self.files.settle();
             crate::tell::leave(0);
         }
@@ -226,6 +227,7 @@ impl ApplicationHandler for App {
     fn exiting(&mut self, _: &ActiveEventLoop) {
         if let (Some(on), None) = (&self.on, &self.failed) {
             let _ = on.script.keep();
+            on.gpu.borrow().developed();
         }
         self.files.settle();
     }

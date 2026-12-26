@@ -40,6 +40,8 @@ pub fn shot(files: Files, (dev, again): (bool, Option<u32>), code: Read, test: O
         let t = Instant::now();
         script.frame(1.0 / 60.0, w as f64, h as f64, 1.0)?;
         script.photos(&gpu, &screen, &files);
+        // a picture here stands for a moment that lasts: whoever asks for the photo in the next one finds it
+        gpu.borrow().developed();
         took.push(t.elapsed().as_secs_f64() * 1000.0);
     }
     took.sort_by(f64::total_cmp);

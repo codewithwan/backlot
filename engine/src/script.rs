@@ -205,13 +205,10 @@ impl Script {
     }
     /// Pictures somebody asked to keep of what was just drawn.
     pub fn photos(&self, gpu: &RefCell<Gpu>, screen: &screen::Shared, files: &Files) {
-        for name in std::mem::take(&mut screen.borrow_mut().photos) {
-            let Some(to) = files.photo(&name, "") else { continue };
+        for q in std::mem::take(&mut screen.borrow_mut().photos) {
+            let Some(to) = files.photo(&q.name, "") else { continue };
             let last = self.last.borrow();
-            match gpu.borrow_mut().shot(&last.orders, last.back, self.menus.borrow().both(), &to) {
-                Ok(_) => crate::tell::say(&format!("photo: {}", to.display())),
-                Err(e) => crate::tell::note(&format!("no photo: {e}")),
-            }
+            gpu.borrow_mut().photo(&last.orders, last.back, self.menus.borrow().both(), to, (q.most, q.bare, q.part));
         }
     }
     /// One picture: the script moves the world on and draws it.

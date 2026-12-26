@@ -1,12 +1,20 @@
 //! What the player wants of the window, and how the pictures are spread over time.
 use crate::files::Files;
-use rquickjs::{Ctx, Function, Object, Result, prelude::Opt};
+use rquickjs::{Ctx, Function, Object, Result, TypedArray, prelude::Opt};
 use std::{
     cell::RefCell,
     rc::Rc,
     time::{Duration, Instant},
 };
 
+/// A picture somebody asked for: its name, how wide it may be (0 = as it is), and whether the menus stay out of it.
+pub struct Photo {
+    pub name: String,
+    pub most: u32,
+    pub bare: bool,
+    /// How much of the middle is kept, 1 = all of it.
+    pub part: f64,
+}
 /// Written by the script, read by the window once a picture.
 #[derive(Default)]
 pub struct Screen {
@@ -22,8 +30,8 @@ pub struct Screen {
     /// Milliseconds the last picture waited for the screen, and the card worked on one.
     pub wait: f64,
     pub card: f64,
-    /// Pictures to keep, by name: made as soon as the next one is drawn.
-    pub photos: Vec<String>,
+    /// Pictures to keep: made as soon as the next one is drawn.
+    pub photos: Vec<Photo>,
 }
 pub type Shared = Rc<RefCell<Screen>>;
 
@@ -46,14 +54,20 @@ pub fn door<'js>(ctx: &Ctx<'js>, e: &Object<'js>, screen: &Shared, files: &Rc<Fi
     o.set("limit", Function::new(ctx.clone(), move |n: f64| s.borrow_mut().limit = if n >= 10.0 { n } else { 0.0 })?)?;
     // a picture of what is on the screen, with a note beside it. Says where it lands
     let (s, f) = (screen.clone(), files.clone());
-    let photo = move |name: String, note: String, picture: bool| {
+    let photo = move |name: String, note: String, picture: bool, most: Opt<u32>, bare: Opt<bool>, part: Opt<f64>| {
         let to = f.photo(&name, &note)?;
         if picture {
-            s.borrow_mut().photos.push(name);
+            s.borrow_mut().photos.push(Photo { name, most: most.0.unwrap_or(0), bare: bare.0.unwrap_or(false), part: part.0.unwrap_or(1.0) });
         }
         Some(to.display().to_string())
     };
     o.set("photo", Function::new(ctx.clone(), photo)?)?;
+    // one of them again, as the file it is, and one that nobody wants any more
+    let f = files.clone();
+    let kept = move |ctx: Ctx<'js>, name: String| f.kept(&name).map(|b| TypedArray::<u8>::new(ctx, b)).transpose();
+    o.set("kept", Function::new(ctx.clone(), kept)?)?;
+    let f = files.clone();
+    o.set("forget", Function::new(ctx.clone(), move |name: String| f.forget(&name))?)?;
     // pictures a second the screen can show, waiting, the card, memory in MB
     let s = screen.clone();
     let times = move || {

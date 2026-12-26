@@ -46,6 +46,8 @@ pub struct Gpu {
     glow: Option<glow::Glow>,
     /// The window is lent to somebody else: pictures are drawn all the same, so everything is on the card before anybody looks.
     dark: bool,
+    /// For the length of one photo: the menus stay out of it.
+    bare: bool,
     /// What still lies over the first pictures.
     pub veil: Option<crate::splash::Splash>,
     clock: clock::Clock,
@@ -111,6 +113,7 @@ impl Gpu {
             triangles: 0,
             glow: None,
             dark: false,
+            bare: false,
             veil: None,
             wait: 0.0,
             unseen: false,
