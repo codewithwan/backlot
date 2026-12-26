@@ -42,17 +42,20 @@ pub fn shot(files: Files, (dev, again): (bool, Option<u32>), code: Read, test: O
         script.photos(&gpu, &screen, &files);
         // a picture here stands for a moment that lasts: whoever asks for the photo in the next one finds it
         gpu.borrow().developed();
-        took.push(t.elapsed().as_secs_f64() * 1000.0);
+        took.push((t.elapsed().as_secs_f64() * 1000.0, i));
     }
-    took.sort_by(f64::total_cmp);
+    took.sort_by(|a, b| a.0.total_cmp(&b.0));
     let last = script.last.borrow();
     let gist = gpu.borrow_mut().shot(&last.orders, last.back, script.menus.borrow().both(), &to)?;
     println!(
         "script per picture: {:.2} ms, slowest {:.2} ms, {} triangles",
-        took[took.len() / 2],
-        took[took.len() - 1],
+        took[took.len() / 2].0,
+        took[took.len() - 1].0,
         gpu.borrow().triangles
     );
+    // where it stumbled: the picture and what it cost
+    let slow: Vec<String> = took.iter().rev().take(12).map(|(ms, i)| format!("{i}:{ms:.0}")).collect();
+    println!("slowest pictures: {}", slow.join(" "));
     println!("seen: {gist}");
     Ok(())
 }
