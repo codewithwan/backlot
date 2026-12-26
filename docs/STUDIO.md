@@ -6,14 +6,17 @@ bun run studio
 
 It runs in the browser and only on this computer (`http://127.0.0.1:5200/studio`; the game itself is at `/`).
 
+![Things: the robot jumps, with its moments and numbers](pictures/things.jpg)
+
 | Room | What it is for |
 |---|---|
-| **Studio** | Everything you told it about, alive: turn it, stop it, one step at a time, choose a moment. On the right the numbers of `values`, with sliders; a change is written into the file and shows at once |
+| **Check** | What Claude put up for you: look, then **Good**, or what is not right and **Not yet**. It is kept in `review.json` |
+| **Things** | Everything you told it about, alive: turn it, stop it, one step at a time, choose a moment. On the right the numbers of `values`, with sliders; a change is written into the file and shows at once. Under it a remark for Claude |
 | **Play** | The game in any window size. **From the engine** takes the same moment from the real engine |
 | **Sounds** | Every sound file: listen, length, loudness, clicks |
 | **Files** | Pictures, sounds and models, with their sizes |
 | **Git** | What changed, line by line; commit all or some; branches; put aside and take back; push and pull |
-| **Build** | Check, test, the finished app; the game in a window of the real engine; the pictures of the last walk; whether there is a newer Rakit |
+| **Build** | Check, test, the finished app; the game in a window of the real engine; the pictures of the last walk; whether there is a newer Backlot |
 
 **Film** above a thing shows its movement picture by picture and marks where it jumps, stops dead or shakes: see [Lens](LENS.md).
 
@@ -38,11 +41,11 @@ The address holds the place, so it can be sent to somebody who has the Studio op
 
 ## Values
 
-A JSON file named in `values` (rakit.json) and in `studio({ values })`. Numbers get a slider, colours a field of colours, true and false a switch. Only a value of the same kind can be put in its place.
+A JSON file named in `values` (backlot.json) and in `studio({ values })`. Numbers get a slider, colours a field of colours, true and false a switch. Only a value of the same kind can be put in its place.
 
 ## A Studio of your own
 
-A game with its own page uses the door alone: `rakit({ pages: false })` from `rakit/vite` in its `vite.config.ts`, and starts Vite with `bun node_modules/vite/bin/vite.js`: Node cannot read it. The rooms Git and Build are hooks (`rakit/studio/rooms/useGit`, `useBuild`) that give back everything a room shows, and the parts are in `rakit/studio/parts`.
+A game with its own page uses the door alone: `backlot({ pages: false })` from `backlot/vite` in its `vite.config.ts`, and starts Vite with `bun node_modules/vite/bin/vite.js`: Node cannot read it. The rooms Git and Build are hooks (`backlot/studio/rooms/useGit`, `useBuild`) that give back everything a room shows, and the parts are in `backlot/studio/parts`.
 
 ## Safe by itself
 

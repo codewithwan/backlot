@@ -9,9 +9,12 @@
 | `deeds/` | Everything that can be done with a game, once | `build`, `studio` |
 | `studio/` | The page and its server | `kit`, `lens`, `build`, `deeds`; the page itself only their types |
 | `lens/` | Films and measures, for any project | nothing |
-| `template/` | The new game, and the repository rakit-template | only what a game may |
+| `examples/` | One of everything the engine can draw | what a game may |
+| `template/` | The new game, and the repository backlot-template | only what a game may |
 | `moves/` | What a game needs to go to a version | |
 
 `cli.ts` and `mcp.ts` are the two other doors to `deeds/`. Something new that can be done goes in there once, and all three have it.
+
+`bun run pictures` takes the pictures of the guide anew, after a change to the Studio or to the template.
 
 `bun run check` refuses: files over 300 lines, functions over 60 (components over 130), a folder that uses what it may not, files that need each other in a circle, wrong types, unformatted code, and versions that do not agree.

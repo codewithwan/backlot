@@ -9,13 +9,17 @@ flowchart LR
   G --> S[The Studio<br/>in the browser]
 ```
 
+## How a picture is made
+
+`native/painter.ts` walks through the scene and writes a list of orders: first the shadows, each light on its part of one picture, then the mirrors, then the view itself. The engine follows that list and knows nothing about scenes. Materials of three.js become one small shader (`kit/shader.ts`) with only the parts a thing needs; in a browser `kit/alike.ts` draws with the very same one, so the Studio shows what players get.
+
 three.js is still used for its maths and its lists of points. It draws in the Studio, never in the engine.
 
 | Part | Where | What it does |
 |---|---|---|
 | Window and input | `engine/src/app.rs` | winit. Rests while nobody can see the window |
 | The door | `engine/src/script.rs` | Runs the script in QuickJS. Everything it can reach is a function of `engine` |
-| Graphics | `engine/src/gpu/` | wgpu: Metal, DirectX 12, Vulkan. Follows a list of numbers that the script writes for every picture |
+| Graphics | `engine/src/gpu/`, `native/painter.ts` | wgpu: Metal, DirectX 12, Vulkan. Follows a list of numbers that the script writes for every picture |
 | Menus | `engine/src/ui/`, `menus.rs` | Lays out boxes, draws them, their words and icons, finds what was touched |
 | Sound | `engine/src/sound/` | A mixer with volumes in a tree; files are read on a thread of their own |
 | Files | `engine/src/files.rs` | Saves, on a thread of their own. The one before is kept and used when the newest cannot be read. The script reaches nothing else on the disk |
@@ -30,6 +34,6 @@ three.js is still used for its maths and its lists of points. It draws in the St
 ## Rules
 
 1. No game in Rust, and no name of one.
-2. What the engine cannot read, it says, and `rakit check` fails on it.
+2. What the engine cannot read, it says, and `backlot check` fails on it.
 3. The script is trusted, because it is the game. It must never load script from somebody else.
 4. No new crate without a reason that is worth its size.

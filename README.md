@@ -1,55 +1,75 @@
-# Rakit
+# Backlot
 
-An engine and a Studio for 3D games written in TypeScript. You write the world with three.js and the menus with React. Players get a real program: no browser inside, about 7 MB for a small game.
+**Make a 3D game by saying what you want and looking at what comes out.** Claude does the rest: models, light, movement, numbers, checks, commits. You open the Studio, look, and press *Good* or write what is not right yet.
 
-*Rakit* is Indonesian for putting something together, and for a raft.
+![A robot collects crystals on an island: the game every new project begins with, drawn by the engine](docs/pictures/game.jpg)
+
+A backlot is the piece of ground behind a film studio where whole streets and islands are built. This one is an engine and a Studio in one repository. Games are written in TypeScript, the world with three.js and the menus with React, and players get a real program with no browser inside, about 7 MB for a small game.
+
+## You look, Claude works
+
+![The room Check in the Studio: a running robot, what to look at, and the buttons Good and Not yet](docs/pictures/check.jpg)
+
+1. Say what you want: "the robot should swim".
+2. Claude makes it, films it, looks at it itself, and puts it up in the room **Check**.
+3. You look, alive and from every side. **Good**, or one sentence and **Not yet**. Claude reads it and goes on.
+
+How the work is shared stands in [Working](docs/WORKING.md), and what makes something worth showing in [Craft](docs/CRAFT.md). Claude reads both in every game.
+
+## The Studio
+
+| | |
+|---|---|
+| ![A thing alive with its numbers](docs/pictures/things.jpg) | ![A movement as a film with its speed as a curve](docs/pictures/film.jpg) |
+| **Things.** Everything in the game, alive, with sliders for its numbers and a line to tell Claude what should be different | **Film.** A movement picture by picture, its speed as a curve, and a verdict: does it jump, stop dead, shake? |
+| ![Changes and commits](docs/pictures/git.jpg) | ![Metal, a mirror floor, a lizard with bones and scales, glowing lights](docs/pictures/gallery.jpg) |
+| **Git.** What changed, and commits that say their kind: `feat`, `fix`, ... | **What it can draw.** Shadows, reflections, mirrors, metal, bones, bumps, glow: `examples/gallery` has one of each |
 
 ## Begin
 
 You need [Bun](https://bun.sh), git, the GitHub CLI signed in (`gh auth login`), and access to this repository.
 
-On GitHub: open [rakit-template](https://github.com/codewithwan/rakit-template), press **Use this template**. Or here:
-
 ```bash
-gh repo create my-game --private --clone --template codewithwan/rakit-template
+gh repo create my-game --private --clone --template codewithwan/backlot-template
 ```
 
 ```bash
-cd my-game
-```
-
-```bash
-bun install
+cd my-game && bun install
 ```
 
 ```bash
 bun run studio
 ```
 
-You get a small robot that collects crystals on an island. Change it into your game.
+Then open the folder in Claude Code and say what you want. The tools are found by themselves through `.mcp.json`.
 
 ## What is in it
 
 | | |
 |---|---|
-| **Engine** | Rust: window, graphics (Metal, DirectX 12, Vulkan), sound, saves, menus. Your game is a script to it, so a change never builds any Rust |
-| **Studio** | In the browser: every thing of the game alive, its movement as a film, numbers with sliders, sounds and files, git, checks and builds |
-| **For Claude** | The same tools over MCP. A game brings its `.mcp.json`, so nothing has to be set up |
-| **Versions** | A game stays on its version until you say `rakit update`. That checks the game afterwards, and can go back |
+| **Engine** | Rust: window, graphics, sound, saves, menus. Your game is a script to it, so a change never builds any Rust |
+| **Studio** | In the browser: look and judge, things, films, sounds, files, git, builds |
+| **For Claude** | The same tools over MCP, two skills in every game, and commits that are checked |
+| **Versions** | A game stays on its version until you say `backlot update`. That checks the game afterwards, and can go back |
 
 ## The guide
 
 | | |
 |---|---|
-| [Games](docs/GAMES.md) | `rakit.json`, the world, menus, sound, saves; what the engine can draw and what it can not |
+| [Working](docs/WORKING.md) | Who does what, commits, versions |
+| [Craft](docs/CRAFT.md) | How to make something great: shape, light, colour, movement, camera, feel, sound |
+| [Games](docs/GAMES.md) | `backlot.json`, the world, menus, sound, saves; what the engine can draw and what it can not |
 | [Studio](docs/STUDIO.md) | The rooms, and how to show your own things |
 | [MCP](docs/MCP.md) | Every tool Claude gets |
 | [Lens](docs/LENS.md) | Films and measures of movement and sound |
-| [Builds](docs/BUILDS.md) | The finished app for Mac, Windows and Linux |
-| [Updates](docs/UPDATES.md) | Going to a new version, and back; how a new version of Rakit is made |
-| [Engine](docs/ENGINE.md) | How it works inside |
-| [Inside](docs/INSIDE.md) | The folders of this repository and their rules |
+| [Builds](docs/BUILDS.md) | The finished app |
+| [Updates](docs/UPDATES.md) | Going to a new version, and back; how a new version of Backlot is made |
+| [Engine](docs/ENGINE.md), [Inside](docs/INSIDE.md) | How it works, and the folders of this repository |
 
 ## State
 
-Version 0.1.0. It comes out of a finished game that runs on it. Played by a person on macOS with an Apple chip only. Windows and Linux were built and walked through by a machine in that game, before Rakit was taken out of it; not since. No phones yet.
+It comes out of a finished game that runs on it. What is new stands in the [changes](CHANGELOG.md).
+
+- **Mac with an Apple chip:** a ready engine comes with every version, and people play on it.
+- **Windows and Linux:** the same source, but no ready engine: it is built once on your computer, which needs [Rust](https://rustup.rs). Tried in the game it came from, not yet as Backlot.
+- **Not yet:** phones, controllers, Apple's signature on finished apps. All of it in [Games](docs/GAMES.md#what-it-can-not).

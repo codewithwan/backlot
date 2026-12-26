@@ -6,12 +6,14 @@ It moves time itself, one sixtieth of a second at a time. So the same thing give
 
 | Command | What you get |
 |---|---|
-| `rakit things` | Everything there is to look at, with its moments |
-| `rakit film robot --moments run,jump` | One picture with all moments in a row, the speed as a curve, red lines where something is wrong, and the same as text |
-| `rakit judge` | Only the verdict about movement, the worst first |
-| `rakit sounds` | Length, loudness, clicks, silence at the front, a cut end, whether a loop closes |
-| `rakit lens film robot --angles front,side,above` | The same from several sides. `rakit lens` has more ways to look than the short commands |
-| `rakit lens keep robot`, later `rakit lens compare robot` | Then and now under each other, and a row with only what is different |
+| `backlot things` | Everything there is to look at, with its moments |
+| `backlot film robot --moments run,jump` | One picture with all moments in a row, the speed as a curve, red lines where something is wrong, and the same as text |
+| `backlot judge` | Only the verdict about movement, the worst first |
+| `backlot sounds` | Length, loudness, clicks, silence at the front, a cut end, whether a loop closes |
+| `backlot lens film robot --angles front,side,above` | The same from several sides. `backlot lens` has more ways to look than the short commands |
+| `backlot lens keep robot`, later `backlot lens compare robot` | Then and now under each other, and a row with only what is different |
+
+![The film of a running robot in the Studio](pictures/film.jpg)
 
 ## What counts as a fault
 
@@ -27,6 +29,6 @@ From these comes a mark out of 100. It says where to look and is no grade: firew
 
 What it cannot say: whether something is beautiful. For that there is the film and somebody with eyes.
 
-## Without the rest of Rakit
+## Without the rest of Backlot
 
 `lens/` uses nothing else of this repository. In a project of any kind: one object of the shape `Target` (`lens/target.ts`), a page with `panel(element, target, openDoor(target))`, and a `lens.json` that says how the page starts. `lens/example` is all of it in 60 lines.

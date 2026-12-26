@@ -4,7 +4,7 @@
 bun run build
 ```
 
-It packs the game, seals the script (players find no source in the folder), walks through it, and puts the app together for the computer it runs on. Everything lands in `out` of rakit.json, usually `.rakit/`.
+It packs the game, seals the script (players find no source in the folder), walks through it, and puts the app together for the computer it runs on. Everything lands in `out` of backlot.json, usually `.backlot/`.
 
 | On | You get | Needs |
 |---|---|---|

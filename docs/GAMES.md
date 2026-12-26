@@ -1,6 +1,6 @@
 # Making a game
 
-## rakit.json
+## backlot.json
 
 It lies in the folder of the game. Only `name` and `id` are needed.
 
@@ -18,9 +18,9 @@ It lies in the folder of the game. Only `name` and `id` are needed.
 | `icon` | A PNG of 1024 by 1024. All other sizes are made from it |
 | `studio` | What the Studio shows, see [Studio](STUDIO.md) |
 | `values` | JSON files whose numbers, colours and switches can be set in the Studio |
-| `walk` | How `rakit check` plays through the game, see below |
-| `test`, `check` | Commands of your own for `rakit test`, and besides the walk for `rakit check` |
-| `out` | Where everything built goes. Without it `.rakit` |
+| `walk` | How `backlot check` plays through the game, see below |
+| `test`, `check` | Commands of your own for `backlot test`, and besides the walk for `backlot check` |
+| `out` | Where everything built goes. Without it `.backlot` |
 | `most` | The finished game may never be larger, in MB: then the build fails |
 | `network` | One sentence: why the game talks to others on the Wi-Fi. Without it a Mac refuses |
 | `entry` | Instead of `app`: a start of your own that calls `play`, see `native/play.tsx` |
@@ -34,7 +34,7 @@ A `World` is an object with a scene, and a `step` that moves it on and sets the 
 
 ```tsx
 import * as THREE from 'three'
-import { View, type World } from 'rakit'
+import { View, type World } from 'backlot'
 
 class Room implements World {
   scene = new THREE.Scene()
@@ -53,51 +53,63 @@ const room = new Room()
 export default () => <View world={room} />
 ```
 
-Everything from `rakit` does the same in the Studio, in a browser and in the finished game:
+Everything from `backlot` does the same in the Studio, in a browser and in the finished game:
 
 | | |
 |---|---|
 | `View`, `World` | The world in the menus |
 | `Keys` | What is held down and what was just pressed |
-| `model(path)` | A GLB from the folder with the assets: shapes and colours |
+| `model(path)`, `Moves` | A GLB from the folder with the assets, and its recorded movements |
+| `Sun`, `shadows`, `sky`, `mirror` | Light, shadows and reflections, see below and [Craft](CRAFT.md) |
 | `picture(path)` | A PNG as a texture |
 | `outline(mesh, ...)` | An ink line around a thing |
 | `sound` | `sound.play`, `sound.loop`, volumes |
 | `save`, `load` | Saves of the player |
-| `carry`, `carried` | Where the player is, across a change while `rakit dev` runs |
+| `carry`, `carried` | Where the player is, across a change while `backlot dev` runs |
 | `engine`, `screenOf` | The window: full screen, limit of pictures, measurements. Null in a browser |
 | `ours` | True while you work on the game: for tools that players do not get |
 
 ## What the engine can draw
 
-- `Mesh`, `InstancedMesh` and `Points` with `BufferGeometry`.
-- `MeshBasicMaterial`, `MeshLambertMaterial`, `MeshPhongMaterial`, `MeshStandardMaterial`, `MeshPhysicalMaterial` and `MeshToonMaterial` with colour, `map`, `emissive`, roughness, metal, `flatShading`, `vertexColors`, transparency; and `ShaderMaterial` of your own.
-- Up to three suns (`DirectionalLight`) and six lamps (`PointLight`), light of the sky (`HemisphereLight`), `AmbientLight`. Fog.
-- PNG pictures, also with hard pixels (`magFilter = THREE.NearestFilter`).
+![The gallery: metal, a mirror floor, bones, bumps, sprites, lines, shadows, glow](pictures/gallery.jpg)
+
+The folder `examples/gallery` has one of everything. The same picture comes out of the Studio, a browser and the finished game.
+
+| | |
+|---|---|
+| Objects | `Mesh`, `InstancedMesh`, `SkinnedMesh`, `Points`, `Sprite`, `Line`, `LineSegments`, `LineLoop`, with `BufferGeometry`; several materials on one mesh through groups |
+| Materials | `MeshBasicMaterial`, `MeshLambertMaterial`, `MeshPhongMaterial`, `MeshStandardMaterial`, `MeshPhysicalMaterial`, `MeshToonMaterial`, `ShadowMaterial`, `SpriteMaterial`, `PointsMaterial`, `LineBasicMaterial`, and `ShaderMaterial` of your own with up to eight pictures |
+| Pictures on them | Colour, bumps (`normalMap`), roughness and metal, glow, dark corners (`aoMap`), and see-through |
+| Light | Three suns (`DirectionalLight`), six lamps (`PointLight`, `SpotLight`), `HemisphereLight`, `AmbientLight`, fog |
+| Shadows | `castShadow` and `receiveShadow` as in three.js, from suns and spots, three at a time. `new Sun({ from, around })` keeps them sharp around the player, `shadows(object)` turns them on for all its parts |
+| Reflections | `scene.environment` or `envMap` with a picture of the whole surroundings; `sky()` makes one. `mirror(mesh)` turns something flat into water or a polished floor, two in sight at a time |
+| Models | GLB: shapes, colours, PNG pictures, bones, recorded movement. `new Moves(model).play('run')` glides from one movement to the next |
+| Film | `<View glow={0.3} corners={0.25}>`: bright things shine, corners are a little darker |
 
 ## What it can not
 
 Better known before than found out later:
 
-- No shadows, no reflections, no `SpotLight`. A dark round patch under a figure does a lot.
-- No bones and no recorded animation: movement is code, as in `src/world/robot.ts` of the template.
-- One picture per material. No normal maps, no roughness maps.
-- One material per mesh. No `Line`, no `Sprite`.
-- Pictures are PNG, models GLB, sounds MP3. Nothing else is read.
+- Shadows from a `PointLight`. A `SpotLight` that looks down does nearly the same.
+- Glass that bends what is behind it, fog with volume, shadows of light through smoke. Reflections show the surroundings or lie in a flat mirror; a ball does not show the player beside it.
+- Shapes that melt into each other (morph targets). Bones do most of what a face needs.
+- Lines are one point thick. Tone mapping is off: a colour is what you set.
+- `map`, bumps and the other pictures of one material share one place and one repeat, that of the first.
+- Pictures are PNG, models GLB with PNG inside, sounds MP3. Nothing else is read.
 - No `<mesh>` in JSX: the world is made of objects, menus are JSX.
-- Styles: boxes, flex, colours, corners, borders, shadows, simple movement. A style the engine does not know is printed by `rakit look` and fails `rakit check`.
+- Styles: boxes, flex, colours, corners, borders, shadows, simple movement. A style the engine does not know is printed by `backlot look` and fails `backlot check`.
 - Keyboard, mouse and touch. No controllers, no phones yet.
 
 If something looks right in the Studio and not in the game, compare them: room **Play**, button **From the engine**.
 
 ## The walk
 
-`rakit check` opens the game without a window at 1280x800, 1024x600, 844x390 and 2560x1080 and fails when anything complains. With a script of your own it also plays:
+`backlot check` opens the game without a window at 1280x800, 1024x600, 844x390 and 2560x1080 and fails when anything complains. With a script of your own it also plays:
 
 ```json
 "walk": { "script": "test/walk.js", "frames": 420, "seen": "test/seen.json" }
 ```
 
-The script sets `globalThis.test = (n) => { ... }`, called before every picture (60 a second), and must print `walk done` with `engine.log('walk done')`. `press('Play')` presses a button by its words, `key('KeyW', true)` holds a key. What it prints with `wrong:` in front is a mistake. With `seen`, the last picture is compared with the one from before; `rakit check --keep` takes the new one as right.
+The script sets `globalThis.test = (n) => { ... }`, called before every picture (60 a second), and must print `walk done` with `engine.log('walk done')`. `press('Play')` presses a button by its words, `key('KeyW', true)` holds a key. What it prints with `wrong:` in front is a mistake. With `seen`, the last picture is compared with the one from before; `backlot check --keep` takes the new one as right.
 
 `saves` puts files into the save folder first: `{ "my.save": "test/save.json" }`.
