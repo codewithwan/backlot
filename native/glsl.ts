@@ -8,7 +8,16 @@ export type Value = {
   /** Where it starts in the block, in bytes. */ at: number
 }
 export type Input = { name: string; type: string; place: number }
-export type Shader = { vertex: string; fragment: string; values: Value[]; bytes: number; inputs: Input[] }
+export type Shader = {
+  vertex: string
+  fragment: string
+  values: Value[]
+  bytes: number
+  inputs: Input[]
+  /** The pictures it reads, by the names of their values. */ pictures: string[]
+}
+/** Pictures besides the first one, see OTHERS in engine/src/gpu/mod.rs. */
+const OTHERS = 7
 
 const SIZE: Record<string, number> = { float: 1, int: 1, vec2: 2, vec3: 3, vec4: 4, mat3: 12, mat4: 16 }
 /** Numbers in one corner of an input. */
@@ -20,6 +29,8 @@ const KNOWN: Record<string, string> = {
   color: 'vec3',
   instanceMatrix: 'mat4',
   instanceColor: 'vec3',
+  skinIndex: 'vec4',
+  skinWeight: 'vec4',
 }
 const CAMERA = `layout(set = 0, binding = 0, std140) uniform Camera { mat4 projectionMatrix; mat4 viewMatrix; vec4 eyeAt; vec4 paper; };
 layout(set = 0, binding = 2, std140) uniform Thing { mat4 modelMatrix; };
@@ -77,6 +88,25 @@ function inFours(text: string, lists: Value[]) {
   }
   return text
 }
+/** Where each picture lies: the first with the camera and the material, all others together. */
+const placeOf = (i: number) =>
+  i
+    ? `layout(set = 1, binding = ${i * 2 - 2}) uniform texture2D picture${i};\nlayout(set = 1, binding = ${i * 2 - 1}) uniform sampler reader${i};\n`
+    : 'layout(set = 0, binding = 3) uniform texture2D picture0;\nlayout(set = 0, binding = 4) uniform sampler reader0;\n'
+/** Reading a picture, in the words of the card. A corner has nothing to work out its size from, so it reads the largest. */
+function reads(text: string, pictures: string[], vertex: boolean) {
+  return text.replace(
+    /\b(texture2D|texture2DLodEXT|texelFetch)\s*\(\s*(\w+)\s*,/g,
+    (_, how: string, name: string) => {
+      const i = pictures.indexOf(name)
+      if (i < 0) throw new Error(`${name} is no picture`)
+      const from = `(sampler2D(picture${i}, reader${i}),`
+      return (
+        (how === 'texelFetch' ? how : vertex || how === 'texture2DLodEXT' ? 'textureLod' : 'texture') + from
+      )
+    },
+  )
+}
 const uses = (text: string, name: string) => new RegExp(`\\b${name}\\b`).test(text)
 
 type Source = { vertex: string; fragment: string; instanced: boolean; points: boolean; defines?: object }
@@ -95,20 +125,13 @@ export function translate(s: Source): Shader {
     all = [...V.uniforms, ...F.uniforms],
     { values, bytes } = lay(all.filter((u) => u.type !== 'sampler2D')),
     pictures = [...new Set(all.filter((u) => u.type === 'sampler2D').map((u) => u.name))]
-  if (pictures.length > 1) throw new Error('a shader has room for one picture')
+  if (pictures.length > OTHERS + 1) throw new Error(`a shader has room for ${OTHERS + 1} pictures`)
   const block = bytes
       ? `layout(set = 0, binding = 1, std140) uniform Look { ${values.map((v) => `${v.many ? 'vec4' : v.type} ${v.name}${v.many ? `[${v.many}]` : ''};`).join(' ')} };\n`
       : '',
-    picture = pictures.length
-      ? `layout(set = 0, binding = 3) uniform texture2D picture;\nlayout(set = 0, binding = 4) uniform sampler reader;\n`
-      : '',
-    head = `#version 450 core\n${flags}${CAMERA}${block}${picture}`,
+    head = `#version 450 core\n${flags}${CAMERA}${block}${pictures.map((_, i) => placeOf(i)).join('')}`,
     lists = values.filter((v) => v.many),
-    look = (t: string, vertex: boolean) =>
-      inFours(t, lists).replace(/\btexture2D\s*\(\s*(\w+)\s*,/g, (_, n: string) => {
-        if (n !== pictures[0]) throw new Error(`${n} is no picture`)
-        return vertex ? 'textureLod(sampler2D(picture, reader),' : 'texture(sampler2D(picture, reader),'
-      })
+    look = (t: string, vertex: boolean) => reads(inFours(t, lists), pictures, vertex)
   // what a corner is made of: our own numbers, and those three.js adds without a word
   for (const [name, type] of Object.entries(KNOWN))
     if (
@@ -158,5 +181,5 @@ ${look(F.text, false)
   .replace(/\bgl_FragColor\b/g, 'paint_')
   .replace(/\bgl_PointCoord\b/g, 'onPoint')}
 `
-  return { vertex, fragment, values, bytes, inputs }
+  return { vertex, fragment, values, bytes, inputs, pictures }
 }

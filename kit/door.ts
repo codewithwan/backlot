@@ -16,7 +16,7 @@ type Engine = {
   screen: Screen
   quit: () => void
   system: string
-  /** Somebody is working on the game (`rakit dev`). */ dev: boolean
+  /** Somebody is working on the game (`backlot dev`). */ dev: boolean
   /** What `carry` said before the last change. */ carried: string
   /** Where the player is, for a report of a crash. Never sent anywhere. */ tale: (words: string) => void
   bytes: (path: string) => Uint8Array | null

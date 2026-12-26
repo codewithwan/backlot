@@ -24,7 +24,7 @@ class Easel {
   soft: { glow: number; edge: number; scale: number } | null = null
   /** Size of the world against that of the window. */ scale = 1
   film({ glow, edge }: { glow: number; edge: number }) {
-    this.soft = glow || Math.abs(this.scale - 1) > 0.01 ? { glow, edge, scale: this.scale } : null
+    this.soft = glow || edge || Math.abs(this.scale - 1) > 0.01 ? { glow, edge, scale: this.scale } : null
   }
   shots: Shot[] = []
   private at: [number, number, number, number] | null = null

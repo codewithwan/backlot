@@ -86,3 +86,17 @@ test('lists of colours and places are taken apart, whatever their kind', () => {
   })
   expect(s.values.map((v) => v.many)).toEqual([2, 3])
 })
+
+test('a shader may read several pictures: the first lies with the camera, the others together', () => {
+  const s = translate({
+    vertex: 'attribute vec2 uv; varying vec2 v; void main(){ v = uv; gl_Position = vec4(position, 1.0); }',
+    fragment:
+      'uniform sampler2D a; uniform sampler2D b; varying vec2 v; void main(){ gl_FragColor = texture2D(a, v) + texture2DLodEXT(b, v, 1.0) + texelFetch(b, ivec2(1), 0); }',
+    ...{ instanced: false, points: false },
+  })
+  expect(s.pictures).toEqual(['a', 'b'])
+  expect(s.fragment).toContain('texture(sampler2D(picture0, reader0), v)')
+  expect(s.fragment).toContain('textureLod(sampler2D(picture1, reader1), v, 1.0)')
+  expect(s.fragment).toContain('texelFetch(sampler2D(picture1, reader1), ivec2(1), 0)')
+  expect(s.fragment).toContain('layout(set = 1, binding = 0) uniform texture2D picture1')
+})

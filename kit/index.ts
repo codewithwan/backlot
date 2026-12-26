@@ -1,9 +1,13 @@
-/** What a game made with Rakit uses. Everything here does the same in the Studio, in a browser and in the finished game. */
+/** What a game made with Backlot uses. Everything here does the same in the Studio, in a browser and in the finished game. */
 export { carried, carry, engine, ours, screenOf } from './door'
 export { Keys } from './keys'
 export { outline } from './materials'
+export { mirror } from './mirror'
 export { model } from './model'
+export { Moves } from './moves'
 export { picture } from './pictures'
 export { load, save } from './saves'
+export { shadows, Sun } from './shade'
+export { sky } from './sky'
 export * as sound from './sound'
 export { View, type World } from './world'

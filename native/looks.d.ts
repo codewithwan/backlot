@@ -4,4 +4,4 @@ declare module 'looks' {
   export default sheet
 }
 /** The start of a game that has none of its own, written by build/pack.ts. */
-declare module 'rakit:start'
+declare module 'backlot:start'

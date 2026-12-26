@@ -1,6 +1,6 @@
 /// <reference path="./looks.d.ts" />
 /** A game in our own engine: no browser, no web page. The same rules, the same world and the same menus as in the Studio.
-    Whoever writes a start of their own imports 'rakit/native/web' first, and calls `play` last. */
+    Whoever writes a start of their own imports 'backlot/native/web' first, and calls `play` last. */
 import { doc, room } from './web'
 import { timers } from './ground'
 import * as THREE from 'three'

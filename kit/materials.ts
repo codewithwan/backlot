@@ -1,214 +1,200 @@
 /** The materials of three.js, drawn with one small shader that our own engine and a browser both understand: so a scene looks the same in the
-    Studio, in the browser and in the finished game. Colour, picture, corner colours, roughness, metal, glow, steps like a cartoon, up to three
-    suns and six lamps, light of the sky, fog. No shadows and no reflections: see docs/GAMES.md. Whoever writes a ShaderMaterial keeps it. */
+    Studio, in the browser and in the finished game. The shader is in kit/shader.ts. Whoever writes a ShaderMaterial keeps it. */
 import * as THREE from 'three'
+import { bonesOf, turn } from './bones'
+import { LIGHT, small } from './light'
+import { mirrorOf } from './mirror'
+import { distances, fragment, type Kind, vertex } from './shader'
 
-type Thing = THREE.Mesh | THREE.Points
-const SUNS = 3,
-  LAMPS = 6
-const list = (n: number) => Array.from({ length: n }, () => new THREE.Vector3())
-/** Shared by everything: set once for every look at a scene. */
-const LIGHT = {
-  uAir: { value: new THREE.Color(0, 0, 0) },
-  uSky: { value: new THREE.Color(0, 0, 0) },
-  uGround: { value: new THREE.Color(0, 0, 0) },
-  uSunTo: { value: list(SUNS) },
-  uSunOf: { value: list(SUNS) },
-  uLampAt: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4()) },
-  uLampOf: { value: list(LAMPS) },
-  uFog: { value: new THREE.Color() },
-  uFar: { value: new THREE.Vector3() },
+export type Thing = THREE.Mesh | THREE.Points | THREE.Sprite | THREE.Line
+/** What is drawn right now: what a light sees needs no light of its own, and a mirror never shows itself. */
+export type Now = {
+  env: THREE.Texture | null
+  shade: boolean
+  mirrors: ReadonlySet<object> | null
+  far: boolean
 }
-const at = new THREE.Vector3(),
-  to = new THREE.Vector3()
+type Any = THREE.Material &
+  Omit<
+    Partial<THREE.MeshPhysicalMaterial & THREE.PointsMaterial & THREE.SpriteMaterial>,
+    keyof THREE.Material
+  > & {
+    shininess?: number
+    isMeshBasicMaterial?: boolean
+    isMeshToonMaterial?: boolean
+    isMeshNormalMaterial?: boolean
+    isShaderMaterial?: boolean
+    isShadowMaterial?: boolean
+  }
+/** By what they make use of, as one number, and by whose they are. */
+const twins = new WeakMap<object, Map<number, THREE.ShaderMaterial>>(),
+  /** Those that follow their material already in this picture. */
+  followed = new WeakMap<THREE.ShaderMaterial, { at: number; now: Now }>()
+/** Somebody wears a ready-made material. Without that nobody asks for the light of a scene. */
+export const worn = { any: false }
 
-/** Takes the lights of a scene over. */
-export function shine(lights: readonly THREE.Light[], fog: THREE.Fog | THREE.FogExp2 | null = null) {
-  if (!twins.used) return
-  const { uAir, uSky, uGround, uSunTo, uSunOf, uLampAt, uLampOf, uFog, uFar } = LIGHT
-  for (const u of [uAir, uSky, uGround]) u.value.setRGB(0, 0, 0)
-  for (const u of [uSunOf, uLampOf]) for (const v of u.value) v.set(0, 0, 0)
-  let suns = 0,
-    lamps = 0
-  for (const l of lights) {
-    const { r, g, b } = l.color,
-      k = l.intensity
-    if (l instanceof THREE.HemisphereLight) {
-      uSky.value.add(new THREE.Color(r * k, g * k, b * k))
-      uGround.value.add(l.groundColor.clone().multiplyScalar(k))
-    } else if (l instanceof THREE.DirectionalLight && suns < SUNS) {
-      at.setFromMatrixPosition(l.matrixWorld)
-      uSunTo.value[suns].copy(at.sub(to.setFromMatrixPosition(l.target.matrixWorld)).normalize())
-      uSunOf.value[suns++].set(r * k, g * k, b * k)
-    } else if (l instanceof THREE.PointLight && lamps < LAMPS) {
-      at.setFromMatrixPosition(l.matrixWorld)
-      uLampAt.value[lamps].set(at.x, at.y, at.z, l.distance || 1e4)
-      uLampOf.value[lamps++].set(r * k, g * k, b * k)
-    } else if (l instanceof THREE.AmbientLight) uAir.value.add(new THREE.Color(r * k, g * k, b * k))
-  }
-  uFar.value.set(0, 0, 0)
-  if (fog) {
-    uFog.value.copy(fog.color)
-    if (fog instanceof THREE.FogExp2) uFar.value.set(0, 0, fog.density)
-    else uFar.value.set(fog.near, fog.far, 0)
-  }
-}
-
-type Kind = { map: boolean; corners: boolean; copies: boolean; lit: boolean; flat: boolean; points: boolean }
-/** Only what is used stands in the text: the engine asks a shape for everything a shader names. */
-const vertex = (k: Kind) => `
-uniform float uSize;
-varying vec3 vAt; varying vec3 vNormal; varying vec2 vUv; varying vec3 vTint;
-void main() {
-  mat4 m = modelMatrix;
-  #ifdef USE_INSTANCING
-  m = m * instanceMatrix;
-  #endif
-  vec4 p = m * vec4(position, 1.0);
-  vAt = p.xyz;
-  vNormal = ${k.points || !k.lit || k.flat ? 'vec3(0.0, 1.0, 0.0)' : 'mat3(m) * normal'};
-  vUv = ${k.map && !k.points ? 'uv' : 'vec2(0.0)'};
-  vTint = vec3(1.0)${k.corners ? ' * color.rgb' : ''}${k.copies ? ' * instanceColor' : ''};
-  vec4 q = viewMatrix * p;
-  gl_Position = projectionMatrix * q;
-  ${k.points ? 'gl_PointSize = uSize < 0.0 ? -uSize : uSize * 400.0 / max(0.1, -q.z);' : ''}
-}`
-const LIT = `
-  vec3 eye = normalize(cameraPosition - vAt);
-  vec3 bare = c.rgb * (1.0 - uMetal * 0.7), gloss = mix(vec3(0.04), c.rgb, uMetal);
-  float sharp = exp2(mix(9.0, 1.0, uRough)), shiny = (1.0 - uRough) * (1.0 - uRough);
-  vec3 light = uAir + mix(uGround, uSky, n.y * 0.5 + 0.5), spark = light * gloss * shiny;
-  for (int i = 0; i < ${SUNS}; i++) {
-    float d = stepped(max(0.0, dot(n, uSunTo[i])));
-    light += uSunOf[i] * d;
-    spark += uSunOf[i] * gloss * shiny * 4.0 * pow(max(0.0, dot(n, normalize(uSunTo[i] + eye))), sharp) * step(0.001, d);
-  }
-  for (int i = 0; i < ${LAMPS}; i++) {
-    vec3 way = uLampAt[i].xyz - vAt;
-    float far = length(way), fall = clamp(1.0 - pow(far / uLampAt[i].w, 4.0), 0.0, 1.0);
-    vec3 l = way / max(0.001, far);
-    light += uLampOf[i] * stepped(max(0.0, dot(n, l))) * fall * fall / max(0.01, far * far);
-  }
-  c.rgb = bare * light / 3.14159 + spark / 3.14159;`
-const fragment = (k: Kind) => `
-uniform vec3 uColor; uniform vec3 uGlow; uniform float uAlpha; uniform float uCut; uniform float uRough; uniform float uMetal; uniform float uSteps;
-uniform vec3 uAir; uniform vec3 uSky; uniform vec3 uGround; uniform vec3 uSunTo[${SUNS}]; uniform vec3 uSunOf[${SUNS}];
-uniform vec4 uLampAt[${LAMPS}]; uniform vec3 uLampOf[${LAMPS}]; uniform vec3 uFog; uniform vec3 uFar;
-${k.map ? 'uniform sampler2D uMap;' : ''}
-varying vec3 vAt; varying vec3 vNormal; varying vec2 vUv; varying vec3 vTint;
-float stepped(float d) { return uSteps > 0.5 ? floor(d * uSteps + 0.5) / uSteps : d; }
-void main() {
-  vec4 c = vec4(uColor * vTint, uAlpha);
-  ${k.map ? `vec4 t = texture2D(uMap, ${k.points ? 'gl_PointCoord' : 'vUv'}); c *= vec4(pow(t.rgb, vec3(2.2)), t.a);` : ''}
-  if (c.a <= uCut) discard;
-  ${
-    k.lit
-      ? `vec3 n = normalize(${k.flat ? 'cross(dFdx(vAt), dFdy(vAt))' : 'vNormal'});\n  // a flat side is worked out from the picture, whose rows count the other way in our engine: it always looks at the eye
-  ${k.flat ? 'if (dot(n, cameraPosition - vAt) < 0.0) n = -n;' : 'if (!gl_FrontFacing) n = -n;'}${LIT}`
-      : ''
-  }
-  c.rgb += uGlow;
-  float away = distance(cameraPosition, vAt), hid = uFar.z > 0.0 ? 1.0 - exp(-uFar.z * uFar.z * away * away) : uFar.y > 0.0 ? smoothstep(uFar.x, uFar.y, away) : 0.0;
-  c.rgb = mix(c.rgb, uFog, hid);
-  gl_FragColor = c;
-  #include <colorspace_fragment>
-}`
-
-type Any = THREE.Material & {
-  color?: THREE.Color
-  emissive?: THREE.Color
-  emissiveIntensity?: number
-  map?: THREE.Texture | null
-  roughness?: number
-  metalness?: number
-  shininess?: number
-  size?: number
-  sizeAttenuation?: boolean
-  flatShading?: boolean
-  isMeshBasicMaterial?: boolean
-  isMeshToonMaterial?: boolean
-}
-const twins = { of: new WeakMap<THREE.Material, Map<string, THREE.ShaderMaterial>>(), used: false }
-
-function make(k: Kind) {
-  twins.used = true
-  const own = {
-    uColor: { value: new THREE.Color() },
-    uGlow: { value: new THREE.Color(0, 0, 0) },
-    ...{ uAlpha: { value: 1 }, uCut: { value: 0 }, uRough: { value: 1 }, uMetal: { value: 0 } },
-    ...{ uSteps: { value: 0 }, uSize: { value: 1 } },
-    ...(k.map && { uMap: { value: null } }),
-  }
+function make(k: Kind, far: boolean) {
+  worn.any = true
+  const none = { value: null },
+    own = {
+      uColor: { value: new THREE.Color() },
+      uGlow: { value: new THREE.Color(0, 0, 0) },
+      ...{ uAlpha: { value: 1 }, uCut: { value: 0 }, uRough: { value: 1 }, uMetal: { value: 0 } },
+      ...{ uSteps: { value: 0 }, uSize: { value: 1 }, uMapAt: { value: new THREE.Vector4(0, 0, 1, 1) } },
+      /** How it is turned: cosine, sine, and its middle. */ uTurn: { value: new THREE.Vector4(1, 0, 0, 0) },
+      /** How strong its pictures are: nothing, corners, roughness, metal. */ uDepth: {
+        value: new THREE.Vector4(),
+      },
+      ...(k.map && { uMap: { ...none } }),
+      ...(k.normals && { uNormalMap: { ...none }, uBump: { value: new THREE.Vector2(1, 1) } }),
+      ...(k.rough && { uRoughMap: { ...none } }),
+      ...(k.glow && { uGlowMap: { ...none } }),
+      ...(k.ao && { uAoMap: { ...none } }),
+      ...(k.bones && { uBones: { ...none } }),
+      ...(k.mirror && { uMirror: { ...none }, uMirrorTo: { ...none }, uMirrorHow: { ...none } }),
+    },
+    shared: Record<string, unknown> = { ...LIGHT }
+  // surroundings of its own, if the material has them
+  if (k.env) Object.assign(shared, { uEnv: { ...none }, uEnvHow: { value: new THREE.Vector2() } })
   return new THREE.ShaderMaterial({
     vertexShader: vertex(k),
-    fragmentShader: fragment(k),
-    uniforms: { ...own, ...LIGHT },
+    fragmentShader: far ? distances(fragment(k)) : fragment(k),
+    uniforms: { ...(shared as typeof LIGHT), ...own },
     vertexColors: k.corners,
   })
 }
-/** The one that is really drawn for this thing: its own when that is a ShaderMaterial, otherwise a twin that follows it. */
-export function twin(thing: Thing): THREE.ShaderMaterial {
-  const m = (Array.isArray(thing.material) ? thing.material[0] : thing.material) as Any
-  if ((m as unknown as THREE.ShaderMaterial).isShaderMaterial) return m as unknown as THREE.ShaderMaterial
+const has = (thing: Thing, name: string) => !!(thing.geometry as THREE.BufferGeometry).attributes[name]
+function kindOf(thing: Thing, m: Any, now: Now): Kind {
   const points = (thing as THREE.Points).isPoints === true,
-    lit = !m.isMeshBasicMaterial && !points,
-    k: Kind = {
-      ...{ points, lit, map: !!m.map, flat: !!m.flatShading || (lit && !thing.geometry.attributes.normal) },
-      corners: m.vertexColors && !!thing.geometry.attributes.color,
-      copies: !!(thing as THREE.InstancedMesh).instanceColor,
-    },
-    key = Object.values(k).map(Number).join('')
-  let own = twins.of.get(m)
-  if (!own) twins.of.set(m, (own = new Map()))
-  let t = own.get(key)
-  if (!t) own.set(key, (t = make(k)))
-  follow(t, m, points)
+    sprite = (thing as THREE.Sprite).isSprite === true,
+    line = (thing as THREE.Line).isLine === true,
+    only = !!m.isShadowMaterial && now.shade,
+    lit = !m.isMeshBasicMaterial && !m.isShadowMaterial && !points && !sprite && !line && !now.far,
+    drawn = has(thing, 'uv') || points
+  return {
+    ...{ points, sprite, lit, only, map: !!m.map && drawn },
+    flat: !!m.flatShading || (lit && !has(thing, 'normal')),
+    corners: m.vertexColors && has(thing, 'color'),
+    copies: !!(thing as THREE.InstancedMesh).instanceColor,
+    bones: (thing as THREE.SkinnedMesh).isSkinnedMesh
+      ? (thing as THREE.SkinnedMesh).skeleton.bones.length
+      : 0,
+    normals: lit && drawn && !!m.normalMap,
+    rough: lit && drawn && !!(m.roughnessMap ?? m.metalnessMap),
+    glow: !now.far && drawn && !!m.emissiveMap,
+    ao: lit && drawn && !!m.aoMap,
+    env: lit && !!(m.envMap ?? now.env) && !m.isMeshToonMaterial,
+    shade: only || (lit && now.shade && thing.receiveShadow),
+    mirror: lit && !!now.mirrors?.has(thing),
+  }
+}
+/** All of it in 32 bits, because this is asked for every thing in every picture. */
+const keyOf = (k: Kind, far: boolean) =>
+  k.bones * 65536 +
+  (+k.map |
+    (+k.corners << 1) |
+    (+k.copies << 2) |
+    (+k.lit << 3) |
+    (+k.flat << 4) |
+    (+k.points << 5) |
+    (+k.sprite << 6) |
+    (+k.normals << 7) |
+    (+k.rough << 8) |
+    (+k.glow << 9) |
+    (+k.ao << 10) |
+    (+k.env << 11) |
+    (+k.shade << 12) |
+    (+k.mirror << 13) |
+    (+k.only << 14) |
+    (+far << 15))
+/** How it lands on the picture, which may change while the game runs: something that begins to fade away. */
+const stateOf = (m: Any) =>
+  +m.transparent | (+m.depthTest << 1) | (+m.depthWrite << 2) | (m.side << 3) | ((m.blending & 7) << 5)
+const USUAL: Now = { env: null, shade: false, mirrors: null, far: false }
+/** The one that is really drawn for this thing: its own when that is a ShaderMaterial, otherwise a twin that follows it. */
+export function twin(thing: Thing, now: Now = USUAL, i = 0): THREE.ShaderMaterial {
+  const m = (Array.isArray(thing.material) ? thing.material[i] : thing.material) as Any
+  if (m.isShaderMaterial)
+    return now.far ? farther(m as unknown as THREE.ShaderMaterial) : (m as unknown as THREE.ShaderMaterial)
+  const k = kindOf(thing, m, now),
+    // bones, the middle of a sprite and what a mirror shows belong to the thing, everything else to the material
+    whose = k.bones || k.mirror || k.sprite ? thing : m
+  let own = twins.get(whose)
+  if (!own) twins.set(whose, (own = new Map()))
+  const name = keyOf(k, now.far) + stateOf(m) * 2 ** 26 + (whose === m ? 0 : m.id * 2 ** 34)
+  let t = own.get(name)
+  if (!t) own.set(name, (t = make(k, now.far)))
+  // many things wear the same one: once in a picture is enough
+  const last = followed.get(t)
+  if (now === USUAL || !last || last.at !== turn.now || last.now !== now || whose !== m) {
+    follow(t, m, k, now)
+    if (last) Object.assign(last, { at: turn.now, now })
+    else followed.set(t, { at: turn.now, now })
+  }
+  if (k.bones) t.uniforms.uBones.value = bonesOf(thing as THREE.SkinnedMesh)
+  if (k.sprite) {
+    const { x, y } = (thing as THREE.Sprite).center
+    t.uniforms.uTurn.value.set(Math.cos(m.rotation ?? 0), Math.sin(m.rotation ?? 0), x - 0.5, y - 0.5)
+  }
+  if (k.mirror) {
+    const { texture, to, how } = mirrorOf(thing)!
+    Object.assign(t.uniforms, {
+      uMirror: { value: texture },
+      uMirrorTo: { value: to },
+      uMirrorHow: { value: how },
+    })
+  }
   return t
 }
-function follow(t: THREE.ShaderMaterial, m: Any, points: boolean) {
+/** A shader somebody wrote, seen by a light: the same corners and the same holes. */
+function farther(m: THREE.ShaderMaterial) {
+  let own = twins.get(m)
+  if (!own) twins.set(m, (own = new Map()))
+  let t = own.get(0)
+  if (!t) {
+    const { vertexShader, uniforms, defines, side } = m
+    t = new THREE.ShaderMaterial({ vertexShader, fragmentShader: distances(m.fragmentShader), defines, side })
+    t.uniforms = uniforms
+    own.set(0, t)
+  }
+  return t
+}
+function follow(t: THREE.ShaderMaterial, m: Any, k: Kind, now: Now) {
   const u = t.uniforms
   if (m.color) u.uColor.value.copy(m.color)
   if (m.emissive) u.uGlow.value.copy(m.emissive).multiplyScalar(m.emissiveIntensity ?? 1)
-  u.uAlpha.value = m.transparent ? m.opacity : 1
-  u.uCut.value = m.alphaTest || (m.transparent ? 0.002 : -1)
+  // without any shadow there is nothing to see of it
+  u.uAlpha.value = m.isShadowMaterial && !k.only ? 0 : m.transparent ? m.opacity : 1
+  u.uCut.value = m.alphaTest || (m.transparent ? (now.far ? 0.5 : 0.002) : -1)
   u.uRough.value = m.roughness ?? (m.shininess ? Math.max(0.1, 1 - m.shininess / 120) : 1)
   u.uMetal.value = m.metalness ?? 0
   u.uSteps.value = m.isMeshToonMaterial ? 3 : 0
-  if (points) u.uSize.value = m.sizeAttenuation === false ? -(m.size ?? 1) : (m.size ?? 1)
-  if (u.uMap) u.uMap.value = m.map
-  t.transparent = m.transparent
-  t.blending = m.blending
-  t.depthTest = m.depthTest
-  t.depthWrite = m.depthWrite
-  t.side = m.side
+  if (k.points || k.sprite)
+    u.uSize.value = (m.sizeAttenuation === false ? -1 : 1) * (k.sprite ? 1 : (m.size ?? 1))
+  pictures(u, m, k, now)
+  t.transparent = m.transparent && !now.far
+  t.blending = now.far ? THREE.NoBlending : m.blending
+  t.depthTest = now.far || m.depthTest
+  t.depthWrite = now.far || m.depthWrite
+  t.side = now.far ? THREE.DoubleSide : m.side
   t.visible = m.visible
 }
-type Draw = (scene: THREE.Object3D, camera: THREE.Camera) => void
-/** For a browser: everything wears its twin while a picture is taken, and its own material before and after. */
-export function alike(gl: THREE.WebGLRenderer) {
-  const real = gl.render.bind(gl) as Draw
-  gl.render = (scene, camera) => {
-    const lights: THREE.Light[] = [],
-      was: [Thing, THREE.Material | THREE.Material[]][] = []
-    scene.updateMatrixWorld()
-    scene.traverseVisible((o) => {
-      if ((o as THREE.Light).isLight) lights.push(o as THREE.Light)
-      const t = o as Thing
-      if (!(t as THREE.Mesh).isMesh && !(t as THREE.Points).isPoints) return
-      const now = twin(t)
-      if (now !== (t.material as THREE.Material)) {
-        was.push([t, t.material])
-        t.material = now
-      }
-    })
-    shine(lights, (scene as THREE.Scene).fog)
-    try {
-      real(scene, camera)
-    } finally {
-      for (const [t, m] of was) t.material = m
-    }
+function pictures(u: THREE.ShaderMaterial['uniforms'], m: Any, k: Kind, now: Now) {
+  const first = m.map ?? m.normalMap ?? m.roughnessMap ?? m.emissiveMap
+  if (first) u.uMapAt.value.set(first.offset.x, first.offset.y, first.repeat.x, first.repeat.y)
+  if (k.map) u.uMap.value = m.map
+  if (k.normals) {
+    u.uNormalMap.value = m.normalMap
+    u.uBump.value.copy(m.normalScale)
   }
-  return gl
+  if (k.rough) u.uRoughMap.value = m.roughnessMap ?? m.metalnessMap
+  if (k.glow) u.uGlowMap.value = m.emissiveMap
+  if (k.ao) u.uAoMap.value = m.aoMap
+  u.uDepth.value.set(0, m.aoMapIntensity ?? 1, +!!m.roughnessMap, +!!m.metalnessMap)
+  if (!k.env) return
+  const own = m.envMap ?? now.env!
+  u.uEnv.value = own
+  u.uEnvHow.value.set(small(own), (m.envMapIntensity ?? 1) * (m.envMap ? 1 : LIGHT.uEnvHow.value.y))
 }
 /** A drawn line around a shape: the same shape, a little larger, seen from inside. */
 export function outline(mesh: THREE.Mesh, width = 0.02, color: THREE.ColorRepresentation = '#14161a') {

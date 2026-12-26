@@ -27,7 +27,7 @@ live('devicePixelRatio', () => screenNow.scale)
 put('navigator', {
   language: native.language,
   languages: [native.language],
-  userAgent: 'Rakit',
+  userAgent: 'Backlot',
   platform: native.system,
   maxTouchPoints: 0,
 })

@@ -1,9 +1,10 @@
 /** The window into a world of three.js, in the middle of ordinary React. The world is a class of the game's own: a scene, a camera, and a step. */
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { engine } from './door'
-import { alike } from './materials'
+import { alike } from './alike'
+import { Glow } from './glow'
 
 export interface World {
   /** Everything in it. Give it a `background` colour, lights and fog as in any scene of three.js. */
@@ -15,16 +16,26 @@ export interface World {
 /** A picture that took very long, such as after the window was hidden, is not one great leap. */
 const MOST = 0.1
 
-function Inside({ world }: { world: World }) {
-  const { gl, camera } = useThree()
+type Film = {
+  /** Bright things shine a little into their surroundings, 0 to 1. */ glow?: number
+  /** Darker corners, 0 to 1. */ corners?: number
+}
+function Inside({ world, glow = 0, corners = 0 }: { world: World } & Film) {
+  const { gl, camera } = useThree(),
+    soft = useMemo(() => (engine ? null : new Glow()), [])
   useEffect(() => () => world.dispose?.(), [world])
+  useEffect(() => () => soft?.dispose(), [soft])
   useFrame((_, secs) => {
     world.step(Math.min(MOST, secs), camera as THREE.PerspectiveCamera)
+    const film = { glow, edge: corners }
+    if (soft && (glow || corners)) return soft.draw(gl, world.scene, camera, film)
+    // our own engine does it by itself
+    if (engine) (gl as unknown as { film: (f: typeof film) => void }).film(film)
     gl.render(world.scene, camera)
   }, 1)
   return null
 }
-export function View({ world, open = 50 }: { world: World; open?: number }) {
+export function View({ world, open = 50, glow, corners }: { world: World; open?: number } & Film) {
   return (
     <Canvas
       flat
@@ -34,7 +45,7 @@ export function View({ world, open = 50 }: { world: World; open?: number }) {
         if (!engine) alike(gl as unknown as THREE.WebGLRenderer)
       }}
     >
-      <Inside world={world} />
+      <Inside world={world} glow={glow} corners={corners} />
     </Canvas>
   )
 }

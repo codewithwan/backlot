@@ -14,6 +14,14 @@ export class Orders {
     }
     for (const x of v) this.list[this.n++] = x
   }
+  /** Puts other orders before these. */
+  behind(first: Orders) {
+    const all = new Uint32Array(Math.max(this.list.length, first.n + this.n))
+    all.set(first.list.subarray(0, first.n))
+    all.set(this.list.subarray(0, this.n), first.n)
+    this.list = all
+    this.n += first.n
+  }
 }
 export class Values {
   list = new Float32Array(1 << 16)
@@ -37,6 +45,7 @@ type Numbers = { x: number; y: number; z?: number; w?: number; r?: number; isCol
 /** One value of a material, written where the shader looks for it. */
 export function put(out: Float32Array, at: number, v: unknown, many: number) {
   if (typeof v === 'number') out[at] = v
+  else if (v instanceof Float32Array) flat(out, at, v, many)
   else if (many) (v as ArrayLike<number>)?.length && list(out, at, v as ArrayLike<number | Numbers>, many)
   else if (v && typeof v === 'object') {
     const q = v as Numbers & { g: number; b: number; elements?: number[] }
@@ -50,28 +59,13 @@ export function put(out: Float32Array, at: number, v: unknown, many: number) {
     }
   }
 }
+/** Numbers of a list one after the other: matrices lie as the shader wants them, anything smaller has a gap after each. */
+function flat(out: Float32Array, at: number, v: Float32Array, many: number) {
+  const wide = many ? Math.max(1, Math.floor(v.length / many)) : v.length
+  if (!many || wide > 3) return out.set(v, at)
+  for (let i = 0; i < Math.min(many * wide, v.length); i++)
+    out[at + Math.floor(i / wide) * 4 + (i % wide)] = v[i]
+}
 function list(out: Float32Array, at: number, v: ArrayLike<number | Numbers>, many: number) {
   for (let i = 0; i < many; i++) put(out, at + i * 4, v[i] ?? 0, 0)
-}
-
-/** A picture and its copies, each half as large as the one before, down to a single point. */
-export function smaller(w: number, h: number, data: Uint8Array) {
-  const levels = [data]
-  while (w > 1 || h > 1) {
-    const from = levels[levels.length - 1],
-      W = Math.max(1, w >> 1),
-      H = Math.max(1, h >> 1),
-      to = new Uint8Array(W * H * 4)
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++)
-        for (let c = 0; c < 4; c++) {
-          const at = (i: number, j: number) =>
-            from[(Math.min(h - 1, y * 2 + j) * w + Math.min(w - 1, x * 2 + i)) * 4 + c]
-          to[(y * W + x) * 4 + c] = (at(0, 0) + at(1, 0) + at(0, 1) + at(1, 1) + 2) >> 2
-        }
-    levels.push(to)
-    w = W
-    h = H
-  }
-  return levels
 }
