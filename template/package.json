@@ -13,7 +13,7 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "backlot": "git+https://www.github.com/codewithwan/backlot.git#v0.3.1",
+    "backlot": "git+https://www.github.com/codewithwan/backlot.git#v0.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
