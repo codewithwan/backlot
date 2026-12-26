@@ -76,14 +76,18 @@ fn edge(d: f32, w: f32) -> f32 { return clamp(0.5 - d / w, 0.0, 1.0); }
       // the hole inside: as large as the box without its edges
       let hole = vec2f(o.size.x - o.more.y - o.more.w, o.size.y - o.more.x - o.more.z);
       let i = outside(o.at - vec2f(o.more.w, o.more.x), hole, max(o.round - max(max(o.more.x, o.more.y), max(o.more.z, o.more.w)), vec4f(0.0)));
-      c.a *= edge(d, w) * (1.0 - edge(i, w));
+      // what the box has more than its hole: a side without an edge gives nothing, also where it falls between two points
+      c.a *= max(edge(d, w) - edge(i, w), 0.0);
     }
     case 5u {
       // distance to the edge of the letter, in points of the sheet
       let far = (0.5 - letter) * 20.0 - o.kind.y;
       c.a *= edge(far * o.kind.z, w);
     }
-    default { c = vec4f(picture.rgb * o.color.r, picture.a * o.color.a); }
+    default {
+      c = vec4f(picture.rgb * o.color.r, picture.a * o.color.a);
+      if (any(o.round > vec4f(0.0))) { c.a *= edge(d, w); }
+    }
   }
   if (c.a <= 0.002) { discard; }
   return c;

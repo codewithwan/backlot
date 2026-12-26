@@ -17,6 +17,8 @@ export type Subject = {
   short?: string
   /** It looks along x, as a car that drives past: its front is where others have their side. */
   along?: boolean
+  /** Where a small picture of it is, for the list. */
+  picture?: string
 }
 /** One thing that moves, at one instant: where it is, whether it is drawn, and how large it is. */
 export type Point = { name: string; at: readonly [number, number, number]; seen: boolean; size: number }

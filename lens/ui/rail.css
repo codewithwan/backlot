@@ -1,0 +1,104 @@
+/* The rail with the rooms, and the sheet behind "More". */
+.lu-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  border-right: 1px solid var(--lu-line);
+  background: var(--lu-bg);
+  scrollbar-width: none;
+}
+.lu.lu-rail {
+  scrollbar-width: none;
+}
+.lu-mark {
+  display: grid;
+  flex: none;
+  height: var(--lu-bar);
+  place-items: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+.lu-mark > img {
+  width: 34px;
+  height: 28px;
+  object-fit: contain;
+}
+.lu .lu-place {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--lu-dim);
+  font: 11px / 1.2 var(--lu-font);
+  cursor: pointer;
+}
+.lu .lu-place:active:not(:disabled) {
+  transform: none;
+}
+.lu-place > .lu-sign {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.6;
+}
+.lu .lu-place:hover {
+  background: var(--lu-panel);
+  color: var(--lu-ink);
+}
+.lu .lu-place.is-on {
+  background: var(--lu-raise);
+  color: var(--lu-ink);
+}
+.lu .lu-place:focus-visible {
+  outline-offset: -2px;
+}
+.lu-place > em {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 5px);
+  min-width: 15px;
+  padding: 0 4px;
+  background: var(--lu-accent);
+  color: #1b1205;
+  font: 700 10px / 15px var(--lu-font);
+}
+.lu-more {
+  position: fixed;
+  z-index: 40;
+  width: 190px;
+  border: 1px solid var(--lu-hover);
+  background: var(--lu-panel);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.lu.lu-more > .lu-place {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 11px;
+  height: 38px;
+  padding: 0 13px;
+  color: var(--lu-ink);
+  font-size: var(--lu-text);
+}
+.lu.lu-more > .lu-place:hover {
+  background: var(--lu-raise);
+}
+.lu-more > .lu-place > em {
+  position: static;
+  margin-left: auto;
+}
+@media (max-height: 760px) {
+  .lu .lu-place {
+    height: 47px;
+  }
+}

@@ -1,25 +1,26 @@
 /** Every page of the Studio is one of these: list on the left, whatever is looked at in the middle, inspector on the right. */
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-import { isOpen, setOpen, type Side } from '../../lens/ui/shell'
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { type Rail, rail } from '../../lens/ui/rail'
+import { hintText, isOpen, setOpen, type Side } from '../../lens/ui/shell'
 import { tips } from '../../lens/ui/tip'
-import { Badge, Btn, Key } from './Btn'
+import { Badge, Btn } from './Btn'
 import { Seg } from './Chips'
 import { Groups, type Inside } from './Groups'
 
-export type Rooms = {
-  project: string
-  list: readonly (readonly [string, string])[]
-  now: string
-  go: (room: string) => void
-  /** At the end of the bar at the top. */ end?: ReactNode
-}
-export const InRoom = createContext<Rooms>({ project: '', list: [], now: '', go: () => {} })
+export const InRoom = createContext<Rail>({ project: '', list: [], now: '', go: () => {} })
 
+/** A few pages of the same room, beside its name. */
+export type Pages<T extends string = string> = {
+  list: readonly (readonly [T, string])[]
+  now: T
+  go: (page: T) => void
+}
 /** Something that was opened at the side and is closed again. */
 export type Opened = { other: ReactNode; close: () => void }
-export type RoomProps = {
+export type RoomProps<T extends string = string> = {
   title: ReactNode
   badge?: ReactNode
+  pages?: Pages<T>
   /** At the end of the bar above the picture. */
   tools?: ReactNode
   left?: ReactNode
@@ -36,16 +37,24 @@ export type RoomProps = {
   page?: boolean
   children: ReactNode
 }
-function Top() {
-  const { project, list, now, go, end } = useContext(InRoom)
-  return (
-    <header className="lu lu-top">
-      <b>{project}</b>
-      <Seg list={list} now={now} on={(k) => k !== now && go(k)} />
-      <i className="lu-gap" />
-      {end}
-    </header>
-  )
+/** The rail of lens/ui/rail.ts. It is drawn anew when something on it changes, not with every picture of the page. */
+function Rooms() {
+  const at = useRef<HTMLDivElement>(null),
+    of = useContext(InRoom),
+    now = useRef(of)
+  now.current = of
+  const seen = JSON.stringify([of.project, of.mark, of.list, of.now, of.leave?.name])
+  useEffect(() => {
+    const { go, leave, ...rest } = now.current,
+      made = rail({
+        ...rest,
+        go: (id) => now.current.go(id),
+        leave: leave && { name: leave.name, go: () => now.current.leave?.go() },
+      })
+    at.current!.replaceChildren(made.box)
+    return made.end
+  }, [seen])
+  return <div ref={at} className="s-list" />
 }
 /** The two sides, open or shut; every room remembers its own. */
 function useSides(room: string, shy = false) {
@@ -59,7 +68,7 @@ function useSides(room: string, shy = false) {
     },
   }
 }
-export function Room(p: RoomProps) {
+export function Room<T extends string>(p: RoomProps<T>) {
   const { now } = useContext(InRoom),
     { open, flip } = useSides(now, p.shy),
     opened = p.right && 'other' in p.right ? p.right : null,
@@ -67,15 +76,20 @@ export function Room(p: RoomProps) {
   useEffect(tips, [])
   return (
     <div className="lu-app studio" data-left={side('left')} data-right={side('right')}>
-      <Top />
+      <Rooms />
       {p.left && open.left && <nav className="lu lu-left">{p.left}</nav>}
       <main className="lu-main">
         <div className="lu lu-bar">
           {p.left && <Btn kind="quiet" sign="left" tip="List" press={() => flip('left')} />}
           <h2>{p.title}</h2>
           {p.badge && <Badge>{p.badge}</Badge>}
+          {p.pages && <Seg list={p.pages.list} now={p.pages.now} on={p.pages.go} />}
+          <span className="lu-says" role="status">
+            {p.says}
+          </span>
           <i className="lu-gap" />
           {p.tools}
+          {!!p.hints?.length && <Btn kind="quiet" sign="keys" tip={hintText(p.hints)} press={() => {}} />}
           {p.right && (
             <Btn
               kind="quiet"
@@ -91,15 +105,6 @@ export function Room(p: RoomProps) {
       {side('right') === 'open' && (
         <aside className="lu lu-right">{opened ? opened.other : <Groups of={p.right as Inside} />}</aside>
       )}
-      <footer className="lu lu-status">
-        <span role="status">{p.says}</span>
-        <i className="lu-gap" />
-        {p.hints?.map(([k, does]) => (
-          <span key={k}>
-            <Key>{k}</Key> {does}
-          </span>
-        ))}
-      </footer>
     </div>
   )
 }

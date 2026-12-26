@@ -9,9 +9,9 @@
   top: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
-  min-height: 30px;
+  min-height: 36px;
   padding: 0 var(--lu-pad) 0 9px;
   border-radius: 0;
   background: var(--lu-panel);
@@ -43,7 +43,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--lu-gap);
-  padding: 2px var(--lu-pad) 14px;
+  padding: 2px var(--lu-pad) 16px;
 }
 /* a word above a few controls inside a group */
 .lu-sub {
@@ -61,7 +61,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 22px;
+  min-height: 26px;
 }
 .lu-row > :first-child {
   flex: none;

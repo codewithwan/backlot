@@ -23,7 +23,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100px;
-  gap: 3px;
+  gap: 1px;
   overflow-x: auto;
 }
 .lu .lens-frame {
@@ -46,8 +46,7 @@
   right: 3px;
   bottom: 3px;
   padding: 0 4px;
-  border-radius: 3px;
-  background: rgb(14 16 19 / 78%);
+  background: rgb(16 16 17 / 78%);
   color: var(--lu-ink);
   font-size: 11px;
 }

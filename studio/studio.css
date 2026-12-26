@@ -57,7 +57,7 @@
   max-width: 80%;
   max-height: 80%;
   /* so that what is see-through can be told from what is black */
-  background: repeating-conic-gradient(#3a3f47 0 25%, #30343b 0 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(#3c3c41 0 25%, #323236 0 50%) 0 0 / 20px 20px;
 }
 /* git */
 .s-change {
@@ -74,8 +74,8 @@
   width: 15px;
   height: 15px;
   padding: 0;
-  border: 1px solid #56606d;
-  border-radius: 3px;
+  border: 1px solid #5c5c64;
+  border-radius: var(--lu-round);
   background: var(--lu-field);
   cursor: pointer;
 }
@@ -105,7 +105,6 @@
 .s-walk img {
   display: block;
   width: 100%;
-  border-radius: 6px;
 }
 .s-walk figcaption {
   margin-top: 4px;
@@ -138,4 +137,37 @@
 }
 .lu .s-commit > small {
   flex: none;
+}
+/* what waits for a verdict: the words above, the answer always at the same place below */
+.s-note {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px var(--lu-pad) 18px;
+}
+.s-note > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.s-note + .lu-group {
+  border-top: 1px solid var(--lu-line);
+}
+.s-say {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: var(--lu-pad);
+  border-top: 1px solid var(--lu-line);
+  background: var(--lu-panel);
+}
+.s-say > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lu .s-say .lu-btn {
+  min-height: 36px;
 }

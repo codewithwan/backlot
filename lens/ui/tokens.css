@@ -1,36 +1,43 @@
-/* What every panel is made of: one dark neutral, one accent, one size of text. To dress it for another project, change these and nothing else. */
+/* What every panel is made of: one grey without a colour of its own, so that only the picture has any, square corners, and one warm accent for
+   what is running or waits. To dress it for another project, change these and nothing else. */
 :root {
   /* from the back to the front */
-  --lu-bg: #0e1013;
-  --lu-panel: #15171b;
-  --lu-field: #0f1114;
-  --lu-raise: #20242a;
-  --lu-hover: #2b3038;
-  --lu-line: #272b32;
+  --lu-bg: #101011;
+  --lu-panel: #1a1a1c;
+  --lu-field: #111112;
+  --lu-raise: #28282b;
+  --lu-hover: #333337;
+  --lu-line: #2b2b2f;
   /* words */
-  --lu-ink: #e4e7ec;
-  --lu-dim: #9ca4b0;
-  /* what is chosen, and what a curve is drawn with */
-  --lu-accent: #7ab0ff;
-  --lu-chosen: #213a59;
+  --lu-ink: #ececed;
+  --lu-dim: #a2a2a8;
+  /* what runs, and what a curve is drawn with */
+  --lu-accent: #f2a23c;
+  /* what is chosen, and the one button that matters: light on dark */
+  --lu-chosen: #3a3a3f;
+  --lu-main: #ececed;
+  --lu-main-ink: #151516;
   /* only for a verdict */
-  --lu-bad: #ff9182;
-  --lu-bad-ground: #38231f;
-  --lu-good: #82cf9d;
+  --lu-bad: #ff8d80;
+  --lu-bad-ground: #3a2320;
+  --lu-good: #7fce9b;
   --lu-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --lu-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --lu-text: 12.5px;
+  --lu-text: 13px;
   /* one row of anything, and the air between two things */
-  --lu-row: 26px;
-  --lu-gap: 6px;
-  --lu-pad: 12px;
-  --lu-round: 5px;
-  --lu-left: 240px;
-  --lu-right: 288px;
+  --lu-row: 28px;
+  --lu-bar: 44px;
+  --lu-gap: 8px;
+  --lu-pad: 14px;
+  --lu-round: 2px;
+  --lu-rail: 72px;
+  --lu-left: 236px;
+  --lu-right: 292px;
 }
 @media (max-width: 1240px) {
   :root {
-    --lu-left: 220px;
+    --lu-rail: 64px;
+    --lu-left: 212px;
     --lu-right: 268px;
   }
 }

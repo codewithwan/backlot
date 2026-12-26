@@ -10,6 +10,8 @@ export type Item = {
   /** A word at the end of the line. */
   note?: string
   bad?: boolean
+  /** A small picture of it, in front of its name. */
+  picture?: string
 }
 export type ListOptions = {
   /** What the open groups are remembered by. */
@@ -61,6 +63,14 @@ class Lines {
   lit = () => this.by.get(this.now) ?? this.by.get(this.items.find((q) => q.id === this.now)?.of ?? '')
   private line = (q: Item) => {
     const b = el('button', 'lu-item', '', [el('span', '', q.name)])
+    if (q.picture) {
+      const p = el('img')
+      p.src = q.picture
+      p.alt = ''
+      p.loading = 'lazy'
+      p.draggable = false
+      b.prepend(p)
+    }
     if (q.note) b.append(el('small', q.bad ? 'is-bad' : '', q.note))
     b.type = 'button'
     b.onclick = () => this.o.on(q.id)

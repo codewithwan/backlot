@@ -143,6 +143,7 @@ export class Page implements Watcher {
     if (l.loose) this.loose.set(el, '')
     else this.loose.delete(el)
     if (this.cascade.has(el, this.cascade.hosts)) this.hosts.set(el, this.inside(el))
+    else this.hosts.delete(el)
     for (const of of ['before', 'after'] as const) {
       const q = this.made(el, of, l)
       if (!q) b[of] = null

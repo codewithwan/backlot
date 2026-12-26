@@ -9,17 +9,20 @@ export const SIGNS = {
   right: 'M2.5 3h11v10h-11zM9.5 3v10',
   film: 'M2.5 3.5h11v9h-11zM5.5 3.5v9M10.5 3.5v9M2.5 8h3M10.5 8h3',
   stage: 'M8 2.5l5 2.8v5.4l-5 2.8-5-2.8V5.3zM3 5.3l5 2.8 5-2.8M8 8.1v5.4',
+  keys: 'M1.5 4h13v8h-13zM4 6.7h.01M6.7 6.7h.01M9.4 6.7h.01M12 6.7h.01M5 9.4h6',
   copy: 'M5.5 5.5h7v7h-7zM3.5 10.5v-7h7',
 } as const
 export type Sign = keyof typeof SIGNS
 const SVG = 'http://www.w3.org/2000/svg'
-export function sign(name: Sign) {
+/** Lines on a square field. */
+export function drawn(d: string, field: number) {
   const s = document.createElementNS(SVG, 'svg'),
     p = document.createElementNS(SVG, 'path')
-  s.setAttribute('viewBox', '0 0 16 16')
+  s.setAttribute('viewBox', `0 0 ${field} ${field}`)
   s.setAttribute('class', 'lu-sign')
   s.setAttribute('aria-hidden', 'true')
-  p.setAttribute('d', SIGNS[name])
+  p.setAttribute('d', d)
   s.append(p)
   return s
 }
+export const sign = (name: Sign) => drawn(SIGNS[name], 16)

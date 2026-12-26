@@ -73,7 +73,9 @@ export function Studio({ shown, name }: { shown: Shown; name: string }) {
     () => ({
       ...{
         project: name,
-        list: ROOMS.map(([k, n]) => [k, k === 'check' && waiting ? `${n} (${waiting})` : n] as const),
+        list: ROOMS.map(
+          ([k, n]) => [k, n, { ...(k === 'check' && { count: waiting }), more: k === 'files' }] as const,
+        ),
         now: room === 'film' ? 'things' : room,
       },
       go: (k: string) => go({ room: k as RoomId, ...(k === 'check' ? { id: '', moment: '' } : last) }),

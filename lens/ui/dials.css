@@ -3,28 +3,25 @@
   position: relative;
   min-width: 60px;
   height: 20px;
-  border-radius: 4px;
   cursor: pointer;
   touch-action: pan-y;
 }
 .lu-slider::before {
   content: '';
   position: absolute;
-  inset: 8px 0;
-  border-radius: 2px;
+  inset: 9px 0;
   background: var(
     --bar,
-    linear-gradient(var(--lu-accent), var(--lu-accent)) 0 0 / calc(var(--k) * 100%) 100% no-repeat #333943
+    linear-gradient(var(--lu-accent), var(--lu-accent)) 0 0 / calc(var(--k) * 100%) 100% no-repeat #3b3b40
   );
 }
 .lu-slider > i {
   position: absolute;
-  top: 4px;
-  left: calc(var(--k) * (100% - 12px));
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--lu-panel);
-  border-radius: 50%;
+  top: 3px;
+  left: calc(var(--k) * (100% - 6px));
+  width: 6px;
+  height: 14px;
+  border-radius: 1px;
   background: var(--lu-ink);
 }
 .lu .lu-toggle {
@@ -35,7 +32,6 @@
   width: 100%;
   min-height: 22px;
   padding: 0;
-  border-radius: 4px;
   background: none;
 }
 .lu .lu-toggle:hover:not(:disabled) {
@@ -46,8 +42,8 @@
   position: relative;
   width: 28px;
   height: 16px;
-  border-radius: 8px;
-  background: #3a404a;
+  border-radius: var(--lu-round);
+  background: #414147;
   transition: background 0.12s;
 }
 .lu-toggle > i::after {
@@ -57,12 +53,12 @@
   left: 2px;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 1px;
   background: var(--lu-ink);
   transition: transform 0.12s;
 }
 .lu-toggle[aria-checked='true'] > i {
-  background: #3f74b8;
+  background: var(--lu-accent);
 }
 .lu-toggle[aria-checked='true'] > i::after {
   background: #fff;
@@ -85,7 +81,7 @@
   resize: none;
 }
 .lu .lu-text::placeholder {
-  color: #7d8592;
+  color: #85858c;
   opacity: 1;
 }
 .lu .lu-text:focus-visible {
@@ -107,10 +103,7 @@
   width: 22px;
   min-height: 22px;
   padding: 0;
-  border-radius: 4px 0 0 4px;
-}
-.lu .lu-number > .lu-btn:last-child {
-  border-radius: 0 4px 4px 0;
+  border-radius: 0;
 }
 /* a search always shows the key that leads to it */
 .lu-search {
