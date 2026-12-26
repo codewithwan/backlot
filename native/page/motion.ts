@@ -150,7 +150,16 @@ export class Play {
     return (now - this.start) / 1000 - this.how.wait > this.how.secs * this.how.rounds
   }
 }
-type Change = { at: number; n: number; from: Float32Array; start: number; secs: number; curve: Ease }
+const alike = (a: Float32Array, b: Float32Array) => a.every((v, i) => Math.abs(v - b[i]) <= 1e-4)
+type Change = {
+  at: number
+  n: number
+  from: Float32Array
+  till: Float32Array
+  start: number
+  secs: number
+  curve: Ease
+}
 /** Changes that take a moment, as asked for by `transition`. */
 export class Slide {
   private list: Change[] = []
@@ -174,11 +183,13 @@ export class Slide {
         continue
       }
       for (const [at, n] of PARTS[name] ?? []) {
-        let same = true
-        for (let i = at; i < at + n; i++) if (Math.abs(shown[i] - to[i]) > 1e-4) same = false
+        const from = shown.slice(at, at + n),
+          till = to.slice(at, at + n)
+        // on its way there already: it goes on, however often the look is worked out again
+        if (this.list.some((c) => c.at === at && alike(c.till, till))) continue
         this.list = this.list.filter((c) => c.at !== at)
-        if (!same)
-          this.list.push({ at, n, from: shown.slice(at, at + n), start: now, secs: t.secs, curve: t.curve })
+        if (!alike(from, till))
+          this.list.push({ at, n, from, till, start: now, secs: t.secs, curve: t.curve })
       }
     }
   }

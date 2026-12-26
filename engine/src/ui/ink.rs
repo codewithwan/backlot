@@ -43,7 +43,7 @@ impl Ui {
             q.more = [x, y, blur, grow];
             self.quads.push(q);
         }
-        self.contents(id, a, w, h);
+        self.contents(id, a, w, h, round);
         if p.edge[3] > 0.0 && p.edges != [0.0; 4] {
             let mut q = self.quad(a, whole, p.edge, kind::EDGE);
             q.round = round;
@@ -60,7 +60,7 @@ impl Ui {
             self.quads.push(q);
         }
     }
-    fn contents(&mut self, id: u32, a: &Around, w: f32, h: f32) {
+    fn contents(&mut self, id: u32, a: &Around, w: f32, h: f32, round: [f32; 4]) {
         let n = &self.nodes[&id];
         let Ok(l) = self.tree.layout(n.place) else { return };
         let (x, y) = (l.padding.left + l.border.left, l.padding.top + l.border.top);
@@ -88,6 +88,7 @@ impl Ui {
         if let Some(p) = piece {
             let mut q = self.quad(a, [x, y, iw, ih], [1.0; 4], kind::PICTURE);
             q.sheet = [p.x as f32, p.y as f32, p.w as f32, p.h as f32];
+            q.round = round.map(|r| (r - x).max(0.0));
             self.quads.push(q);
         }
     }
