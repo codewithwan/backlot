@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 import type { Project } from '../../build/project'
-import { rakit } from './plugin'
+import { backlot } from './plugin'
 
 export const PORT = 5200
 const note = (p: Project) => join(p.out, 'studio.json')
@@ -14,14 +14,14 @@ export async function running(p: Project): Promise<string | null> {
   const { url, root } = JSON.parse(readFileSync(note(p), 'utf8')) as { url: string; root: string }
   if (root !== p.root) return null
   return fetch(`${url}/studio`).then(
-    async (r) => (r.ok && (await r.text()).includes('name="rakit"') ? url : null),
+    async (r) => (r.ok && (await r.text()).includes('name="backlot"') ? url : null),
     () => null,
   )
 }
 export async function serve(p: Project, { port = PORT, strict = false } = {}) {
   const server = await createServer({
     ...{ root: p.root, configFile: false, clearScreen: false, logLevel: 'warn' },
-    plugins: [react(), rakit({ from: p.root })],
+    plugins: [react(), backlot({ from: p.root })],
     // only for this computer
     server: { port, strictPort: strict, host: '127.0.0.1' },
     cacheDir: join(p.out, 'vite'),

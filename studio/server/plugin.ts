@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join, relative, sep } from 'node:path'
 import type { Plugin, ViteDevServer } from 'vite'
-import { type Project, project, RAKIT } from '../../build/project'
+import { type Project, project, BACKLOT } from '../../build/project'
 import { deed, doIt } from '../../deeds/all'
 import { own } from '../../deeds/values'
 
@@ -57,7 +57,7 @@ async function work(p: Project, q: IncomingMessage, r: ServerResponse) {
 }
 /** Pictures that we made ourselves, and no other file of this computer. */
 function picture(p: Project, q: IncomingMessage, r: ServerResponse) {
-  const file = new URL(q.url ?? '', 'http://x').searchParams.get('file') ?? '',
+  const file = p.at(new URL(q.url ?? '', 'http://x').searchParams.get('file') ?? ''),
     homes = [p.out, join(p.root, '.lens')].filter(existsSync).map((d) => realpathSync(d) + sep)
   if (!file.endsWith('.png') || !existsSync(file) || !homes.some((h) => realpathSync(file).startsWith(h)))
     return no(r, 404, 'no such picture')
@@ -65,8 +65,8 @@ function picture(p: Project, q: IncomingMessage, r: ServerResponse) {
   r.setHeader('cache-control', 'no-store')
   r.end(readFileSync(file))
 }
-const GAME = 'virtual:rakit-game',
-  SHOWN = 'virtual:rakit-studio'
+const GAME = 'virtual:backlot-game',
+  SHOWN = 'virtual:backlot-studio'
 const html = (title: string, script: string, back: string) => `<!doctype html>
 <html lang="en">
   <head>
@@ -99,7 +99,7 @@ function doors(p: Project, server: ViteDevServer, token: string) {
   const guard =
     (f: (q: IncomingMessage, r: ServerResponse) => unknown, secret = false) =>
     async (q: IncomingMessage, r: ServerResponse) => {
-      if (!near(q) || (secret && (q.method !== 'POST' || q.headers['x-rakit'] !== token)))
+      if (!near(q) || (secret && (q.method !== 'POST' || q.headers['x-backlot'] !== token)))
         return no(r, 403, 'only from this computer, and only from the Studio')
       try {
         await f(q, r)
@@ -108,15 +108,15 @@ function doors(p: Project, server: ViteDevServer, token: string) {
       }
     }
   server.middlewares.use(
-    '/__rakit/do',
+    '/__backlot/do',
     guard((q, r) => work(p, q, r), true),
   )
   server.middlewares.use(
-    '/__rakit/picture',
+    '/__backlot/picture',
     guard((q, r) => picture(p, q, r)),
   )
   server.middlewares.use(
-    '/__rakit/files',
+    '/__backlot/files',
     guard((_, r) => {
       r.setHeader('content-type', 'application/json')
       r.end(JSON.stringify(assets(p.assets)))
@@ -124,21 +124,21 @@ function doors(p: Project, server: ViteDevServer, token: string) {
   )
 }
 /** `pages` = false for a game that has its own index.html: then only the door is added. */
-export function rakit({ pages = true, from }: { pages?: boolean; from?: string } = {}): Plugin {
+export function backlot({ pages = true, from }: { pages?: boolean; from?: string } = {}): Plugin {
   const p = project(from),
     token = randomBytes(24).toString('hex'),
     ids = [GAME, SHOWN]
   return {
-    name: 'rakit',
+    name: 'backlot',
     apply: 'serve',
     config: () => ({
       ...(pages && { root: p.root, publicDir: p.assets, appType: 'custom' as const }),
       resolve: { dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'] },
       // it is TypeScript, and read as it stands
       optimizeDeps: {
-        exclude: ['rakit'],
+        exclude: ['backlot'],
         include: [
-          'rakit > @react-three/fiber',
+          'backlot > @react-three/fiber',
           'react',
           'react-dom',
           'react-dom/client',
@@ -147,23 +147,27 @@ export function rakit({ pages = true, from }: { pages?: boolean; from?: string }
           'three',
         ],
       },
-      server: { fs: { allow: [p.root, RAKIT] } },
+      server: { fs: { allow: [p.root, BACKLOT] } },
     }),
     resolveId: (id) => (ids.includes(id) ? `\0${id}` : undefined),
-    load: (id) => (id.startsWith('\0virtual:rakit') ? virtual(p, id.slice(1)) : undefined),
-    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'rakit', content: token }, injectTo: 'head' }],
+    load: (id) => (id.startsWith('\0virtual:backlot') ? virtual(p, id.slice(1)) : undefined),
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'backlot', content: token }, injectTo: 'head' }],
     // written by the Studio a moment ago: the page has these values already and must not be loaded again
     handleHotUpdate: ({ file }) => (Date.now() - (own.get(file) ?? 0) < 3000 ? [] : undefined),
     configureServer(server) {
       doors(p, server, token)
-      server.watcher.on('all', () => server.ws.send({ type: 'custom', event: 'rakit:changed' }))
+      server.watcher.on('all', () => server.ws.send({ type: 'custom', event: 'backlot:changed' }))
       if (!pages) return
       server.middlewares.use(async (q, r, next) => {
         const path = (q.url ?? '/').split('?')[0],
           studio = /^\/studio\/?$/.test(path)
         if (path !== '/' && !studio) return next()
         const page = studio
-          ? html(`${p.s.name} Studio`, `/@fs/${join(RAKIT, 'studio/main.tsx').replace(/^\//, '')}`, '#0e1013')
+          ? html(
+              `${p.s.name} Studio`,
+              `/@fs/${join(BACKLOT, 'studio/main.tsx').replace(/^\//, '')}`,
+              '#0e1013',
+            )
           : html(p.s.name, `/@id/${GAME}`, p.s.back ?? '#0e1013')
         r.setHeader('content-type', 'text/html')
         r.end(await server.transformIndexHtml(q.url ?? '/', page))
@@ -171,4 +175,4 @@ export function rakit({ pages = true, from }: { pages?: boolean; from?: string }
     },
   }
 }
-export default rakit
+export default backlot

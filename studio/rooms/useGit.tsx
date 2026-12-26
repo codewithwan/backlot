@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Changed, Commit, State } from '../../deeds/git'
 import { act } from '../client'
+import { readMessage, wrongWith } from '../commits'
 import { Badge, Btn, Empty, Note } from '../parts/Btn'
 import { Group, Row, Sub } from '../parts/Groups'
 import type { RoomProps } from '../parts/Room'
@@ -90,6 +91,18 @@ function Branches({ git, busy, go }: { git: Git | null; busy: boolean; go: Go })
     </Group>
   )
 }
+/** Its kind as a badge, then the part, then what is different. */
+function What({ of }: { of: string }) {
+  const m = readMessage(of)
+  if (!m) return <span>{of}</span>
+  return (
+    <span data-lu-tip={of}>
+      <Badge how={m.kind === 'feat' ? 'good' : m.kind === 'fix' ? 'bad' : undefined}>{m.kind}</Badge>{' '}
+      {m.part && `${m.part}: `}
+      {m.what}
+    </span>
+  )
+}
 const Commits = ({ log, now, see }: { log?: Commit[]; now?: string; see: (id: string) => void }) => (
   <Group id="git/log" name="Commits" count={log?.length}>
     {log?.map((c) => (
@@ -99,7 +112,7 @@ const Commits = ({ log, now, see }: { log?: Commit[]; now?: string; see: (id: st
         className={'lu-item s-commit' + (c.id === now ? ' is-on' : '')}
         onClick={() => see(c.id)}
       >
-        <span>{c.what}</span>
+        <What of={c.what} />
         <small>{c.when}</small>
       </button>
     ))}
@@ -129,11 +142,11 @@ function useRepository() {
     }
     void read()
     addEventListener('focus', soon)
-    import.meta.hot?.on('rakit:changed', soon)
+    import.meta.hot?.on('backlot:changed', soon)
     return () => {
       clearTimeout(wait)
       removeEventListener('focus', soon)
-      import.meta.hot?.off('rakit:changed', soon)
+      import.meta.hot?.off('backlot:changed', soon)
     }
   }, [read])
   return { git, says, say, read }
@@ -170,6 +183,7 @@ export function useGit(): RoomProps {
     }
   }
   const { state } = git ?? {},
+    wrong = wrongWith(message.trim()),
     commit = async () => {
       if (await go('git_commit', { message, files: kept })) setMessage('')
     }
@@ -195,12 +209,13 @@ export function useGit(): RoomProps {
           <Group id="git/keep" name="Keep this" count={kept.length}>
             <TextArea
               aria-label="What changed"
-              placeholder="What changed, in a sentence"
+              placeholder="feat(robot): it can swim"
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
-            <Btn wide kind="main" off={busy || !message.trim() || !kept.length} press={() => void commit()}>
+            {message.trim() && wrong && <Note>{wrong}</Note>}
+            <Btn wide kind="main" off={busy || !!wrong || !kept.length} press={() => void commit()}>
               {`Commit ${kept.length} ${kept.length === 1 ? 'file' : 'files'}`}
             </Btn>
             <Btn wide off={busy || !kept.length} press={() => void go('git_aside', { files: kept })}>

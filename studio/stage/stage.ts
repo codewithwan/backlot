@@ -1,7 +1,8 @@
 /** The stage: one thing of the game, a camera that may stand anywhere, and a clock that only moves when it is told to. The live view and Lens use
     the same one, so a person and an AI see the same. */
 import * as THREE from 'three'
-import { alike } from '../../kit/materials'
+import { alike } from '../../kit/alike'
+import { shadows, Sun } from '../../kit/shade'
 import type { Look, SoundFile, Target } from '../../lens/target'
 import {
   type Box,
@@ -21,9 +22,10 @@ const PLAIN = new THREE.Color('#8f9aa6'),
   /** Larger than this it is ground or sky, and not the thing. */
   HUGE = 160
 const daylight = () => {
-  const sun = new THREE.DirectionalLight('#fff4e0', 3)
-  sun.position.set(3, 6, 4)
-  return [sun, new THREE.HemisphereLight('#dfeaff', '#8a8378', 1.6)]
+  return [
+    new Sun({ from: [3, 6, 4], color: '#fff4e0', strength: 3 }),
+    new THREE.HemisphereLight('#dfeaff', '#8a8378', 1.6),
+  ]
 }
 export class Stage implements Target {
   private gl = alike(new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }))
@@ -32,6 +34,11 @@ export class Stage implements Target {
   /** Around things that are no world of their own. */
   private room = new THREE.Scene()
   private grid = new THREE.GridHelper(1, 10, '#84909b', '#89939f')
+  /** Seen only where a shadow falls, so that a thing stands somewhere. */
+  private floor = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2),
+    new THREE.ShadowMaterial({ opacity: 0.32 }),
+  )
   private light = new THREE.Group()
   private made: Made | null = null
   private box: Box = nothing()
@@ -44,7 +51,9 @@ export class Stage implements Target {
     this.gl.toneMapping = THREE.NoToneMapping
     this.gl.info.autoReset = false
     this.light.add(...(shown.light?.() ?? daylight()))
-    this.grid.userData.lens = false
+    this.grid.userData.lens = this.floor.userData.lens = false
+    this.floor.receiveShadow = true
+    this.floor.name = 'floor'
     this.room.add(this.light, this.grid)
   }
   subjects = () => this.shown.things
@@ -52,6 +61,7 @@ export class Stage implements Target {
   private drop() {
     if (!this.made) return
     this.grid.removeFromParent()
+    this.floor.removeFromParent()
     this.made.object.removeFromParent()
     this.made.dispose?.()
     this.made = null
@@ -80,6 +90,21 @@ export class Stage implements Target {
     this.made = m
     if (!(m.object instanceof THREE.Scene)) this.room.add(m.object)
     this.scene.add(this.grid)
+    if (this.scene === this.room) this.stand(m.object)
+  }
+  /** A thing alone gets a floor and a shadow, unless it brings its own light. */
+  private stand(o: THREE.Object3D) {
+    const sun = this.light.children.find((l) => l instanceof Sun),
+      b = this.space(),
+      [x, , z] = middleOf(b),
+      wide = Math.max(...[0, 1, 2].map((k) => b.max[k] - b.min[k]), 0.1)
+    if (!(sun instanceof Sun)) return
+    if (![...o.children, o].some((t) => t.castShadow)) shadows(o)
+    this.room.add(this.floor)
+    this.floor.scale.setScalar(wide * 3)
+    this.floor.position.set(x, b.min[1] - wide * 0.001, z)
+    sun.reach(wide * 1.6)
+    sun.follow(new THREE.Vector3(x, b.min[1], z))
   }
   private get scene(): THREE.Scene {
     const o = this.made?.object
@@ -89,6 +114,7 @@ export class Stage implements Target {
     const o = this.made!.object
     o.updateMatrixWorld(true)
     this.grid.removeFromParent()
+    this.floor.removeFromParent()
     boxOf(o as unknown as Node, into, HUGE)
   }
   resize(width: number, height: number) {

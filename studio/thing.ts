@@ -1,4 +1,4 @@
-/** What a game tells the Studio: everything that can be looked at. One file, named `studio` in rakit.json, whose default export is `studio({...})`. */
+/** What a game tells the Studio: everything that can be looked at. One file, named `studio` in backlot.json, whose default export is `studio({...})`. */
 import * as THREE from 'three'
 import type { World } from '../kit/world'
 import type { Moment } from '../lens/target'
@@ -24,7 +24,7 @@ export type Thing = {
 export type Shown = {
   things: readonly Thing[]
   /** The light everything stands in that brings none. */ light?: () => THREE.Light[]
-  /** The JSON files of `values` in rakit.json, as the game imports them: then a slider changes the game while it is moved. */
+  /** The JSON files of `values` in backlot.json, as the game imports them: then a slider changes the game while it is moved. */
   values?: Record<string, object>
 }
 export const studio = (s: Shown) => s

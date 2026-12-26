@@ -1,17 +1,18 @@
 /** The Studio itself: everything in the game, one at a time, alive. Drag to turn, scroll to come closer. */
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ANGLES, FRONT, type Look } from '../../lens/target'
+import { useEffect, useMemo, useState } from 'react'
+import { ANGLES } from '../../lens/target'
 import type { Shown } from '../thing'
-import { Btn, Empty } from '../parts/Btn'
+import { act } from '../client'
+import { Btn, Empty, Note } from '../parts/Btn'
 import { Chips, Seg } from '../parts/Chips'
 import { Toggle } from '../parts/Dials'
 import { type Inside, Row } from '../parts/Groups'
 import { List } from '../parts/List'
 import { Room } from '../parts/Room'
-import { Stage } from '../stage/stage'
+import { TextArea } from '../parts/Text'
+import { type Run, RUN, turning, useStage } from '../stage/live'
 import { Values } from './Values'
 
-type Run = { on: boolean; pace: number; whole: boolean }
 const PACES = [
     [0.1, '1/10'],
     [0.25, '1/4'],
@@ -20,78 +21,33 @@ const PACES = [
   ] as const,
   FROM = { half: 'Half', front: 'Front', side: 'Side', back: 'Back', above: 'Above' }
 
-/** Puts the stage into the page and keeps it moving. */
-function useStage(shown: Shown, name: string, id: string, moment: string, run: Run) {
-  const box = useRef<HTMLDivElement>(null),
-    stage = useRef<Stage | null>(null),
-    look = useRef<Look>({ ...FRONT, ...ANGLES.half }),
-    now = useRef(run),
-    [said, say] = useState({ triangles: 0, draws: 0, sizes: [0, 0, 0], wrong: '' })
-  now.current = run
-  const open = () => {
+/** A remark goes to where an AI reads before it begins to work: room Check. */
+function Remark({ look, title }: { look: string; title: string }) {
+  const [words, set] = useState(''),
+    [said, tell] = useState('')
+  const send = async () => {
     try {
-      stage.current?.open(id, moment)
-      say((s) => ({ ...s, wrong: '' }))
+      tell((await act('review_say', { state: 'again', words, title, look: [look] })).text)
+      set('')
     } catch (e) {
-      console.error(e)
-      say((s) => ({ ...s, wrong: String(e) }))
+      tell(String((e as Error).message))
     }
   }
-  useEffect(() => {
-    const s = (stage.current = new Stage(name, shown)),
-      at = box.current!
-    at.prepend(s.canvas)
-    const fit = new ResizeObserver(() => s.resize(Math.max(1, at.clientWidth), Math.max(1, at.clientHeight)))
-    fit.observe(at)
-    let last = performance.now(),
-      n = 0,
-      frame = requestAnimationFrame(function go(t) {
-        frame = requestAnimationFrame(go)
-        const { on, pace, whole } = now.current
-        try {
-          s.step(on ? Math.min(0.1, (t - last) / 1000) * pace : 0, { ...look.current, whole })
-        } catch (e) {
-          if (n % 120 === 0) console.error(e)
-        }
-        last = t
-        if (n++ % 20 === 0) say((q) => ({ ...q, ...s.count(), sizes: s.sizes() }))
-      })
-    return () => {
-      cancelAnimationFrame(frame)
-      fit.disconnect()
-      s.canvas.remove()
-      s.close()
-      stage.current = null
-    }
-  }, [shown, name])
-  useEffect(open, [shown, id, moment])
-  return {
-    box,
-    look,
-    said,
-    open,
-    step: () => stage.current?.step(1 / 60, { ...look.current, whole: run.whole }),
-  }
-}
-/** Turning with a finger or the mouse, and the wheel. */
-function turning(look: { current: Look }) {
-  const turn = (e: React.PointerEvent) => {
-    if (!e.buttons) return
-    const l = look.current
-    look.current = {
-      ...l,
-      yaw: l.yaw - e.movementX * 0.008,
-      pitch: Math.max(-1.45, Math.min(1.45, l.pitch + e.movementY * 0.008)),
-    }
-  }
-  return {
-    onPointerDown: (e: React.PointerEvent) => e.currentTarget.setPointerCapture(e.pointerId),
-    onPointerMove: turn,
-    onWheel: (e: React.WheelEvent) => {
-      const l = look.current
-      look.current = { ...l, zoom: Math.max(0.1, Math.min(6, l.zoom * Math.exp(e.deltaY * 0.001))) }
-    },
-  }
+  return (
+    <>
+      <TextArea
+        aria-label="What should be different"
+        placeholder="What should be different?"
+        rows={3}
+        value={words}
+        onChange={(e) => set(e.target.value)}
+      />
+      <Btn wide off={!words.trim()} press={() => void send()}>
+        Tell Claude
+      </Btn>
+      {said && <Note role="status">{said}</Note>}
+    </>
+  )
 }
 type Props = {
   shown: Shown
@@ -103,7 +59,7 @@ type Props = {
 }
 export default function Things({ shown, name, id, moment, put, film }: Props) {
   const thing = shown.things.find((t) => t.id === id) ?? shown.things[0],
-    [run, setRun] = useState<Run>({ on: true, pace: 1, whole: false }),
+    [run, setRun] = useState<Run>(RUN),
     { box, look, said, open, step } = useStage(shown, name, thing?.id ?? '', moment, run),
     items = useMemo(() => shown.things.map(({ id, name, group }) => ({ id, name, group })), [shown])
   useEffect(() => {
@@ -122,7 +78,7 @@ export default function Things({ shown, name, id, moment, put, film }: Props) {
   if (!thing)
     return (
       <Room title="Nothing here yet" page>
-        <Empty>Name a file as "studio" in rakit.json, and let it say what there is to look at.</Empty>
+        <Empty>Name a file as "studio" in backlot.json, and let it say what there is to look at.</Empty>
       </Room>
     )
   const at = moment || (thing.moments?.[0]?.[0] ?? ''),
@@ -135,6 +91,7 @@ export default function Things({ shown, name, id, moment, put, film }: Props) {
             <Row name="Wide, high, deep">{`${w} × ${h} × ${d}`}</Row>
             <Row name="Triangles">{said.triangles.toLocaleString('en')}</Row>
             <Row name="Drawn in">{`${said.draws} pieces`}</Row>
+            <Remark key={thing.id + at} look={`${thing.id}/${at}`} title={thing.name} />
           </>
         ),
       },

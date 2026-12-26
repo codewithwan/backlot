@@ -24,8 +24,8 @@ export function useFiles(): RoomProps {
   useEffect(() => {
     const read = () => void files().then(set, () => {})
     read()
-    import.meta.hot?.on('rakit:changed', read)
-    return () => import.meta.hot?.off('rakit:changed', read)
+    import.meta.hot?.on('backlot:changed', read)
+    return () => import.meta.hot?.off('backlot:changed', read)
   }, [])
   const f = all.find((q) => q.path === now) ?? all[0],
     kind = f && end(f.path),

@@ -1,4 +1,4 @@
-/** Is it right, the finished app, and which Rakit it is made with. */
+/** Is it right, the finished app, and which Backlot it is made with. */
 import { useCallback, useEffect, useState } from 'react'
 import { act, begin, useJob } from '../client'
 import { Badge, Btn, Empty, Note } from '../parts/Btn'
@@ -11,7 +11,7 @@ type Info = {
   name: string
   id: string
   version: string
-  rakit: string
+  backlot: string
   assets: number
   apps: App[]
   pictures: Seen[]
@@ -27,7 +27,7 @@ const Pictures = ({ list = [] }: { list?: Seen[] }) => (
     {list.map(({ size, file, at }) => (
       <figure key={size}>
         <img
-          src={`/__rakit/picture?file=${encodeURIComponent(file)}&at=${at}`}
+          src={`/__backlot/picture?file=${encodeURIComponent(file)}&at=${at}`}
           alt={`The last walk at ${size}`}
         />
         <figcaption>{size}</figcaption>
@@ -79,8 +79,8 @@ export function useBuild(): RoomProps {
             ))}
             {!info?.apps.length && <Note>None yet.</Note>}
           </Group>
-          <Group id="build/rakit" name="Rakit">
-            <Row name="Used here">{info?.rakit ?? ''}</Row>
+          <Group id="build/backlot" name="Backlot">
+            <Row name="Used here">{info?.backlot ?? ''}</Row>
             {versions && <Row name="Newest">{versions.newest}</Row>}
             <Btn wide press={() => void look()}>
               Is there a newer one?

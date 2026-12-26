@@ -1,4 +1,4 @@
-/** The Studio of any game made with Rakit: its things, the game itself, its sounds and files, git and the finished app. */
+/** The Studio of any game made with Backlot: its things, the game itself, its sounds and files, git and the finished app. */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { SoundFile } from '../lens/target'
 import { type Place, readPlace, type RoomId, ROOMS, writePlace } from './address'
@@ -6,12 +6,14 @@ import { files } from './client'
 import { Empty } from './parts/Btn'
 import { InRoom, Room } from './parts/Room'
 import { useBuild } from './rooms/useBuild'
+import { useCards } from './rooms/useCards'
 import { useFiles } from './rooms/useFiles'
 import { useGit } from './rooms/useGit'
 import type { Shown } from './thing'
 import './studio.css'
 
-const Things = lazy(() => import('./rooms/Things')),
+const Check = lazy(() => import('./rooms/Check')),
+  Things = lazy(() => import('./rooms/Things')),
   Film = lazy(() => import('./rooms/Film')),
   Play = lazy(() => import('./rooms/Play'))
 const Git = () => <Room {...useGit()} />
@@ -53,22 +55,34 @@ function useSounds() {
 export function Studio({ shown, name }: { shown: Shown; name: string }) {
   const [place, go] = usePlace(),
     sounds = useSounds(),
+    { cards, read } = useCards(),
+    waiting = cards.filter((c) => c.state === 'open').length,
     // what was looked at last, also after a visit to another room
     [last, keep] = useState({ id: place.id, moment: place.moment }),
     { room } = place,
-    now = place.id ? place : { ...place, ...last }
+    now = place.id && room !== 'check' ? place : { ...place, ...last }
+  // whoever opens the Studio without a wish of their own begins with what waits for them
+  useEffect(() => {
+    if (waiting && !location.hash) go({ room: 'check' })
+  }, [waiting, go])
   const put = (id: string, moment: string) => {
     keep({ id, moment })
     go({ id, moment })
   }
   const rooms = useMemo(
     () => ({
-      ...{ project: name, list: ROOMS, now: room === 'film' ? 'things' : room },
-      go: (k: string) => go({ room: k as RoomId, ...last }),
+      ...{
+        project: name,
+        list: ROOMS.map(([k, n]) => [k, k === 'check' && waiting ? `${n} (${waiting})` : n] as const),
+        now: room === 'film' ? 'things' : room,
+      },
+      go: (k: string) => go({ room: k as RoomId, ...(k === 'check' ? { id: '', moment: '' } : last) }),
     }),
-    [name, room, go, last],
+    [name, room, go, last, waiting],
   )
   const inside = () => {
+    if (room === 'check')
+      return <Check {...{ shown, name, cards, read }} now={place.id} go={(id) => go({ id, moment: '' })} />
     if (room === 'play') return <Play />
     if (room === 'git') return <Git />
     if (room === 'build') return <Build />

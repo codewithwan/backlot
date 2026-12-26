@@ -3,12 +3,12 @@ import { useSyncExternalStore } from 'react'
 import type { Answer, Words } from '../deeds/deed'
 
 /** Put into the page by our own server. A page from elsewhere does not know it, and is refused. */
-const TOKEN = () => document.querySelector<HTMLMetaElement>('meta[name="rakit"]')?.content ?? ''
+const TOKEN = () => document.querySelector<HTMLMetaElement>('meta[name="backlot"]')?.content ?? ''
 
 export async function act(name: string, q: Words = {}, say?: (line: string) => void): Promise<Answer> {
-  const r = await fetch('/__rakit/do', {
+  const r = await fetch('/__backlot/do', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-rakit': TOKEN() },
+    headers: { 'content-type': 'application/json', 'x-backlot': TOKEN() },
     body: JSON.stringify({ name, q }),
   })
   if (!r.ok || !r.body) throw new Error((await r.text()) || `the Studio's server answered ${r.status}`)
@@ -58,7 +58,7 @@ export async function begin(name: string, q: Words = {}): Promise<boolean> {
     const a = await act(name, q, (l) => put({ lines: [...job.lines, l].slice(-400) }))
     put({
       ...{ on: false, bad: !!a.bad, lines: [...job.lines, ...a.text.split('\n')].slice(-400) },
-      picture: a.picture ? `/__rakit/picture?file=${encodeURIComponent(a.picture)}&at=${Date.now()}` : null,
+      picture: a.picture ? `/__backlot/picture?file=${encodeURIComponent(a.picture)}&at=${Date.now()}` : null,
     })
     return !a.bad
   } catch (e) {
@@ -67,4 +67,4 @@ export async function begin(name: string, q: Words = {}): Promise<boolean> {
   }
 }
 export type File1 = { path: string; bytes: number; at: number }
-export const files = () => fetch('/__rakit/files').then((r) => r.json() as Promise<File1[]>)
+export const files = () => fetch('/__backlot/files').then((r) => r.json() as Promise<File1[]>)

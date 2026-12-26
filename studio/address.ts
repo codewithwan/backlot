@@ -1,6 +1,7 @@
 /** Every place in the Studio has an address, so it can be sent to somebody: #things/hero/walk, #film/hero/walk, #git. */
 export const ROOMS = [
-  ['things', 'Studio'],
+  ['check', 'Check'],
+  ['things', 'Things'],
   ['play', 'Play'],
   ['sounds', 'Sounds'],
   ['files', 'Files'],
@@ -15,4 +16,4 @@ export function readPlace(hash: string): Place {
   return { room: known ? (room as RoomId) : 'things', id, moment }
 }
 export const writePlace = ({ room, id, moment }: Place) =>
-  `#${[room, ...(room === 'things' || room === 'film' ? [id, moment] : [])].filter(Boolean).map(encodeURIComponent).join('/')}`
+  `#${[room, ...(room === 'things' || room === 'film' || room === 'check' ? [id, moment] : [])].filter(Boolean).map(encodeURIComponent).join('/')}`
