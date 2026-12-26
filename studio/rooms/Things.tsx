@@ -91,10 +91,10 @@ export default function Things({ shown, name, id, moment, put, film }: Props) {
             <Row name="Wide, high, deep">{`${w} × ${h} × ${d}`}</Row>
             <Row name="Triangles">{said.triangles.toLocaleString('en')}</Row>
             <Row name="Drawn in">{`${said.draws} pieces`}</Row>
-            <Remark key={thing.id + at} look={`${thing.id}/${at}`} title={thing.name} />
           </>
         ),
       },
+      checks: { inside: <Remark key={thing.id + at} look={`${thing.id}/${at}`} title={thing.name} /> },
       ...(thing.moments && {
         moments: { inside: <Chips list={thing.moments} now={at} on={(m) => put(thing.id, m)} /> },
       }),

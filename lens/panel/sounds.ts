@@ -1,7 +1,7 @@
 /** Every sound file with its wave, how loud it is and what is wrong with it. A press on the wave plays it. */
 import type { Door } from '../page'
 import type { SoundFile, Target } from '../target'
-import { badge, button, code, el, inspector, keyHint, note, row, ways } from '../ui/parts'
+import { badge, button, code, el, inspector, note, row, ways } from '../ui/parts'
 import { keys } from '../ui/keys'
 import { type Item, type List, list } from '../ui/list'
 import { type Shell, shell } from '../ui/shell'
@@ -82,10 +82,7 @@ class Sounds {
     page.append(...all.map((q) => this.line(q)))
     room.view.append(page)
     room.foot.remove()
-    room.status.append(
-      el('i', 'lu-gap'),
-      el('span', '', '', [keyHint('↑↓'), document.createTextNode(' choose and hear')]),
-    )
+    room.keys([['↑↓', 'choose and hear']])
     this.end = keys(() => ({
       ArrowUp: () => this.things.move(-1),
       ArrowDown: () => this.things.move(1),
@@ -123,10 +120,8 @@ class Sounds {
     this.things.set(this.shown, this.now.id)
     const { other } = this
     this.room.says(
-      el('h2', '', this.now.name),
-      badge(this.now.group),
-      el('i', 'lu-gap'),
-      ...(other ? [ways(other, () => other.go('', ''))] : []),
+      [el('h2', '', this.now.name), badge(this.now.group)],
+      other && [ways(other, () => other.go('', ''))],
     )
     this.inspect()
     if (sounding) this.player.play(this.now)
@@ -164,7 +159,7 @@ export function soundRoom(
     shell(root, room ?? 'lens', {
       project: target.project,
       ...top,
-      pages: top?.pages ?? { now: 'sounds', list: PAGES, go },
+      pages: top ? top.pages : { now: 'sounds', list: PAGES, go },
     }),
     door,
     door.sounds(),

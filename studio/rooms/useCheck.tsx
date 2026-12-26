@@ -28,18 +28,28 @@ const day = (at: string) =>
 type SayIt = (state: Verdict, words: string) => Promise<void>
 function Judge({ card, say }: { card: Card; say: SayIt }) {
   const [words, set] = useState('')
+  const before = [
+    ...(card.words ? [{ said: card.said ?? card.at, state: card.state, words: card.words }] : []),
+    ...(card.before ?? []),
+  ]
   return (
     <>
-      <Group id="check/note" name="What to look at">
-        <Note>{card.note || (card.asked ? 'A remark of your own.' : 'Nothing was said about it.')}</Note>
-        <Badge how={card.state === 'open' ? undefined : card.state === 'good' ? 'good' : 'bad'}>
-          {STATE[card.state]}
-        </Badge>
-      </Group>
-      <Group id="check/say" name="What do you say">
-        <Btn wide kind="main" press={() => void say('good', words)}>
-          Good
-        </Btn>
+      <div className="s-note">
+        <p>{card.note || (card.asked ? 'A remark of your own.' : 'Nothing was said about it.')}</p>
+        {card.state !== 'open' && (
+          <Badge how={card.state === 'good' ? 'good' : 'bad'}>{STATE[card.state]}</Badge>
+        )}
+      </div>
+      {!!before.length && (
+        <Group id="check/before" name="Said so far">
+          {before.map((b) => (
+            <Note
+              key={b.said}
+            >{`${day(b.said)}, ${STATE[b.state].toLowerCase()}${b.words && `: ${b.words}`}`}</Note>
+          ))}
+        </Group>
+      )}
+      <div className="s-say">
         <TextArea
           aria-label="What is not right yet"
           placeholder="What is not right yet?"
@@ -47,20 +57,15 @@ function Judge({ card, say }: { card: Card; say: SayIt }) {
           value={words}
           onChange={(e) => set(e.target.value)}
         />
-        <Btn wide off={!words.trim()} press={() => void say('again', words)}>
-          Not yet
-        </Btn>
-      </Group>
-      {(card.words || card.before) && (
-        <Group id="check/before" name="Said so far">
-          {card.words && <Note>{`${day(card.said ?? card.at)}: ${card.words}`}</Note>}
-          {card.before?.map((b) => (
-            <Note
-              key={b.said}
-            >{`${day(b.said)}, ${STATE[b.state].toLowerCase()}${b.words && `: ${b.words}`}`}</Note>
-          ))}
-        </Group>
-      )}
+        <div>
+          <Btn off={!words.trim()} press={() => void say('again', words)}>
+            Not yet
+          </Btn>
+          <Btn kind="main" press={() => void say('good', words)}>
+            Good
+          </Btn>
+        </div>
+      </div>
     </>
   )
 }

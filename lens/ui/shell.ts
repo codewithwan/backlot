@@ -1,17 +1,21 @@
-/** The room around everything, as plain elements: rooms, pages, list, picture, inspector and the line at the bottom. */
+/** The room around everything, as plain elements: the rail with the rooms, the list, the picture with a bar above it, and the inspector. */
 import { keep, kept } from './keep'
 import { button, chips, el } from './parts'
+import { rail, type Rail } from './rail'
 import { tips } from './tip'
 
 type Choice = { now: string; list: readonly (readonly [string, string])[]; go: (id: string) => void }
 export type Top = {
   project: string
   /** The rooms this one stands beside, if the project has more than one. */
-  rooms?: Choice
-  leave?: { name: string; go: () => void }
-  /** The pages of this room. */
+  rooms?: Pick<Rail, 'now' | 'list' | 'go' | 'mark'>
+  leave?: Rail['leave']
+  /** The pages of this room, a few and short. */
   pages?: Choice
 }
+export type Hint = readonly [key: string, does: string]
+/** What the keys do, all of it at one small button. */
+export const hintText = (all: readonly Hint[]) => all.map(([k, does]) => `${k}  ${does}`).join('\n')
 /** Below this there is no room for three columns: the sides lie over the picture and begin shut. */
 export const NARROW = 900
 export type Side = 'left' | 'right'
@@ -19,27 +23,6 @@ export const isOpen = (room: string, side: Side, first = true) =>
   innerWidth > NARROW && kept(`${room}/${side}`, first)
 export const setOpen = (room: string, side: Side, on: boolean) => {
   if (innerWidth > NARROW) keep(`${room}/${side}`, on)
-}
-const topBar = ({ project, rooms, leave }: Top) =>
-  el('header', 'lu lu-top', '', [
-    el('b', '', project),
-    ...(rooms ? [chips(rooms.list, rooms.now, rooms.go, true)] : []),
-    el('i', 'lu-gap'),
-    ...(leave ? [button(leave.name, leave.go, { kind: 'quiet' })] : []),
-  ])
-export function pageBar({ now, list, go }: Choice) {
-  return el(
-    'nav',
-    'lu lu-tabs',
-    '',
-    list.map(([id, name]) => {
-      const b = el('button', `lu-tab${id === now ? ' is-on' : ''}`, name)
-      b.type = 'button'
-      if (id === now) b.setAttribute('aria-current', 'page')
-      b.onclick = () => go(id)
-      return b
-    }),
-  )
 }
 export type Shell = ReturnType<typeof shell>
 /** `room` = the name its open and shut sides are remembered by. */
@@ -51,9 +34,12 @@ export function shell(root: HTMLElement, room: string, top: Top) {
     view = el('div', 'lu-view'),
     foot = el('div', 'lu lu-foot'),
     right = el('aside', 'lu lu-right'),
-    status = el('footer', 'lu lu-status'),
-    pages = el('div', 'lu lu-tabs'),
+    status = el('span', 'lu-says'),
+    { project, rooms, leave, pages } = top,
+    places =
+      rooms || leave ? rail({ ...{ project, list: [], now: '', go: () => {} }, ...rooms, leave }) : null,
     end = tips()
+  let hints: Hint[] = []
   const flip = (side: Side) => {
       const on = app.dataset[side] !== 'open'
       app.dataset[side] = on ? 'open' : 'shut'
@@ -65,13 +51,27 @@ export function shell(root: HTMLElement, room: string, top: Top) {
     }
   for (const side of ['left', 'right'] as const) app.dataset[side] = isOpen(room, side) ? 'open' : 'shut'
   main.append(bar, view, foot)
-  app.append(topBar(top), top.pages ? pageBar(top.pages) : pages, left, main, right, status)
+  status.setAttribute('role', 'status')
+  if (!places) app.dataset.rail = 'none'
+  app.append(...(places ? [places.box] : []), left, main, right)
   root.replaceChildren(app)
   return {
     ...{ app, left, main, view, foot, right, status },
-    /** What stands above the picture, between the two buttons for the sides. */
-    says: (...inside: Node[]) => bar.replaceChildren(sides.left, ...inside, sides.right),
+    /** What the keys do here. */
+    keys: (all: Hint[]) => void (hints = all),
+    /** What stands above the picture, between the two buttons for the sides: what it is, then what can be done with it. */
+    says: (is: Node[], tools: Node[] = []) =>
+      bar.replaceChildren(
+        ...[sides.left, ...is],
+        ...(pages && pages.list.length > 1 ? [chips(pages.list, pages.now, pages.go, true)] : []),
+        ...[status, el('i', 'lu-gap'), ...tools],
+        ...(hints.length
+          ? [button('', () => {}, { kind: 'quiet', sign: 'keys', tip: hintText(hints) })]
+          : []),
+        sides.right,
+      ),
     close() {
+      places?.end()
       end()
       root.replaceChildren()
     },

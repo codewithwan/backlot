@@ -4,7 +4,7 @@
 .lu * {
   box-sizing: border-box;
   scrollbar-width: thin;
-  scrollbar-color: #3a404a transparent;
+  scrollbar-color: #45454b transparent;
 }
 .lu {
   color: var(--lu-ink);
@@ -14,7 +14,6 @@
 }
 .lu .lu-btn,
 .lu .lu-item,
-.lu .lu-tab,
 .lu .lu-group-head,
 .lu .lu-toggle {
   margin: 0;
@@ -27,7 +26,6 @@
 }
 .lu .lu-btn:active:not(:disabled),
 .lu .lu-item:active:not(:disabled),
-.lu .lu-tab:active:not(:disabled),
 .lu .lu-group-head:active:not(:disabled),
 .lu .lu-toggle:active:not(:disabled) {
   transform: none;
@@ -66,12 +64,12 @@
 }
 .lu .lu-btn.is-main,
 .lu .lu-btn.is-main:hover:not(:disabled) {
-  background: var(--lu-accent);
-  color: #0b1524;
+  background: var(--lu-main);
+  color: var(--lu-main-ink);
   font-weight: 600;
 }
 .lu .lu-btn.is-main:hover:not(:disabled) {
-  background: #97c2ff;
+  background: #fff;
 }
 .lu .lu-btn.is-bad {
   background: var(--lu-bad-ground);
@@ -102,28 +100,49 @@
 /* a small patch of colour in front of a name */
 .lu-dot {
   flex: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
 }
 .lu-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
+/* at the side they stand in columns, as cells of one block */
+:is(.lu-left, .lu-right) .lu-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 1px;
+}
+.lu:is(.lu-left, .lu-right) .lu-chips > .lu-btn {
+  justify-content: flex-start;
+  background: var(--lu-field);
+  color: var(--lu-dim);
+  text-align: left;
+}
+.lu:is(.lu-left, .lu-right) .lu-chips > .lu-btn:hover:not(:disabled) {
+  background: var(--lu-raise);
+  color: var(--lu-ink);
+}
+.lu:is(.lu-left, .lu-right) .lu-chips > .lu-btn.is-on,
+.lu:is(.lu-left, .lu-right) .lu-chips > .lu-btn.is-on:hover:not(:disabled) {
+  background: var(--lu-chosen);
+  color: #fff;
+}
 /* a few choices that belong together, as one piece */
 .lu-seg {
   display: flex;
+  flex: none;
   gap: 1px;
-  padding: 1px;
+  padding: 2px;
   border-radius: var(--lu-round);
   background: var(--lu-field);
 }
 .lu .lu-seg > .lu-btn {
   flex: 1 0 auto;
   min-height: calc(var(--lu-row) - 4px);
-  padding: 1px 7px;
-  border-radius: 4px;
+  padding: 1px 9px;
+  border-radius: 1px;
   background: none;
   color: var(--lu-dim);
 }
@@ -142,10 +161,10 @@
 .lu-badge {
   flex: none;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--lu-round);
   background: var(--lu-raise);
   color: var(--lu-dim);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .lu-badge.is-bad {
   background: var(--lu-bad-ground);
@@ -158,8 +177,8 @@
   display: inline-block;
   min-width: 17px;
   padding: 0 4px;
-  border: 1px solid #3a404a;
-  border-radius: 4px;
+  border: 1px solid #45454b;
+  border-radius: var(--lu-round);
   color: var(--lu-dim);
   font: 11px / 15px var(--lu-font);
   text-align: center;
@@ -195,7 +214,6 @@
   width: 100%;
   height: 4px;
   overflow: hidden;
-  border-radius: 2px;
   background: var(--lu-line);
 }
 .lu-meter > i {
@@ -224,10 +242,11 @@
   z-index: 50;
   max-width: 260px;
   padding: 5px 8px;
-  border: 1px solid #3a404a;
+  border: 1px solid #45454b;
   border-radius: var(--lu-round);
-  background: #23272e;
+  background: #2c2c30;
   color: var(--lu-ink);
   font: 12px / 1.35 var(--lu-font);
+  white-space: pre-line;
   pointer-events: none;
 }

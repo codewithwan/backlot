@@ -3,10 +3,10 @@
 import type { Door } from '../page'
 import { type Film, film } from '../run'
 import { ANGLES, anglesOf, FRONT, type Look, type Subject, type Target } from '../target'
-import { inspector, badge, button, chips, el, keyHint, ways } from '../ui/parts'
+import { inspector, badge, button, chips, el, ways } from '../ui/parts'
 import { keys } from '../ui/keys'
 import { list } from '../ui/list'
-import { shell, type Top } from '../ui/shell'
+import { type Hint, shell, type Top } from '../ui/shell'
 import { ink } from './curve'
 import { type Asked, inspect, lengthOf, verdict } from './inspect'
 import { soundRoom } from './sounds'
@@ -65,13 +65,15 @@ class Films {
     this.room = shell(root, options.room ?? 'lens', {
       project: target.project,
       ...top,
-      pages: top?.pages ?? {
-        now: 'films',
-        list: [['films', 'Films'], ...(target.sounds ? [['sounds', 'Sound files'] as const] : [])],
-        go: (id) => id === 'sounds' && sounds(),
-      },
+      pages: top
+        ? top.pages
+        : {
+            now: 'films',
+            list: [['films', 'Films'], ...(target.sounds ? [['sounds', 'Sound files'] as const] : [])],
+            go: (id) => id === 'sounds' && sounds(),
+          },
     })
-    const { view, main, foot, left, status } = this.room
+    const { view, main, foot, left } = this.room
     view.classList.add('is-turned')
     view.append(target.canvas, this.still)
     main.insertBefore(this.time.box, foot)
@@ -81,23 +83,18 @@ class Films {
       on: (id) => void this.choose(id),
       shut: (g) => g !== this.subject.group,
     })
-    status.append(
-      el('i', 'lu-gap'),
-      ...this.hints().map(([k, says]) =>
-        el('span', '', '', [keyHint(k), document.createTextNode(` ${says}`)]),
-      ),
-    )
+    this.room.keys(this.hints())
     this.ends = [this.run(), keys(() => this.keys())]
     void this.record()
   }
-  private hints() {
+  private hints(): Hint[] {
     const { other } = this.options
     return [
       ['↑↓', 'choose'],
       ['/', 'search'],
       ['Space', 'play'],
       ['←→', 'one frame'],
-      ...(other ? [[other.key.toUpperCase(), other.name.toLowerCase()]] : []),
+      ...(other ? [[other.key.toUpperCase(), other.name.toLowerCase()] as const] : []),
     ]
   }
   private keys() {
@@ -191,11 +188,12 @@ class Films {
       done = !this.again && f?.id === q.id && f.moment === moment
     this.things.set(target.subjects(), q.id)
     this.room.says(
-      el('h2', '', q.name),
-      badge(moment ? (q.moments?.find(([k]) => k === moment)?.[1] ?? moment) : q.group),
-      ...(done ? [verdict(f)] : []),
-      el('i', 'lu-gap'),
-      ...(other ? [ways(other, () => other.go(q.id, this.moment))] : []),
+      [
+        el('h2', '', q.name),
+        badge(moment ? (q.moments?.find(([k]) => k === moment)?.[1] ?? moment) : q.group),
+        ...(done ? [verdict(f)] : []),
+      ],
+      other && [ways(other, () => other.go(q.id, this.moment))],
     )
     this.tools()
   }
