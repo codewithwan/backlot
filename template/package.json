@@ -4,15 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "rakit": "rakit",
-    "studio": "rakit studio",
-    "dev": "rakit dev",
-    "check": "rakit check",
+    "backlot": "backlot",
+    "studio": "backlot studio",
+    "dev": "backlot dev",
+    "check": "backlot check",
     "test": "bun test test",
-    "build": "rakit build"
+    "build": "backlot build",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "rakit": "git+https://www.github.com/codewithwan/rakit.git#v0.1.2",
+    "backlot": "git+https://www.github.com/codewithwan/backlot.git#v0.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

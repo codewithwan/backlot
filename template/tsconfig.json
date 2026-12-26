@@ -11,7 +11,7 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
-    "types": ["bun", "rakit/types"]
+    "types": ["bun", "backlot/types"]
   },
   "include": ["src", "studio", "test"]
 }

@@ -1,5 +1,5 @@
 /** What the Studio shows of this game: add a line for everything you make. An AI sees the same list and films from it. */
-import { studio, worldThing } from 'rakit/studio'
+import { studio, worldThing } from 'backlot/studio'
 import { Game } from '../src/world/game'
 import { Robot } from '../src/world/robot'
 import { cloud, Crystal, island, stone, tree } from '../src/world/things'

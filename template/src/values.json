@@ -21,6 +21,7 @@
     "grass": "#7cc35a",
     "sand": "#ecd9a0",
     "sea": "#3aa6c9",
-    "sky": "#8fd0ea"
+    "sky": "#3f8fd6",
+    "haze": "#d5eef7"
   }
 }

@@ -1,0 +1,4 @@
+#!/bin/sh
+# What kind of change is it? See CLAUDE.md
+[ -f node_modules/backlot/build/message.ts ] || exit 0
+exec bun node_modules/backlot/build/message.ts "$1"

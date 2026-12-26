@@ -1,11 +1,13 @@
 /** The world: an island, a robot that runs and jumps, and crystals to collect. It knows nothing about menus; it tells what happened through `on`. */
-import { Keys, type World } from 'rakit'
+import { Keys, shadows, sky, Sun, type World } from 'backlot'
 import * as THREE from 'three'
 import { high, places } from './ground'
 import { ease, Robot } from './robot'
 import { cloud, Crystal, island, sea, stone, tree } from './things'
 import { CAMERA, ISLAND, ROBOT } from './values'
 
+/** From where the sun shines. */
+const SUN = [6, 7, 5] as const
 export type Told = { count: (now: number, all: number) => void }
 const turnTo = (now: number, to: number, pace: number, secs: number) => {
   const by = ((((to - now + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI
@@ -23,16 +25,21 @@ export class Game implements World {
   private speed = new THREE.Vector3()
   private ground = true
   private around = 0
+  private sun = new Sun({ from: SUN, strength: 3.1, around: 16 })
   private eye = new THREE.Vector3(0, 6, 14)
   private look = new THREE.Vector3(0, 1, 0)
   constructor(private on: Told = { count: () => {} }) {
     const { scene } = this,
-      sun = new THREE.DirectionalLight('#fff1d6', 3.1),
-      sky = new THREE.Color(ISLAND.sky)
-    scene.background = sky
-    scene.fog = new THREE.Fog(sky, 30, 110)
-    sun.position.set(6, 10, 5)
-    scene.add(sun, new THREE.HemisphereLight('#e4f5ff', '#8f9a6a', 1.7), island(), this.robot.object)
+      { dome, picture } = sky({
+        ...{ top: ISLAND.sky, horizon: ISLAND.haze, ground: ISLAND.sea },
+        sun: { from: SUN, size: 2 },
+      })
+    // smooth things show the sky, everything gets a little of its light
+    scene.environment = picture
+    scene.environmentIntensity = 0.45
+    scene.fog = new THREE.Fog(ISLAND.haze, 40, 190)
+    scene.add(dome, this.sun, new THREE.HemisphereLight('#e4f5ff', '#8f9a6a', 0.55))
+    scene.add(shadows(island(), { cast: false }), shadows(this.robot.object))
     this.live(sea())
     this.plant()
     this.reset()
@@ -45,14 +52,14 @@ export class Game implements World {
   }
   private plant() {
     for (const { x, z, r } of places(ISLAND.trees, 3, 2.6)) {
-      this.live(tree(r), x, z)
+      shadows(this.live(tree(r), x, z).object)
       this.solid.push({ x, z, r: 0.45 })
     }
     const free = (x: number, z: number) => this.solid.every((s) => Math.hypot(s.x - x, s.z - z) > 1.2)
     for (const { x, z, r } of places(ISLAND.stones, 71, 1.4).filter((p) => free(p.x, p.z))) {
       const s = stone(r)
       s.position.set(x, high(x, z) + 0.12, z)
-      this.scene.add(s)
+      this.scene.add(shadows(s))
       this.solid.push({ x, z, r: 0.55 })
     }
     for (const { x, z, r } of places(ISLAND.crystals * 3, 200, 2.2)
@@ -90,6 +97,7 @@ export class Game implements World {
     this.walk(secs)
     this.collect()
     this.film(secs, camera)
+    this.sun.follow(this.robot.object.position)
     this.keys.next()
   }
   private walk(secs: number) {

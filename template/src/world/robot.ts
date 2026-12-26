@@ -38,7 +38,7 @@ export class Robot {
   constructor() {
     const { shell, trim, eye } = this,
       dark = paint('#2b3640'),
-      ball = (r: number) => new THREE.SphereGeometry(r, 20, 14),
+      ball = (r: number) => new THREE.SphereGeometry(r, r > 0.3 ? 40 : 20, r > 0.3 ? 28 : 14),
       leg = new THREE.CapsuleGeometry(0.11, 0.18, 4, 12),
       arm = new THREE.CapsuleGeometry(0.075, 0.24, 4, 12)
     this.legs = [-0.17, 0.17].map((x) => limb(leg, dark, x, 0.42, 0.2))
@@ -51,10 +51,12 @@ export class Robot {
     for (const a of this.arms) a.add(part(ball(0.105), trim, 0, -0.42, 0))
     const chest = part(new THREE.CapsuleGeometry(0.36, 0.2, 8, 24), shell, 0, 0.74, 0),
       belt = part(new THREE.TorusGeometry(0.355, 0.045, 10, 28), trim, 0, 0.62, 0),
+      // dark between two white parts, or the shadow of the head looks like a gap
+      collar = part(new THREE.TorusGeometry(0.25, 0.06, 10, 28), dark, 0, 1.1, 0),
       // a piece cut from a ball just larger than the head, so its edge is clean
       glass = new THREE.SphereGeometry(0.426, 36, 10, 0, Math.PI * 2, 0, 0.88).rotateX(Math.PI / 2),
       face = part(glass, paint('#16222a', { roughness: 0.25 }))
-    belt.rotation.x = Math.PI / 2
+    collar.rotation.x = belt.rotation.x = Math.PI / 2
     face.scale.set(1.08, 0.88, 0.95)
     const skull = part(ball(0.42), shell)
     skull.scale.set(1.08, 0.88, 0.95)
@@ -68,7 +70,7 @@ export class Robot {
     })
     this.head.position.y = 1.38
     this.head.add(skull, face, wire, this.lamp, ...ears, ...this.eyes)
-    this.body.add(chest, belt, this.head, ...this.arms)
+    this.body.add(chest, belt, collar, this.head, ...this.arms)
     this.object.add(this.body, ...this.legs)
   }
   /** `pace` 0 to 1 = standing to running, `air` = how fast it goes up, or null on the ground. */

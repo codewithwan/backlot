@@ -1,4 +1,5 @@
 /** What stands on the island: ground, water, trees, stones, clouds, crystals. Each one makes its own thing, so the Studio can show it alone. */
+import { mirror } from 'backlot'
 import * as THREE from 'three'
 import { dice, high, SEA } from './ground'
 import { ISLAND } from './values'
@@ -8,8 +9,8 @@ const plain = (color: string, more: THREE.MeshStandardMaterialParameters = {}) =
 
 /** Grass on top, sand where it goes down to the water. */
 export function island() {
-  const rings = new THREE.RingGeometry(0.01, ISLAND.size * 1.12, 80, 34),
-    at = rings.attributes.position as THREE.BufferAttribute,
+  const field = new THREE.PlaneGeometry(ISLAND.size * 2.3, ISLAND.size * 2.3, 76, 76),
+    at = field.attributes.position as THREE.BufferAttribute,
     tint = new Float32Array(at.count * 3),
     grass = new THREE.Color(ISLAND.grass),
     sand = new THREE.Color(ISLAND.sand),
@@ -25,23 +26,22 @@ export function island() {
       .lerp(sand, THREE.MathUtils.smoothstep(far + (dice(i + 9) - 0.5) * 0.05, 0.78, 0.86))
     c.toArray(tint, i * 3)
   }
-  rings.setAttribute('color', new THREE.BufferAttribute(tint, 3))
-  rings.computeVertexNormals()
-  return new THREE.Mesh(rings, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
+  field.setAttribute('color', new THREE.BufferAttribute(tint, 3))
+  field.computeVertexNormals()
+  return new THREE.Mesh(field, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
 }
-/** Two flat rounds: the sea, and foam around the island that comes and goes. */
+/** The sea, which shows the island and the sky, and foam around the island that comes and goes. */
 export function sea() {
   const object = new THREE.Group(),
-    round = (r: number, color: string, opacity = 1) => {
-      const m = new THREE.Mesh(
-        new THREE.CircleGeometry(r, 72),
-        new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity }),
-      )
-      m.rotation.x = -Math.PI / 2
-      return m
-    },
-    water = round(260, ISLAND.sea),
-    foam = round(ISLAND.size * 1.02, '#dff6fb', 0.55)
+    round = (r: number, m: THREE.Material) =>
+      new THREE.Mesh(new THREE.CircleGeometry(r, 128).rotateX(-Math.PI / 2), m),
+    water = mirror(round(260, new THREE.MeshStandardMaterial({ color: ISLAND.sea, roughness: 0.12 })), {
+      ...{ strength: 0.5, ripple: 0.6 },
+    }),
+    foam = round(
+      ISLAND.size * 1.02,
+      new THREE.MeshBasicMaterial({ color: '#dff6fb', transparent: true, opacity: 0.55 }),
+    )
   water.position.y = SEA - 0.03
   foam.position.y = SEA
   object.add(water, foam)

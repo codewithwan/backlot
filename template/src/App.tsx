@@ -1,5 +1,5 @@
 /** What is on the screen: the world, and the few words over it. */
-import { load, save, View } from 'rakit'
+import { load, save, View } from 'backlot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Game } from './world/game'
 
@@ -33,7 +33,7 @@ export default function App() {
   }
   return (
     <main className="game">
-      <View world={game} />
+      <View world={game} glow={0.3} corners={0.25} />
       {state === 'play' && <p className="count">{`${now} / ${all}`}</p>}
       {state !== 'play' && (
         <section className="menu">
