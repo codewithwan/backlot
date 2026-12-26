@@ -2,6 +2,7 @@
     updates it: a new Rakit never changes a game by itself. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { follow } from '../build/cache'
 import { SOURCE } from '../build/engine'
 import { type Project, RAKIT, VERSION } from '../build/project'
 import { type Deed, sh } from './deed'
@@ -85,6 +86,7 @@ const update: Deed = {
       was = readFileSync(file, 'utf8')
     say(`from ${VERSION} to ${want}`)
     writeFileSync(file, point(was, from, want))
+    await follow(from, p.root)
     const got = await sh([process.execPath, 'install'], p.root, say)
     if (got.code) {
       // back to what worked

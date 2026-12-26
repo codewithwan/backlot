@@ -1,6 +1,7 @@
 /** `rakit new`: a game that runs, from template/. The same folder is the repository rakit-template on GitHub. */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import { follow } from './cache'
 import { ours, SOURCE } from './engine'
 import { RAKIT, VERSION } from './project'
 
@@ -68,7 +69,10 @@ export async function make([folder, name]: string[]) {
   }
   await run('git', 'init', '--quiet', '-b', 'main')
   if (ours()) await beside(to, () => run(process.execPath, 'install'))
-  else await run(process.execPath, 'install')
+  else {
+    await follow(SOURCE, to)
+    await run(process.execPath, 'install')
+  }
   console.log(
     `\n${to} is ready:\n  cd ${folder}\n  bun run studio    the Studio\n  bun run dev       the game in its own window`,
   )

@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.2
+
+- A new version is found although Bun has kept an older copy of Rakit. Going on from 0.1.0 or 0.1.1 takes one more step, once: see [Versions](docs/UPDATES.md#no-commit-matching).
+
 ## 0.1.1
 
 - `rakit mcp <folder>`: for a game that lies inside a larger repository.

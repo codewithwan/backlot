@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { follow } from './cache'
 import { RAKIT, VERSION } from './project'
 
 const ENGINE = join(RAKIT, 'engine'),
@@ -71,6 +72,7 @@ export async function engine(say: (words: string) => void = () => {}): Promise<s
     say('building the engine')
     return cargo(join(ENGINE, 'target'))
   }
+  await follow(SOURCE, RAKIT)
   const dir = join(HOME, 'engine', VERSION),
     exe = join(dir, EXE)
   if (existsSync(exe)) return exe

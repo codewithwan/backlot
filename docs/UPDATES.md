@@ -22,6 +22,14 @@ To go to a certain version, or back: `bun run rakit update 0.1.0`.
 
 The engine that belongs to a version is fetched once from its release on GitHub (with `gh`, because this repository is private), compared with the checksum in that version, and kept in `~/.rakit/engine/`. Is there none for this kind of computer, it is built once, which needs [Rust](https://rustup.rs).
 
+### No commit matching
+
+`error: no commit matching "v0.1.2" found for "rakit"` means that Bun looks into an older copy of Rakit it has kept. From 0.1.2 on Rakit takes care of that by itself. If it still happens, install once without that copy:
+
+```bash
+BUN_INSTALL_CACHE_DIR=$(mktemp -d) bun install
+```
+
 ## Numbers
 
 `0.1.0` to `0.1.1`: something was mended. `0.1.0` to `0.2.0`: something new, and a game may have to change; `moves/` does that where it can. From `1.0.0` on, only the first number may break a game.
