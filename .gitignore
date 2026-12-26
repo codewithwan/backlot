@@ -1,0 +1,9 @@
+node_modules
+engine/target
+dist
+*.tsbuildinfo
+.DS_Store
+.env*
+.lens
+.rakit
+.claude/settings.local.json

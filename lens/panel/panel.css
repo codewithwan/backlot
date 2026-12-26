@@ -1,0 +1,126 @@
+/* What only a film has: its frames, its curve, its picture. Everything else is ../ui. */
+.lu-view > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lu-view > .lens-still {
+  background: var(--lu-bg);
+  object-fit: contain;
+}
+.is-busy .lu-view {
+  opacity: 0.4;
+}
+.lens-time {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--lu-line);
+  background: var(--lu-panel);
+}
+.lens-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100px;
+  gap: 3px;
+  overflow-x: auto;
+}
+.lu .lens-frame {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.lens-frame canvas {
+  display: block;
+  width: 100%;
+}
+.lens-frame.is-on {
+  box-shadow: inset 0 0 0 2px var(--lu-accent);
+}
+.lens-frame.is-on canvas {
+  opacity: 0.85;
+}
+.lens-frame small {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(14 16 19 / 78%);
+  color: var(--lu-ink);
+  font-size: 11px;
+}
+.lens-curve {
+  position: relative;
+  height: 44px;
+  border-radius: var(--lu-round);
+  background: var(--lu-field);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.lens-curve canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lens-curve > i {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--lu-ink);
+}
+.lens-signal {
+  width: 160px;
+  height: 18px;
+}
+.lu .lens-fault {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  justify-content: start;
+  gap: 0 8px;
+}
+.lens-fault b {
+  font-weight: 600;
+}
+.lens-fault small {
+  grid-column: 2;
+  overflow: hidden;
+  opacity: 0.75;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lens-sound {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(140px, 260px) 170px minmax(0, 1.4fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 34px;
+  padding: 0 6px;
+  border-radius: var(--lu-round);
+}
+.lens-sound.is-on {
+  background: var(--lu-raise);
+}
+.lens-sound > span:nth-child(3) {
+  color: var(--lu-dim);
+}
+.lu .lens-wave {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  height: 28px;
+  min-height: 0;
+  padding: 0 4px;
+  background: none;
+}
+.lens-wave i {
+  flex: 1;
+  background: var(--lu-accent);
+}
+.lens-sound em {
+  color: var(--lu-bad);
+  font-style: normal;
+}

@@ -1,0 +1,233 @@
+/* The parts. `.lu` stands on every region that has this look; what is being looked at stands outside of it and keeps its own.
+   States are `is-on`, `is-main`, `is-quiet`, `is-wide`, `is-bad`. Which part is for what: docs/LENS.md, Building blocks. */
+.lu,
+.lu * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #3a404a transparent;
+}
+.lu {
+  color: var(--lu-ink);
+  font: 400 var(--lu-text) / 1.4 var(--lu-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.lu .lu-btn,
+.lu .lu-item,
+.lu .lu-tab,
+.lu .lu-group-head,
+.lu .lu-toggle {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lu .lu-btn:active:not(:disabled),
+.lu .lu-item:active:not(:disabled),
+.lu .lu-tab:active:not(:disabled),
+.lu .lu-group-head:active:not(:disabled),
+.lu .lu-toggle:active:not(:disabled) {
+  transform: none;
+}
+.lu :focus-visible {
+  outline: 2px solid var(--lu-accent);
+  outline-offset: 1px;
+}
+/* a button, alone or in a row of choices */
+.lu .lu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--lu-row);
+  padding: 3px 9px;
+  border-radius: var(--lu-round);
+  background: var(--lu-raise);
+  line-height: 1.25;
+}
+.lu .lu-btn:hover:not(:disabled) {
+  background: var(--lu-hover);
+}
+.lu .lu-btn.is-quiet {
+  background: none;
+  color: var(--lu-dim);
+}
+.lu .lu-btn.is-quiet:hover:not(:disabled) {
+  background: var(--lu-raise);
+  color: var(--lu-ink);
+}
+.lu .lu-btn.is-on,
+.lu .lu-btn.is-on:hover:not(:disabled) {
+  background: var(--lu-chosen);
+  color: #fff;
+}
+.lu .lu-btn.is-main,
+.lu .lu-btn.is-main:hover:not(:disabled) {
+  background: var(--lu-accent);
+  color: #0b1524;
+  font-weight: 600;
+}
+.lu .lu-btn.is-main:hover:not(:disabled) {
+  background: #97c2ff;
+}
+.lu .lu-btn.is-bad {
+  background: var(--lu-bad-ground);
+  color: var(--lu-bad);
+}
+.lu .lu-btn.is-wide {
+  width: 100%;
+}
+.lu .lu-btn.is-sign {
+  flex: none;
+  width: var(--lu-row);
+  padding: 0;
+}
+.lu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lu-sign {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a small patch of colour in front of a name */
+.lu-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.lu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* a few choices that belong together, as one piece */
+.lu-seg {
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+  border-radius: var(--lu-round);
+  background: var(--lu-field);
+}
+.lu .lu-seg > .lu-btn {
+  flex: 1 0 auto;
+  min-height: calc(var(--lu-row) - 4px);
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: none;
+  color: var(--lu-dim);
+}
+.lu .lu-seg > .lu-btn:hover:not(:disabled) {
+  color: var(--lu-ink);
+}
+.lu .lu-seg > .lu-btn.is-on {
+  background: var(--lu-chosen);
+  color: #fff;
+}
+.lu-note {
+  margin: 0;
+  color: var(--lu-dim);
+  overflow-wrap: anywhere;
+}
+.lu-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--lu-raise);
+  color: var(--lu-dim);
+  font-size: 11.5px;
+}
+.lu-badge.is-bad {
+  background: var(--lu-bad-ground);
+  color: var(--lu-bad);
+}
+.lu-badge.is-good {
+  color: var(--lu-good);
+}
+.lu-key {
+  display: inline-block;
+  min-width: 17px;
+  padding: 0 4px;
+  border: 1px solid #3a404a;
+  border-radius: 4px;
+  color: var(--lu-dim);
+  font: 11px / 15px var(--lu-font);
+  text-align: center;
+}
+.lu-empty {
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  padding: 28px 16px;
+  color: var(--lu-dim);
+  text-align: center;
+}
+.lu-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lu-table :is(th, td) {
+  padding: 5px 10px 5px 0;
+  border-bottom: 1px solid var(--lu-line);
+  text-align: left;
+  vertical-align: top;
+}
+.lu-table th {
+  color: var(--lu-dim);
+  font-weight: 400;
+}
+.lu-table .is-number {
+  text-align: right;
+  white-space: nowrap;
+}
+.lu-meter {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--lu-line);
+}
+.lu-meter > i {
+  display: block;
+  height: 100%;
+  background: var(--lu-accent);
+}
+/* something to copy: a press takes it along */
+.lu .lu-code {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--lu-round);
+  background: var(--lu-field);
+  color: var(--lu-dim);
+  font: 11.5px / 1.45 var(--lu-mono);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.lu .lu-code:hover:not(:disabled) {
+  background: var(--lu-field);
+  color: var(--lu-ink);
+}
+.lu-tip {
+  position: fixed;
+  z-index: 50;
+  max-width: 260px;
+  padding: 5px 8px;
+  border: 1px solid #3a404a;
+  border-radius: var(--lu-round);
+  background: #23272e;
+  color: var(--lu-ink);
+  font: 12px / 1.35 var(--lu-font);
+  pointer-events: none;
+}

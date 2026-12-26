@@ -1,0 +1,145 @@
+@import '../lens/ui/ui.css';
+
+/* what only the Studio has: everything else comes from lens/ui */
+.s-list {
+  display: contents;
+}
+.s-stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.s-stage:active {
+  cursor: grabbing;
+}
+.s-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.s-value {
+  display: grid;
+  gap: 4px;
+}
+.s-pop {
+  position: fixed;
+  z-index: 30;
+  overflow: auto;
+  border: 1px solid var(--lu-line);
+  border-radius: var(--lu-round);
+  background: var(--lu-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+.s-colour {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.s-play,
+.s-file {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.s-play > iframe {
+  border: 0;
+  background: #000;
+}
+.s-play > img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.s-file > img {
+  max-width: 80%;
+  max-height: 80%;
+  /* so that what is see-through can be told from what is black */
+  background: repeating-conic-gradient(#3a3f47 0 25%, #30343b 0 50%) 0 0 / 20px 20px;
+}
+/* git */
+.s-change {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+.lu .s-change > .lu-item {
+  padding-left: 8px;
+}
+.s-tick {
+  position: relative;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid #56606d;
+  border-radius: 3px;
+  background: var(--lu-field);
+  cursor: pointer;
+}
+.s-tick[aria-checked='true'] {
+  border-color: var(--lu-accent);
+  background: var(--lu-accent);
+}
+.s-tick[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  inset: 1px 4px 3px;
+  border: solid var(--lu-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.lu .s-commit {
+  padding-left: var(--lu-pad);
+}
+.s-diff,
+.s-row {
+  display: flex;
+  gap: 8px;
+}
+.s-walk {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.s-walk figure {
+  margin: 0;
+}
+.s-walk img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+.s-walk figcaption {
+  margin-top: 4px;
+  color: var(--lu-dim);
+}
+.s-log {
+  margin: 0;
+  color: var(--lu-dim);
+  font: 12px / 1.55 var(--lu-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.s-diff > .is-head {
+  color: var(--lu-ink);
+}
+.s-diff > .is-place {
+  color: var(--lu-accent);
+}
+.s-diff > .is-new {
+  color: var(--lu-good);
+}
+.s-diff > .is-gone {
+  color: var(--lu-bad);
+}
+.s-jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.lu .s-commit > small {
+  flex: none;
+}

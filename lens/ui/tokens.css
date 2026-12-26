@@ -1,0 +1,42 @@
+/* What every panel is made of: one dark neutral, one accent, one size of text. To dress it for another project, change these and nothing else. */
+:root {
+  /* from the back to the front */
+  --lu-bg: #0e1013;
+  --lu-panel: #15171b;
+  --lu-field: #0f1114;
+  --lu-raise: #20242a;
+  --lu-hover: #2b3038;
+  --lu-line: #272b32;
+  /* words */
+  --lu-ink: #e4e7ec;
+  --lu-dim: #9ca4b0;
+  /* what is chosen, and what a curve is drawn with */
+  --lu-accent: #7ab0ff;
+  --lu-chosen: #213a59;
+  /* only for a verdict */
+  --lu-bad: #ff9182;
+  --lu-bad-ground: #38231f;
+  --lu-good: #82cf9d;
+  --lu-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --lu-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --lu-text: 12.5px;
+  /* one row of anything, and the air between two things */
+  --lu-row: 26px;
+  --lu-gap: 6px;
+  --lu-pad: 12px;
+  --lu-round: 5px;
+  --lu-left: 240px;
+  --lu-right: 288px;
+}
+@media (max-width: 1240px) {
+  :root {
+    --lu-left: 220px;
+    --lu-right: 268px;
+  }
+}
+/* a finger needs room */
+@media (pointer: coarse) {
+  :root {
+    --lu-row: 36px;
+  }
+}

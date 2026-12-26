@@ -1,0 +1,10 @@
+Package: {SHORT}
+Version: {VERSION}
+Architecture: {ARCH}
+Maintainer: {AUTHOR} <none@{SHORT}.invalid>
+Installed-Size: {KB}
+Depends: libc6, libgcc-s1, libasound2 | libasound2t64
+Recommends: mesa-vulkan-drivers, libxkbcommon0, libxkbcommon-x11-0
+Section: games
+Priority: optional
+Description: {ABOUT}

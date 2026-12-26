@@ -1,0 +1,89 @@
+/* What the sides are made of: groups that fold, and inside them rows. */
+/* a group that folds. Its head stays while its inside goes by */
+.lu-group {
+  border-bottom: 1px solid var(--lu-line);
+}
+.lu .lu-group-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 var(--lu-pad) 0 9px;
+  border-radius: 0;
+  background: var(--lu-panel);
+  font-weight: 600;
+}
+.lu .lu-group-head:hover {
+  background: var(--lu-raise);
+}
+.lu .lu-group-head:focus-visible {
+  outline-offset: -2px;
+}
+.lu-group-head > .lu-sign {
+  width: 10px;
+  height: 10px;
+  color: var(--lu-dim);
+}
+.lu-group-head[aria-expanded='true'] > .lu-sign {
+  transform: rotate(90deg);
+}
+.lu-count {
+  margin-left: auto;
+  color: var(--lu-dim);
+  font-weight: 400;
+}
+.lu-count.is-bad {
+  color: var(--lu-bad);
+}
+.lu-group-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lu-gap);
+  padding: 2px var(--lu-pad) 14px;
+}
+/* a word above a few controls inside a group */
+.lu-sub {
+  margin: 6px 0 -1px;
+  color: var(--lu-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+.lu-group-body > .lu-sub:first-child {
+  margin-top: 0;
+}
+/* a name on the left, its value or its control on the right */
+.lu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+}
+.lu-row > :first-child {
+  flex: none;
+  max-width: 60%;
+  color: var(--lu-dim);
+}
+.lu-row > :last-child:not(:first-child) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+/* sliders under each other begin at the same place */
+.lu-row:has(> .lu-slider) {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr) 42px;
+}
+.lu-row > output {
+  white-space: nowrap;
+}
+.lu-row:has(> .lu-slider) > :first-child {
+  max-width: none;
+}
+.lu-row.is-changed > :first-child {
+  color: var(--lu-accent);
+}

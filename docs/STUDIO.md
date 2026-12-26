@@ -1,0 +1,49 @@
+# The Studio
+
+```bash
+bun run studio
+```
+
+It runs in the browser and only on this computer (`http://127.0.0.1:5200/studio`; the game itself is at `/`).
+
+| Room | What it is for |
+|---|---|
+| **Studio** | Everything you told it about, alive: turn it, stop it, one step at a time, choose a moment. On the right the numbers of `values`, with sliders; a change is written into the file and shows at once |
+| **Play** | The game in any window size. **From the engine** takes the same moment from the real engine |
+| **Sounds** | Every sound file: listen, length, loudness, clicks |
+| **Files** | Pictures, sounds and models, with their sizes |
+| **Git** | What changed, line by line; commit all or some; branches; put aside and take back; push and pull |
+| **Build** | Check, test, the finished app; the game in a window of the real engine; the pictures of the last walk; whether there is a newer Rakit |
+
+**Film** above a thing shows its movement picture by picture and marks where it jumps, stops dead or shakes: see [Lens](LENS.md).
+
+The address holds the place, so it can be sent to somebody who has the Studio open too: `/studio#things/robot/run`.
+
+## Showing your own things
+
+`studio/index.ts` lists them, and one line is enough:
+
+```ts
+{ id: 'tree', name: 'Tree', group: 'Things', make: () => ({ object: tree() }) }
+```
+
+| Word | What |
+|---|---|
+| `id`, `name`, `group` | How it is called and where it stands in the list |
+| `make(moment)` | Gives `{ object, step?, signals?, dispose? }`. `step(secs)` moves it on |
+| `moments` | States to open by themselves: `[['run', 'Runs'], ['jump', 'Jumps']]` |
+| `secs` | How long it takes before it repeats |
+
+`worldThing('island', 'Island', () => new Game())` shows a whole world. Chance is the same every time a thing is opened, so two films can be compared.
+
+## Values
+
+A JSON file named in `values` (rakit.json) and in `studio({ values })`. Numbers get a slider, colours a field of colours, true and false a switch. Only a value of the same kind can be put in its place.
+
+## A Studio of your own
+
+A game with its own page uses the door alone: `rakit({ pages: false })` from `rakit/vite` in its `vite.config.ts`. The rooms Git and Build are hooks (`rakit/studio/rooms/useGit`, `useBuild`) that give back everything a room shows, and the parts are in `rakit/studio/parts`.
+
+## Safe by itself
+
+The server answers only this computer, only under its own name, and only a page that carries the word it was given at the start. It does what stands in `deeds/` and nothing else, and there is no way to run a command of one's own through it.

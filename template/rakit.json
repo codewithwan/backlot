@@ -1,0 +1,13 @@
+{
+  "name": "New Game",
+  "id": "game.newgame",
+  "about": "A small robot, an island and twelve crystals",
+  "back": "#8fd0ea",
+  "app": "src/App.tsx",
+  "styles": ["src/look.css"],
+  "assets": "public",
+  "icon": "icon.png",
+  "studio": "studio/index.ts",
+  "values": ["src/values.json"],
+  "walk": { "script": "test/walk.js", "frames": 420 }
+}

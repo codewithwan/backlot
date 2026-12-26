@@ -1,0 +1,99 @@
+/** The Studio of any game made with Rakit: its things, the game itself, its sounds and files, git and the finished app. */
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import type { SoundFile } from '../lens/target'
+import { type Place, readPlace, type RoomId, ROOMS, writePlace } from './address'
+import { files } from './client'
+import { Empty } from './parts/Btn'
+import { InRoom, Room } from './parts/Room'
+import { useBuild } from './rooms/useBuild'
+import { useFiles } from './rooms/useFiles'
+import { useGit } from './rooms/useGit'
+import type { Shown } from './thing'
+import './studio.css'
+
+const Things = lazy(() => import('./rooms/Things')),
+  Film = lazy(() => import('./rooms/Film')),
+  Play = lazy(() => import('./rooms/Play'))
+const Git = () => <Room {...useGit()} />
+const Build = () => <Room {...useBuild()} />
+const Files = () => <Room {...useFiles()} />
+
+/** The address, and going somewhere else. Back and forward of the browser work. */
+function usePlace() {
+  const [place, set] = useState<Place>(() => readPlace(location.hash))
+  useEffect(() => {
+    const on = () => set(readPlace(location.hash))
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  const go = useCallback((q: Partial<Place>) => {
+    location.hash = writePlace({ ...readPlace(location.hash), ...q })
+  }, [])
+  return [place, go] as const
+}
+/** Those the engine can play. */
+function useSounds() {
+  const [all, set] = useState<SoundFile[] | null>(null)
+  useEffect(() => {
+    files().then(
+      (l) =>
+        set(
+          l
+            .filter((f) => f.path.endsWith('.mp3'))
+            .map(({ path }) => {
+              const [name, ...up] = path.split('/').reverse()
+              return { id: name.replace('.mp3', ''), name, group: up[0] ?? 'Sounds', url: `/${path}` }
+            }),
+        ),
+      () => set([]),
+    )
+  }, [])
+  return all
+}
+export function Studio({ shown, name }: { shown: Shown; name: string }) {
+  const [place, go] = usePlace(),
+    sounds = useSounds(),
+    // what was looked at last, also after a visit to another room
+    [last, keep] = useState({ id: place.id, moment: place.moment }),
+    { room } = place,
+    now = place.id ? place : { ...place, ...last }
+  const put = (id: string, moment: string) => {
+    keep({ id, moment })
+    go({ id, moment })
+  }
+  const rooms = useMemo(
+    () => ({
+      ...{ project: name, list: ROOMS, now: room === 'film' ? 'things' : room },
+      go: (k: string) => go({ room: k as RoomId, ...last }),
+    }),
+    [name, room, go, last],
+  )
+  const inside = () => {
+    if (room === 'play') return <Play />
+    if (room === 'git') return <Git />
+    if (room === 'build') return <Build />
+    if (room === 'files') return <Files />
+    if (room === 'things')
+      return (
+        <Things
+          {...{ shown, name, put }}
+          id={now.id}
+          moment={now.moment}
+          film={() => go({ room: 'film', id: now.id, moment: now.moment })}
+        />
+      )
+    if (!sounds) return null
+    if (room === 'sounds' && !sounds.length)
+      return (
+        <Room title="Sounds" page>
+          <Empty>There are none yet. Put MP3 files into the folder with pictures and sounds.</Empty>
+        </Room>
+      )
+    return <Film key={room} {...{ shown, put }} sounds={room === 'sounds'} files={sounds} first={now} />
+  }
+  return (
+    <InRoom.Provider value={rooms}>
+      <Suspense fallback={<div className="lu lu-page lu-empty">Opening…</div>}>{inside()}</Suspense>
+    </InRoom.Provider>
+  )
+}

@@ -1,0 +1,286 @@
+/* The room: a bar with the rooms, a bar with the pages, then list, picture and inspector, and one line at the bottom. */
+.lu-app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template:
+    'top top top' 38px
+    'tabs tabs tabs' auto
+    'left main right' minmax(0, 1fr)
+    'status status status' 24px / var(--lu-left) minmax(0, 1fr) var(--lu-right);
+  background: var(--lu-bg);
+}
+.lu-app[data-left='none'],
+.lu-app[data-left='shut'] {
+  --lu-left: 0px;
+}
+.lu-app[data-right='none'],
+.lu-app[data-right='shut'] {
+  --lu-right: 0px;
+}
+.lu-app[data-left='shut'] > .lu-left,
+.lu-app[data-right='shut'] > .lu-right {
+  display: none;
+}
+.lu-top,
+.lu-tabs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px 0 var(--lu-pad);
+  background: var(--lu-panel);
+}
+.lu-top {
+  grid-area: top;
+  gap: 14px;
+}
+.lu-top > b {
+  font-weight: 600;
+}
+.lu-top > .lu-seg {
+  min-width: 0;
+}
+.lu.lu-top > .lu-seg > .lu-btn {
+  padding-inline: 12px;
+}
+.lu-gap {
+  flex: 1;
+}
+.lu-tabs {
+  grid-area: tabs;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--lu-line);
+}
+.lu .lu-tab {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--lu-dim);
+}
+.lu .lu-tab:hover:not(:disabled) {
+  background: none;
+  color: var(--lu-ink);
+}
+.lu.lu-tabs > .lu-tab:first-child {
+  margin-left: -10px;
+}
+.lu.lu-tabs > .lu-tab.is-on {
+  border-bottom-color: var(--lu-accent);
+  color: var(--lu-ink);
+}
+.lu.lu-tabs > .lu-tab:focus-visible {
+  outline-offset: -2px;
+}
+.lu-left,
+.lu-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--lu-panel);
+}
+.lu-left {
+  grid-area: left;
+  border-right: 1px solid var(--lu-line);
+}
+.lu-right {
+  grid-area: right;
+  overflow: hidden auto;
+  border-left: 1px solid var(--lu-line);
+}
+/* above a list, and for what a page has instead of one */
+.lu-tools {
+  display: grid;
+  gap: var(--lu-gap);
+  padding: 8px 8px 8px;
+  border-bottom: 1px solid var(--lu-line);
+}
+.lu-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.lu-list {
+  padding-bottom: 20px;
+}
+.lu .lu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px var(--lu-pad) 3px 26px;
+  border-radius: 0;
+  background: none;
+  line-height: 1.3;
+}
+.lu .lu-item:hover {
+  background: var(--lu-raise);
+}
+.lu .lu-item.is-on,
+.lu .lu-item.is-on:hover {
+  background: var(--lu-chosen);
+  color: #fff;
+}
+.lu .lu-item:focus-visible {
+  outline-offset: -2px;
+}
+.lu-item > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lu-item > small {
+  flex: 1 1 0;
+  min-width: 34px;
+  overflow: hidden;
+  color: var(--lu-dim);
+  font-size: 11.5px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lu-item > small.is-bad {
+  color: var(--lu-bad);
+}
+.lu-list .lu-group-body {
+  display: block;
+  padding: 0 0 6px;
+}
+.lu-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* above the picture: what it is, and what can be done with it */
+.lu-bar,
+.lu-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 8px;
+  background: var(--lu-panel);
+}
+.lu-bar {
+  border-bottom: 1px solid var(--lu-line);
+}
+.lu-bar > h2 {
+  margin: 0 2px;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lu-bar > .lu-badge {
+  overflow: hidden;
+  flex: 0 1 auto;
+  font-family: var(--lu-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lu-foot {
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  padding-block: 5px;
+  border-top: 1px solid var(--lu-line);
+}
+.lu-foot > .lu-toggle {
+  width: auto;
+}
+.lu-foot > div:not(.lu-seg) {
+  display: flex;
+  gap: 2px;
+}
+.lu-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  contain: paint;
+}
+.lu-view.is-turned {
+  cursor: grab;
+  touch-action: none;
+}
+.lu-view.is-turned:active {
+  cursor: grabbing;
+}
+/* a page of its own in the middle */
+.lu-page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 16px 18px 40px;
+  background: var(--lu-bg);
+}
+.lu-page h3 {
+  margin: 22px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lu-page > h3:first-child,
+.lu-page > :first-child > h3:first-child {
+  margin-top: 0;
+}
+.lu-page h3 > small {
+  margin-left: 4px;
+  color: var(--lu-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+.lu-status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--lu-pad);
+  overflow: hidden;
+  border-top: 1px solid var(--lu-line);
+  background: var(--lu-panel);
+  color: var(--lu-dim);
+  white-space: nowrap;
+}
+.lu.lu-status {
+  font-size: 11.5px;
+}
+.lu-status > [role='status'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lu-status > span:not([role]) {
+  flex: none;
+}
+/* no room for three columns: list and inspector lie over the picture, and wait behind their buttons */
+@media (max-width: 900px) {
+  .lu-app {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+  }
+  .lu-left,
+  .lu-right {
+    position: absolute;
+    z-index: 10;
+    inset: 38px auto 0 0;
+    width: min(300px, 86vw);
+    box-shadow: 0 0 30px rgb(0 0 0 / 50%);
+  }
+  .lu-right {
+    inset: 38px 0 0 auto;
+  }
+  .lu-status > span:not([role]) {
+    display: none;
+  }
+  .lu-top {
+    gap: 6px;
+  }
+  .lu.lu-top > .lu-seg > .lu-btn {
+    padding-inline: 7px;
+  }
+}

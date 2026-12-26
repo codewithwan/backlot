@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name={NAME}
+Comment={ABOUT}
+Exec={SHORT}
+Icon={SHORT}
+Categories=Game;{GENRE};
+StartupWMClass={SHORT}

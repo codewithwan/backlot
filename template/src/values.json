@@ -1,0 +1,26 @@
+{
+  "robot": {
+    "speed": 6.5,
+    "turn": 11,
+    "jump": 9,
+    "gravity": 24,
+    "colour": "#f2f5f7",
+    "trim": "#ff7a45",
+    "eyes": "#3fe0d0"
+  },
+  "camera": {
+    "far": 8.5,
+    "high": 7.4,
+    "lag": 4
+  },
+  "island": {
+    "size": 15,
+    "trees": 14,
+    "stones": 14,
+    "crystals": 12,
+    "grass": "#7cc35a",
+    "sand": "#ecd9a0",
+    "sea": "#3aa6c9",
+    "sky": "#8fd0ea"
+  }
+}

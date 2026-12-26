@@ -1,0 +1,128 @@
+/* Everything that is set with a hand: slider, switch, number, text. */
+.lu-slider {
+  position: relative;
+  min-width: 60px;
+  height: 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.lu-slider::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 2px;
+  background: var(
+    --bar,
+    linear-gradient(var(--lu-accent), var(--lu-accent)) 0 0 / calc(var(--k) * 100%) 100% no-repeat #333943
+  );
+}
+.lu-slider > i {
+  position: absolute;
+  top: 4px;
+  left: calc(var(--k) * (100% - 12px));
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--lu-panel);
+  border-radius: 50%;
+  background: var(--lu-ink);
+}
+.lu .lu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 4px;
+  background: none;
+}
+.lu .lu-toggle:hover:not(:disabled) {
+  background: none;
+}
+.lu-toggle > i {
+  flex: none;
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: #3a404a;
+  transition: background 0.12s;
+}
+.lu-toggle > i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lu-ink);
+  transition: transform 0.12s;
+}
+.lu-toggle[aria-checked='true'] > i {
+  background: #3f74b8;
+}
+.lu-toggle[aria-checked='true'] > i::after {
+  background: #fff;
+  transform: translateX(12px);
+}
+.lu .lu-text {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--lu-row);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--lu-line);
+  border-radius: var(--lu-round);
+  background: var(--lu-field);
+  color: var(--lu-ink);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+.lu .lu-text::placeholder {
+  color: #7d8592;
+  opacity: 1;
+}
+.lu .lu-text:focus-visible {
+  border-color: var(--lu-accent);
+  outline: 0;
+}
+.lu-number {
+  display: flex;
+  flex: none;
+  width: 104px;
+}
+.lu .lu-number > .lu-text {
+  min-height: 22px;
+  padding: 1px 2px;
+  border-radius: 0;
+  text-align: center;
+}
+.lu .lu-number > .lu-btn {
+  width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 4px 0 0 4px;
+}
+.lu .lu-number > .lu-btn:last-child {
+  border-radius: 0 4px 4px 0;
+}
+/* a search always shows the key that leads to it */
+.lu-search {
+  position: relative;
+}
+.lu-search > .lu-key {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.lu-search:focus-within > .lu-key {
+  display: none;
+}
