@@ -1,9 +1,11 @@
 /** What waits for the eyes of a person. An AI puts something up, the person looks at it in the Studio (room Check) and says "good" or "not yet";
     the AI reads that. It is kept in `review.json` of the game, so git remembers it too. */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import type { Project } from '../build/project'
-import type { Deed } from './deed'
+import { addCard, findCard, follow, onCard, readPlan } from './board'
+import type { Deed, Words } from './deed'
+import { alone, freeId, readList, writeList } from './shelf'
 
 export type Verdict = 'open' | 'good' | 'again'
 export type Card = {
@@ -20,27 +22,18 @@ export type Card = {
 }
 /** Good ones are forgotten after so many, the newest stay. */
 const MOST = 60
-const file = (p: Project) => p.at('review.json')
-export const readCards = (p: Project): Card[] =>
-  existsSync(file(p)) ? (JSON.parse(readFileSync(file(p), 'utf8')) as Card[]) : []
+const FILE = 'review.json'
+export const readCards = (p: Project) => readList<Card>(p, FILE)
 function write(p: Project, cards: Card[]) {
-  const good = cards.filter((c) => c.state === 'good').slice(0, MOST),
-    kept = cards.filter((c) => c.state !== 'good' || good.includes(c))
-  writeFileSync(`${file(p)}.new`, JSON.stringify(kept, null, 2) + '\n')
-  renameSync(`${file(p)}.new`, file(p))
+  const good = cards.filter((c) => c.state === 'good').slice(0, MOST)
+  writeList(
+    p,
+    FILE,
+    cards.filter((c) => c.state !== 'good' || good.includes(c)),
+  )
 }
 const now = () => new Date().toISOString()
-function newId(title: string, cards: Card[]) {
-  const plain =
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 40) || 'look'
-  let id = plain
-  for (let n = 2; cards.some((c) => c.id === id); n++) id = `${plain}-${n}`
-  return id
-}
+const newId = (title: string, cards: Card[]) => freeId(title, (id) => cards.some((c) => c.id === id))
 /** A picture may be made anew at any time: the one that was shown is kept beside it. */
 function hold(p: Project, id: string, look: string[]) {
   return look.map((l, i) => {
@@ -74,31 +67,69 @@ const show: Deed = {
     look: {
       kind: 'strings',
       about:
-        'What is shown: a thing and its moment such as robot/run, `play` for the game itself, or a PNG of this game.',
+        'What is shown: a thing and its moment such as robot/run, a screen such as screen:menu, `play` for the game itself, or a PNG of this game.',
     },
     id: { kind: 'string', about: 'Of an earlier one that is shown again.' },
+    card: { kind: 'string', about: 'The card of the plan it belongs to: that goes to To check.' },
   },
   does: 'writes',
-  run(p, { title, note, look, id }) {
-    const cards = readCards(p)
-    if (!id && !title) throw new Error('review_show needs a "title"')
-    const had = id ? find(cards, id) : null,
-      key = had?.id ?? newId(title as string, cards),
-      before =
-        had && had.state !== 'open' ? [{ state: had.state, words: had.words, said: had.said ?? had.at }] : [],
-      card: Card = {
-        id: key,
-        title: (title as string) ?? had!.title,
-        note: (note as string) ?? '',
-        look: look ? hold(p, key, look as string[]) : (had?.look ?? ['play']),
-        ...{ state: 'open', words: '', at: now() },
-        ...(had?.asked && { asked: true }),
-        ...((before.length || had?.before) && { before: [...before, ...(had?.before ?? [])].slice(0, 9) }),
+  run: (p, { card: wish, ...q }, _, by) =>
+    alone(p, () => {
+      // asked first: nothing is put up when the card is not there
+      if (wish) findCard(readPlan(p), wish)
+      const card = putUp(p, q)
+      if (wish) onCard(p, wish, (c) => ({ ...c, review: card.id }))
+      const own = follow(p, card.id, 'check', by)
+      return {
+        text: [
+          `"${card.title}" waits in the Studio: /studio#check/${card.id}`,
+          !own.length && 'No card of the plan belongs to it: with `card` it says which wish it answers.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        data: card,
       }
-    write(p, [card, ...cards.filter((c) => c.id !== key)])
-    return { text: `"${card.title}" waits in the Studio: /studio#check/${key}`, data: card }
-  },
+    }),
 }
+function putUp(p: Project, { title, note, look, id }: Words) {
+  const cards = readCards(p)
+  if (!id && !title) throw new Error('review_show needs a "title"')
+  const had = id ? find(cards, id) : null,
+    key = had?.id ?? newId(title as string, cards),
+    before =
+      had && had.state !== 'open' ? [{ state: had.state, words: had.words, said: had.said ?? had.at }] : [],
+    card: Card = {
+      id: key,
+      title: (title as string) ?? had!.title,
+      note: (note as string) ?? '',
+      look: look ? hold(p, key, look as string[]) : (had?.look ?? ['play']),
+      ...{ state: 'open', words: '', at: now() },
+      ...(had?.asked && { asked: true }),
+      ...((before.length || had?.before) && { before: [...before, ...(had?.before ?? [])].slice(0, 9) }),
+    }
+  write(p, [card, ...cards.filter((c) => c.id !== key)])
+  return card
+}
+/** The verdict of the person, and what it does to the plan. What was not planned and is not right gets a card now, so no word is lost. */
+export function answered(p: Project, id: unknown, state: Verdict, words = '') {
+  const cards = readCards(p),
+    c = find(cards, id),
+    said = c.words ? [{ state: c.state, words: c.words, said: c.said ?? c.at }] : []
+  Object.assign(c, {
+    state,
+    words,
+    said: now(),
+    ...(said.length && { before: [...said, ...(c.before ?? [])] }),
+  })
+  write(p, cards)
+  const to = ({ good: 'done', again: 'doing', open: 'check' } as const)[state],
+    own = follow(p, c.id, to, 'person', words)
+  if (!own.length && state === 'again' && words)
+    addCard(p, { title: c.title, kind: 'fix', column: 'doing', words, about: about(c.look), review: c.id })
+  return c
+}
+/** Those that have a name in the Studio. */
+const about = (look: string[]) => look.filter((l) => l !== 'play' && !l.endsWith('.png'))
 const WORDS: Record<Verdict, string> = { again: 'not yet', open: 'not looked at', good: 'good' }
 const list: Deed = {
   name: 'review_read',
@@ -141,25 +172,33 @@ const say: Deed = {
     look: { kind: 'strings', about: 'For a remark: the thing it is about.' },
   },
   ...{ does: 'writes', person: true },
-  run(p, { id, state, words = '', title, look }) {
-    const cards = readCards(p)
-    if (!id) {
-      const c: Card = {
-        ...{
-          id: newId((title as string) || 'remark', cards),
-          title: (title as string) || 'A remark',
-          note: '',
-        },
-        ...{ look: hold(p, 'remark', (look as string[]) ?? ['play']), state: state as Verdict },
-        ...{ words: words as string, at: now(), said: now(), asked: true },
+  run: (p, { id, state, words = '', title, look }) =>
+    alone(p, () => {
+      if (id) {
+        const c = answered(p, id, state as Verdict, words as string)
+        return { text: state === 'good' ? `"${c.title}" is good.` : `Noted for "${c.title}".`, data: c }
       }
+      const cards = readCards(p),
+        c: Card = {
+          ...{
+            id: newId((title as string) || 'remark', cards),
+            title: (title as string) || 'A remark',
+            note: '',
+          },
+          ...{ look: hold(p, 'remark', (look as string[]) ?? ['play']), state: state as Verdict },
+          ...{ words: words as string, at: now(), said: now(), asked: true },
+        }
       write(p, [c, ...cards])
+      // a wish like any other: it stands in the plan, and is answered there and here
+      if (state === 'again' && words)
+        addCard(p, {
+          kind: 'fix',
+          column: 'next',
+          words: words as string,
+          about: about(c.look),
+          review: c.id,
+        })
       return { text: 'Noted. Claude reads it before the next piece of work.', data: c }
-    }
-    const c = find(cards, id)
-    Object.assign(c, { state, words, said: now() })
-    write(p, cards)
-    return { text: state === 'good' ? `"${c.title}" is good.` : `Noted for "${c.title}".`, data: c }
-  },
+    }),
 }
 export const REVIEW = [show, list, say]

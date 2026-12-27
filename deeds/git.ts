@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Project } from '../build/project'
 import { wrongWith } from '../studio/commits'
+import { findCard, onCard, readPlan } from './board'
 import { type Deed, sh } from './deed'
 
 export type Changed = {
@@ -163,17 +164,22 @@ const commit: Deed = {
         'Its kind, the part of the game, and what is different now: "feat(robot): it can swim", "fix(menu): the button can be reached". More may follow after an empty line. Kinds: feat, fix, perf, refactor, docs, test, build, ci, chore, style, revert.',
     },
     files: { kind: 'strings', about: 'Only these changed files. Without it: all.' },
+    card: { kind: 'string', about: 'The card of the plan this belongs to: the commit is written on it.' },
   },
   does: 'writes',
-  async run(p, { message, files }) {
+  async run(p, { message, files, card }) {
     const wrong = wrongWith((message as string).trim())
     if (wrong) throw new Error(wrong)
     const list = await named(p, files),
       root = await top(p)
     if (!list.length) throw new Error('nothing changed')
+    if (card) findCard(readPlan(p), card)
     await git(p, ['-C', root, 'add', '-A', '--', ...list])
     await git(p, ['-C', root, 'commit', '--only', '-F', '-', '--', ...list], message as string)
-    return { text: `kept as ${(await git(p, ['log', '-1', '--format=%h %s'])).trim()}` }
+    const kept = (await git(p, ['log', '-1', '--format=%h %s'])).trim(),
+      [id] = kept.split(' ')
+    if (card) onCard(p, card, (c) => ({ ...c, commits: [...c.commits, id] }))
+    return { text: `kept as ${kept}` }
   },
 }
 const branches: Deed = {
@@ -192,7 +198,8 @@ const branches: Deed = {
 }
 const aside: Deed = {
   name: 'git_aside',
-  about: 'Puts changed files aside, or takes the last ones that were put aside back. Nothing is lost.',
+  about:
+    'Puts changed files aside, or takes the last ones that were put aside back. Nothing is lost. The plan and what the person said stay, unless they are named.',
   asks: {
     files: { kind: 'strings', about: 'Only these changed files. Without it: all.' },
     back: { kind: 'boolean', about: 'Take back what was put aside last.' },
@@ -200,7 +207,7 @@ const aside: Deed = {
   does: 'writes',
   async run(p, { files, back }) {
     if (back) return { text: (await git(p, ['stash', 'pop'])).trim().split('\n').at(-1)! }
-    const list = await named(p, files)
+    const list = (await named(p, files)).filter((f) => files || !/(^|\/)(plan|review)\.json$/.test(f))
     if (!list.length) throw new Error('nothing changed')
     await git(p, ['-C', await top(p), 'stash', 'push', '-u', '-m', 'put aside in the Studio', '--', ...list])
     return { text: `${list.length} put aside` }

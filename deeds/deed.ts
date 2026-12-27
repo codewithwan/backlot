@@ -1,6 +1,7 @@
 /** One thing that can be done with a game. The terminal, the Studio and an AI all go through the same list, so none of them can do something the
     others do differently. */
 import type { Project } from '../build/project'
+import type { Who } from '../studio/plan'
 
 export type Kind = 'string' | 'number' | 'boolean' | 'strings' | 'any'
 export type Ask = { kind: Kind; about: string; must?: boolean; one?: readonly string[] }
@@ -19,7 +20,8 @@ export type Deed = {
   does: 'reads' | 'writes' | 'sends'
   /** Takes longer than a moment: the Studio shows what it says meanwhile. */ slow?: boolean
   /** Only a person may do it, in the Studio or the terminal: an AI is not offered it. */ person?: boolean
-  run: (p: Project, q: Words, say: (line: string) => void) => Promise<Answer> | Answer
+  /** `by` = who asks: the person has a say that an AI has not. */
+  run: (p: Project, q: Words, say: (line: string) => void, by: Who) => Promise<Answer> | Answer
 }
 /** Looks at what was asked before anything happens. */
 export function fit(d: Deed, q: Words): Words {

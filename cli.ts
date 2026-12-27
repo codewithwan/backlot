@@ -42,6 +42,8 @@ const port = () => {
   const i = rest.indexOf('--port')
   return i < 0 ? undefined : Number(rest[i + 1])
 }
+/** Claude Code says in every terminal it opens that it is there. */
+const who = () => (process.env.CLAUDECODE ? 'claude' : 'person')
 const OWN: Record<string, [about: string, run: () => Promise<unknown> | unknown]> = {
   new: [
     '<folder> ["Name of the game"]: makes a new game',
@@ -99,7 +101,7 @@ async function main() {
     if (!['help', '--help', '-h'].includes(what)) throw new Error(`\nthere is no "backlot ${what}"`)
     return
   }
-  const a = await doIt(project(), what, read(d, rest), (l) => console.log(l))
+  const a = await doIt(project(), what, read(d, rest), (l) => console.log(l), who())
   console.log(a.text)
   process.exit(a.bad ? 1 : 0)
 }

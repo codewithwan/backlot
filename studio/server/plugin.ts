@@ -47,7 +47,7 @@ async function work(p: Project, q: IncomingMessage, r: ServerResponse) {
   const say = (o: object) => void r.write(JSON.stringify(o) + '\n')
   if (d.slow) busy = name
   try {
-    say({ answer: await doIt(p, name, words, (line) => say({ say: line })) })
+    say({ answer: await doIt(p, name, words, (line) => say({ say: line }), 'person') })
   } catch (e) {
     say({ error: e instanceof Error ? e.message : String(e) })
   } finally {
