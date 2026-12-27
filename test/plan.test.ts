@@ -121,6 +121,15 @@ describe('what is put up', () => {
     expect(card('it-should-run').column).toBe('done')
     await expect(claude('review_show', { title: 'x', card: 'nobody' })).rejects.toThrow('no card "nobody"')
   })
+  test('comes before anything new when it was not right', async () => {
+    await claude('plan_add', { words: 'one', column: 'doing' })
+    await claude('plan_add', { words: 'two', column: 'doing' })
+    const { data } = await claude('review_show', { title: 'Two', look: ['play'], card: 'two' })
+    await claude('plan_add', { words: 'three', column: 'doing' })
+    await person('review_say', { id: data.id, state: 'again', words: 'no' })
+    const doing = (await claude('plan_read')).data.filter((c: PlanCard) => c.column === 'doing')
+    expect(doing.map((c: PlanCard) => c.id)).toEqual(['two', 'one', 'three'])
+  })
   test('gets a card by itself when the person says something about it that nobody planned', async () => {
     await claude('review_show', { title: 'The sea', look: ['sea/calm', 'play'] })
     await person('review_say', { id: 'the-sea', state: 'again', words: 'too blue' })
