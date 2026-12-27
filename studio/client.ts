@@ -5,6 +5,9 @@ import type { Answer, Words } from '../deeds/deed'
 /** Put into the page by our own server. A page from elsewhere does not know it, and is refused. */
 const TOKEN = () => document.querySelector<HTMLMetaElement>('meta[name="backlot"]')?.content ?? ''
 
+/** The page is always new, its server is as old as its start. */
+const OLD = 'This Studio was started before it knew this. Stop it, and start it again: bun run studio'
+
 export async function act(name: string, q: Words = {}, say?: (line: string) => void): Promise<Answer> {
   const r = await fetch('/__backlot/do', {
     method: 'POST',
@@ -26,7 +29,7 @@ export async function act(name: string, q: Words = {}, say?: (line: string) => v
     }
   }
   if (!done) throw new Error('the server stopped half way')
-  if (done.error !== undefined || !done.answer) throw new Error(done.error)
+  if (done.error !== undefined || !done.answer) throw new Error(/^nothing here is called/.test(done.error ?? '') ? OLD : done.error)
   return done.answer
 }
 export type Job = {

@@ -4,12 +4,7 @@ import { act } from '../client'
 import { type Column, moved, type SeenCard } from '../plan'
 import { useFresh } from './useFresh'
 
-const words = (e: unknown) => {
-  const text = e instanceof Error ? e.message : String(e)
-  return /^nothing here is called/.test(text)
-    ? 'This Studio was started before it knew this. Stop it, and start it again: bun run studio'
-    : text
-}
+const words = (e: unknown) => (e instanceof Error ? e.message : String(e))
 export type Plan = ReturnType<typeof usePlan>
 export function usePlan() {
   const [cards, set] = useState<SeenCard[] | null>(null),
