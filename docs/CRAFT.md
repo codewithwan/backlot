@@ -40,6 +40,8 @@ sun.follow(robot.position)                      // in every step: sharp around t
 - If everything is bright, nothing is. Keep the sky light and the main light about three to one.
 - Something that glows needs surroundings that are darker than it. `<View glow={0.3}>` lets it shine.
 - Water, ice, polished floors: `mirror(mesh, { strength: 0.5, ripple: 0.6 })`. One or two in sight at most.
+- Skin and leaves: `soft(material)`. A figure that drowns in its background: `rim(material)`. A sky that burns out white: `<View tone={0.6}>`.
+- What these things are called, and which one mends what: [Words of the trade](TERMS.md).
 
 ## Colour
 
@@ -85,7 +87,7 @@ Look at it with `film`, then at a tenth of the speed. "jumps" and "stops" in the
 
 ## Menus
 
-- Few words, one main button, real pictures of the game instead of symbols nobody knows.
+- Few words, one main button, real pictures of the game instead of symbols nobody knows. How to make and judge icons, a logo and a HUD: the skill `hud`.
 - Large enough at 844x390, readable over the brightest place in the game.
 - They move like the rest of the game: a short glide in, a shorter one out, 0.12 to 0.25 s.
 

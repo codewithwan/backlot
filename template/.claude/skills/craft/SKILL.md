@@ -5,6 +5,8 @@ description: How to make things in this game look and feel great - models, light
 
 Read the part you need in `node_modules/backlot/docs/CRAFT.md`, always with "First, three questions" and "Before you put it up". What the engine can draw stands in `node_modules/backlot/docs/GAMES.md`.
 
+Icons, logos, menus and the HUD have a skill of their own, `hud`; sounds too, `sound`. Words nobody knows, or complaints in everyday words: `terms`.
+
 Then:
 
 1. Say the style of this game to yourself in three lines. They stand in `CLAUDE.md` under "Style"; if nothing stands there yet, propose them to the person first.
