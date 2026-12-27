@@ -2,7 +2,7 @@
 
 A 3D game made with [Backlot](https://github.com/codewithwan/backlot). Right now it is a small robot that collects crystals on an island: change it into yours.
 
-You need [Bun](https://bun.sh), git, and access to the Backlot repository.
+You need [Bun](https://bun.sh) and git.
 
 ```bash
 bun install

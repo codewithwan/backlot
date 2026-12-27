@@ -20,7 +20,7 @@ It installs the newest one, changes in the game what that version needs, walks t
 
 To go to a certain version, or back: `bun run backlot update 0.2.0`.
 
-The engine that belongs to a version is fetched once from its release on GitHub (with `gh`, because this repository is private), compared with the checksum in that version, and kept in `~/.backlot/engine/`. Is there none for this kind of computer, it is built once, which needs [Rust](https://rustup.rs).
+The engine that belongs to a version is fetched once from its release on GitHub compared with the checksum in that version, and kept in `~/.backlot/engine/`. Is there none for this kind of computer, it is built once, which needs [Rust](https://rustup.rs).
 
 ### No commit matching
 

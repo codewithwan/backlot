@@ -25,20 +25,36 @@ How the work is shared stands in [Working](docs/WORKING.md), and what makes some
 | ![Changes and commits](docs/pictures/git.jpg) | ![Metal, a mirror floor, a lizard with bones and scales, glowing lights](docs/pictures/gallery.jpg) |
 | **Git.** What changed, and commits that say their kind: `feat`, `fix`, ... | **What it can draw.** Shadows, reflections, mirrors, metal, bones, bumps, glow: `examples/gallery` has one of each |
 
+## A whole game to look into
+
+![A child with a plastic ball on a village field, under the logo Tarkam Football](docs/pictures/tarkam.jpg)
+
+**Tarkam Football** in [`examples/tarkam-football`](examples/tarkam-football) is village football from Indonesia, five against five: ten players with their cards, overhead kicks, rain and dusk, menus for every size of window. It was made by saying what was wanted. Its board with every wish, its things and its screens are all there to look at:
+
+```bash
+cd examples/tarkam-football && bun ../../cli.ts studio
+```
+
+Or begin your own game with it: `bun cli.ts new ../my-cup "My Cup" --from examples/tarkam-football`.
+
 ## Begin
 
-You need [Bun](https://bun.sh), git, the GitHub CLI signed in (`gh auth login`), and access to this repository.
+You need [Bun](https://bun.sh) and git.
 
 ```bash
-gh repo create my-game --private --clone --template codewithwan/backlot-template
+git clone https://github.com/codewithwan/backlot.git
 ```
 
 ```bash
-cd my-game && bun install
+cd backlot && bun install
 ```
 
 ```bash
-bun run studio
+bun cli.ts new ../my-game "My Game"
+```
+
+```bash
+cd ../my-game && bun run studio
 ```
 
 Then open the folder in Claude Code and say what you want. The tools are found by themselves through `.mcp.json`.
@@ -67,6 +83,10 @@ Then open the folder in Claude Code and say what you want. The tools are found b
 | [Builds](docs/BUILDS.md) | The finished app |
 | [Updates](docs/UPDATES.md) | Going to a new version, and back; how a new version of Backlot is made |
 | [Engine](docs/ENGINE.md), [Inside](docs/INSIDE.md) | How it works, and the folders of this repository |
+
+## Licence
+
+[MIT](LICENSE): use it, change it, sell what you make with it. The font in the engine, Instrument Sans, has the [SIL Open Font License](engine/fonts/OFL.txt).
 
 ## State
 
