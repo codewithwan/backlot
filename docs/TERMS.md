@@ -9,16 +9,16 @@ People who make pictures have a word for everything. Somebody who only wants a g
 | | The word | What it does, in one line | What people say when it is missing |
 |---|---|---|---|
 | 1 | **Procedural noise** | Chance that is soft, worked out by a formula: spots, clouds, shores. Nothing repeats | "It looks like a pattern", "every puddle is a circle", "I see the same spot again and again" |
-| 2 | **Bump mapping** (normal map) | A flat thing takes light as if it had cracks, weave or grain | "It is too smooth", "the ground is just a colour", "tanahnya rata banget" |
+| 2 | **Bump mapping** (normal map) | A flat thing takes light as if it had cracks, weave or grain | "It is too smooth", "the ground is just a colour", "the ground is completely flat" |
 | 3 | **Roughness map** | Says for every spot whether it is dull like cloth or shiny like a wet eye | "Everything looks like plastic", "like a toy out of a box" |
 | 4 | **Ambient occlusion** | It is darker where little light gets in: under a chin, between fingers, where a wall meets the ground | "It floats", "it looks pasted on", "it does not really stand there" |
-| 5 | **Directional shadow** | The sun comes from one side, and everything throws a shadow that way | "It has no weight", "where is the sun?", "ga ada bayangannya" |
+| 5 | **Directional shadow** | The sun comes from one side, and everything throws a shadow that way | "It has no weight", "where is the sun?", "nothing has a shadow" |
 | 6 | **Subsurface scattering** | Light goes a little way into skin, wax and leaves, and comes out warm | "The skin is dead", "they look like dolls", "the faces look like rubber" |
-| 7 | **Planar reflection** | Something flat shows what stands before it: puddles, a polished floor | "The water is just blue paint", "airnya ga mantul" |
-| 8 | **Fresnel rim** | A thin light along the outline, so a figure comes off its background | "I cannot see the player", "nyaru sama background" |
-| 9 | **Distance fog** | What is far takes the colour of the air | "The world just ends", "it is all equally sharp", "jauhnya ga kerasa" |
-| 10 | **Emissive bloom** | What shines, shines into its surroundings: lamps, fire, the sun on water | "The lamps are only yellow balls", "lampunya ga nyala" |
-| 11 | **ACES tone mapping** | The curve of a film: bright colours glow out softly instead of being cut off white | "The sky is burnt", "the colours scream", "silau, warnanya keras" |
+| 7 | **Planar reflection** | Something flat shows what stands before it: puddles, a polished floor | "The water is just blue paint", "there is no sky in the river" |
+| 8 | **Fresnel rim** | A thin light along the outline, so a figure comes off its background | "I cannot see the player", "everything melts into the background" |
+| 9 | **Distance fog** | What is far takes the colour of the air | "The world just ends", "it is all equally sharp", "it does not look far away" |
+| 10 | **Emissive bloom** | What shines, shines into its surroundings: lamps, fire, the sun on water | "The lamps are only yellow balls", "the lamp does not shine" |
+| 11 | **ACES tone mapping** | The curve of a film: bright colours glow out softly instead of being cut off white | "The sky is burnt", "the colours scream", "it is too bright to look at" |
 
 How each one is done here:
 
@@ -42,14 +42,14 @@ How each one is done here:
 
 | The word | In plain words | What people say when it is missing |
 |---|---|---|
-| **Anticipation** | It draws back before it goes | "He kicks out of nowhere", "tiba-tiba nendang" |
+| **Anticipation** | It draws back before it goes | "He kicks out of nowhere", "the kick comes without a warning" |
 | **Follow-through** | It goes on a little after the moment, and hangs behind | "Stiff", "it stops dead" |
 | **Easing** | Nothing starts or stops at once | "Like a robot" |
-| **Blending** | One movement melts into the next | "It jumps", "patah-patah" |
-| **Inverse kinematics** | The hand goes to the ball and the arm follows, not the other way round | "The ball is not in his hands", "bolanya ngambang" |
+| **Blending** | One movement melts into the next | "It jumps", "it is choppy" |
+| **Inverse kinematics** | The hand goes to the ball and the arm follows, not the other way round | "The ball is not in his hands", "the ball hangs in the air" |
 | **Foot sliding** | The feet go at another speed than the ground | "He skates", "it slides over the floor" |
-| **Contact frame** | The one picture where foot and ball touch. Everything is timed to it | "The ball leaves too late", "bolanya telat" |
-| **Hit stop** | Everything stands still for a blink when it counts | "It has no force", "ga berasa" |
+| **Contact frame** | The one picture where foot and ball touch. Everything is timed to it | "The ball leaves too late", "the ball does not follow the foot" |
+| **Hit stop** | Everything stands still for a blink when it counts | "It has no force", "I do not feel the hit" |
 | **Skinning, bones** | A skeleton inside moves the skin. Without one, only the whole body can turn | "They stand there like ghosts", "they are wrapped in cloth" |
 
 ## Menus and what lies over the game
@@ -68,7 +68,7 @@ How each one is done here:
 
 | The word | In plain words | What people say |
 |---|---|---|
-| **Frame time** | How long one picture takes. 16 ms are 60 in a second | "It stutters", "patah-patah", "ngelag" |
+| **Frame time** | How long one picture takes. 16 ms are 60 in a second | "It stutters", "it is choppy", "it lags" |
 | **Draw call** | One order to the graphics card. A thousand small ones are slower than one large one | |
 | **Instancing** | A hundred things that look alike, in one order | |
 | **Level of detail** | What is far away is made simpler | |
