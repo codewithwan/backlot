@@ -8,13 +8,15 @@ const TOKEN = () => document.querySelector<HTMLMetaElement>('meta[name="backlot"
 /** The page is always new, its server is as old as its start. */
 const OLD = 'This Studio was started before it knew this. Stop it, and start it again: bun run studio'
 
+const why = (said: string) => new Error(/^nothing here is called/.test(said) ? OLD : said)
+
 export async function act(name: string, q: Words = {}, say?: (line: string) => void): Promise<Answer> {
   const r = await fetch('/__backlot/do', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-backlot': TOKEN() },
     body: JSON.stringify({ name, q }),
   })
-  if (!r.ok || !r.body) throw new Error((await r.text()) || `the Studio's server answered ${r.status}`)
+  if (!r.ok || !r.body) throw why((await r.text()) || `the Studio's server answered ${r.status}`)
   const text = new TextDecoder(),
     from = r.body.getReader()
   let rest = '',
@@ -29,7 +31,7 @@ export async function act(name: string, q: Words = {}, say?: (line: string) => v
     }
   }
   if (!done) throw new Error('the server stopped half way')
-  if (done.error !== undefined || !done.answer) throw new Error(/^nothing here is called/.test(done.error ?? '') ? OLD : done.error)
+  if (done.error !== undefined || !done.answer) throw why(done.error ?? 'the server gave no answer')
   return done.answer
 }
 export type Job = {

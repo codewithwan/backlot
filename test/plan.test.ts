@@ -127,8 +127,10 @@ describe('what is put up', () => {
     const { data } = await claude('review_show', { title: 'Two', look: ['play'], card: 'two' })
     await claude('plan_add', { words: 'three', column: 'doing' })
     await person('review_say', { id: data.id, state: 'again', words: 'no' })
-    const doing = (await claude('plan_read')).data.filter((c: PlanCard) => c.column === 'doing')
-    expect(doing.map((c: PlanCard) => c.id)).toEqual(['two', 'one', 'three'])
+    const doing = ((await claude('plan_read')).data as unknown as SeenCard[]).filter(
+      (c) => c.column === 'doing',
+    )
+    expect(doing.map((c) => c.id)).toEqual(['two', 'one', 'three'])
   })
   test('gets a card by itself when the person says something about it that nobody planned', async () => {
     await claude('review_show', { title: 'The sea', look: ['sea/calm', 'play'] })
