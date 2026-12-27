@@ -65,7 +65,6 @@ export function useBuild(): RoomProps {
     says: wrong,
     page: true,
     right: {
-      close: () => {},
       other: (
         <>
           <Group id="build/game" name="The game">

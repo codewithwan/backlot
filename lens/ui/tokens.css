@@ -41,9 +41,3 @@
     --lu-right: 268px;
   }
 }
-/* a finger needs room */
-@media (pointer: coarse) {
-  :root {
-    --lu-row: 36px;
-  }
-}

@@ -3,6 +3,7 @@
 import { el } from './parts'
 import { ROOM_SIGNS, type RoomSign } from './roomSigns'
 import { drawn } from './signs'
+import { onWindow, stacked } from './window'
 
 export type RoomSay = {
   /** Its picture; without one, the picture that belongs to its id. */
@@ -46,7 +47,8 @@ function more(rooms: readonly RailRoom[], go: (id: string) => void) {
       b.setAttribute('aria-expanded', 'false')
       for (const n of ['pointerdown', 'keydown', 'hashchange']) removeEventListener(n, away, true)
     },
-    b = place(['more', 'More'], false, () => {
+    count = rooms.reduce((n, [, , say]) => n + (say?.count ?? 0), 0),
+    b = place(['more', 'More', { count }], false, () => {
       if (sheet) return shut()
       const r = b.getBoundingClientRect()
       sheet = el(
@@ -55,9 +57,13 @@ function more(rooms: readonly RailRoom[], go: (id: string) => void) {
         '',
         rooms.map((q) => place(q, false, () => (shut(), go(q[0])))),
       )
-      sheet.style.left = `${r.right + 4}px`
       document.body.append(sheet)
-      sheet.style.top = `${Math.max(4, Math.min(r.top, innerHeight - sheet.offsetHeight - 4))}px`
+      // beside its button, or above it when the rail lies below
+      const [left, top] = stacked()
+        ? [innerWidth - sheet.offsetWidth - 4, r.top - sheet.offsetHeight - 4]
+        : [r.right + 4, Math.min(r.top, innerHeight - sheet.offsetHeight - 4)]
+      sheet.style.left = `${left}px`
+      sheet.style.top = `${Math.max(4, top)}px`
       b.setAttribute('aria-expanded', 'true')
       for (const n of ['pointerdown', 'keydown', 'hashchange']) addEventListener(n, away, true)
     })
@@ -66,12 +72,24 @@ function more(rooms: readonly RailRoom[], go: (id: string) => void) {
   b.setAttribute('aria-expanded', 'false')
   return { button: b, shut }
 }
+/** So wide is a room at least when the rail lies below. */
+const WIDE = 62
+/** Which rooms are seen, and which wait behind "More". Where one is stands always among the first. */
+export function split(list: readonly RailRoom[], now: string, fit: number) {
+  const first = list.filter(([id, , say]) => !say?.more || id === now),
+    full = first.length + (first.length < list.length ? 1 : 0)
+  if (full <= fit) return { seen: first, rest: list.filter((q) => !first.includes(q)) }
+  const cut = first.slice(0, Math.max(1, fit - 1)),
+    here = first.find(([id]) => id === now)
+  if (here && !cut.includes(here)) cut[cut.length - 1] = here
+  return { seen: cut, rest: list.filter((q) => !cut.includes(q)) }
+}
 /** Gives back the rail, and what ends it. */
 export function rail({ project, mark, list, now, go, leave }: Rail) {
-  const seen = list.filter(([id, , say]) => !say?.more || id === now),
-    rest = list.filter((q) => !seen.includes(q)),
-    head = el('b', 'lu-mark', mark ? '' : project[0]),
-    others = rest.length ? more(rest, go) : null
+  const head = el('b', 'lu-mark', mark ? '' : project[0]),
+    box = el('nav', 'lu lu-rail')
+  let others: ReturnType<typeof more> | null = null,
+    fits = -1
   head.dataset.luTip = project
   if (mark) {
     const picture = el('img')
@@ -79,12 +97,30 @@ export function rail({ project, mark, list, now, go, leave }: Rail) {
     picture.alt = project
     head.append(picture)
   }
-  const box = el('nav', 'lu lu-rail', '', [
-    head,
-    ...seen.map((q) => place(q, q[0] === now, () => q[0] !== now && go(q[0]))),
-    ...(others ? [others.button] : []),
-    ...(leave ? [el('i', 'lu-gap'), place(['leave', leave.name], false, leave.go)] : []),
-  ])
+  const fill = () => {
+    const fit = stacked() ? Math.floor(innerWidth / WIDE) - (leave ? 1 : 0) : Infinity
+    if (fit === fits) return
+    fits = fit
+    others?.shut()
+    const { seen, rest } = split(list, now, fit)
+    others = rest.length ? more(rest, go) : null
+    box.replaceChildren(
+      head,
+      ...seen.map((q) => place(q, q[0] === now, () => q[0] !== now && go(q[0]))),
+      ...(others ? [others.button] : []),
+      ...(leave ? [el('i', 'lu-gap'), place(['leave', leave.name], false, leave.go)] : []),
+    )
+  }
   box.setAttribute('aria-label', 'Rooms')
-  return { box, end: () => others?.shut() }
+  fill()
+  addEventListener('resize', fill)
+  const end = onWindow(fill)
+  return {
+    box,
+    end: () => {
+      others?.shut()
+      removeEventListener('resize', fill)
+      end()
+    },
+  }
 }

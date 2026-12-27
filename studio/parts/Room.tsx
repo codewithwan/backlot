@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useContext, useEffect, useRef, useState 
 import { type Rail, rail } from '../../lens/ui/rail'
 import { hintText, isOpen, setOpen, type Side } from '../../lens/ui/shell'
 import { tips } from '../../lens/ui/tip'
+import { closes, onWindow, strip } from '../../lens/ui/window'
 import { Badge, Btn } from './Btn'
 import { Seg } from './Chips'
 import { Groups, type Inside } from './Groups'
@@ -15,8 +16,8 @@ export type Pages<T extends string = string> = {
   now: T
   go: (page: T) => void
 }
-/** Something that was opened at the side and is closed again. */
-export type Opened = { other: ReactNode; close: () => void }
+/** Something that was opened at the side and is closed again. `whole` = on a narrow window it takes the place of the picture. */
+export type Opened = { other: ReactNode; close?: () => void; whole?: boolean }
 export type RoomProps<T extends string = string> = {
   title: ReactNode
   badge?: ReactNode
@@ -56,26 +57,41 @@ function Rooms() {
   }, [seen])
   return <div ref={at} className="s-list" />
 }
+/** A row that may be longer than its place. */
+function Strip({ className = '', children }: { className?: string; children: ReactNode }) {
+  const at = useRef<HTMLDivElement>(null)
+  useEffect(() => strip(at.current!), [])
+  return (
+    <div ref={at} className={`lu-strip ${className}`}>
+      {children}
+    </div>
+  )
+}
 /** The two sides, open or shut; every room remembers its own. */
 function useSides(room: string, shy = false) {
   const first = (side: Side) => isOpen(room, side, side === 'left' || !shy || innerWidth >= 1500),
     [open, set] = useState(() => ({ left: first('left'), right: first('right') }))
+  // turned, or pulled larger: the sides stand as they do in a window like this
+  useEffect(() => onWindow(() => set({ left: first('left'), right: first('right') })), [room]) // eslint-disable-line react-hooks/exhaustive-deps
   return {
     open,
     flip: (side: Side) => {
       setOpen(room, side, !open[side])
       set({ ...open, [side]: !open[side] })
     },
+    shut: () => set((o) => ({ ...o, left: false })),
   }
 }
 export function Room<T extends string>(p: RoomProps<T>) {
   const { now } = useContext(InRoom),
-    { open, flip } = useSides(now, p.shy),
+    { open, flip, shut } = useSides(now, p.shy),
+    app = useRef<HTMLDivElement>(null),
     opened = p.right && 'other' in p.right ? p.right : null,
     side = (k: Side) => (p[k] ? (open[k] || (k === 'right' && opened) ? 'open' : 'shut') : 'none')
   useEffect(tips, [])
+  useEffect(() => closes(app.current!, shut), []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="lu-app studio" data-left={side('left')} data-right={side('right')}>
+    <div ref={app} className="lu-app studio" data-left={side('left')} data-right={side('right')}>
       <Rooms />
       {p.left && open.left && <nav className="lu lu-left">{p.left}</nav>}
       <main className="lu-main">
@@ -88,22 +104,28 @@ export function Room<T extends string>(p: RoomProps<T>) {
             {p.says}
           </span>
           <i className="lu-gap" />
-          {p.tools}
-          {!!p.hints?.length && <Btn kind="quiet" sign="keys" tip={hintText(p.hints)} press={() => {}} />}
-          {p.right && (
+          {p.tools && <Strip>{p.tools}</Strip>}
+          {!!p.hints?.length && (
+            <span className="is-keys">
+              <Btn kind="quiet" sign="keys" tip={hintText(p.hints)} press={() => {}} />
+            </span>
+          )}
+          {p.right && (!opened || opened.close) && (
             <Btn
               kind="quiet"
               sign="right"
               tip={opened ? 'Close' : 'Inspector'}
-              press={opened ? opened.close : () => flip('right')}
+              press={opened?.close ?? (() => flip('right'))}
             />
           )}
         </div>
         <div className="lu-view">{p.page ? <div className="lu lu-page">{p.children}</div> : p.children}</div>
-        {p.foot && <div className="lu lu-foot">{p.foot}</div>}
+        {p.foot && <Strip className="lu lu-foot">{p.foot}</Strip>}
       </main>
       {side('right') === 'open' && (
-        <aside className="lu lu-right">{opened ? opened.other : <Groups of={p.right as Inside} />}</aside>
+        <aside className={`lu lu-right${opened?.whole ? ' is-whole' : ''}`}>
+          {opened ? opened.other : <Groups of={p.right as Inside} />}
+        </aside>
       )}
     </div>
   )
