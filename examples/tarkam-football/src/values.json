@@ -1,0 +1,109 @@
+{
+  "rawa": {
+    "shirt": "#0f8c9a",
+    "second": "#0b7f78",
+    "trim": "#ffc83d",
+    "number": "#fff6de",
+    "pants": "#23264a",
+    "socks": "#ffc83d",
+    "keeper": "#f08a24"
+  },
+  "kebon": {
+    "shirt": "#c4263e",
+    "second": "#f4e9dc",
+    "trim": "#7d1230",
+    "number": "#ffffff",
+    "pants": "#f4e9dc",
+    "socks": "#c4263e",
+    "keeper": "#7b57c2"
+  },
+  "field": {
+    "earth": "#b08a66",
+    "worn": "#d3b48c",
+    "grass": "#93a052",
+    "chalk": "#fbf3e2",
+    "hill": "#c4a49a"
+  },
+  "light": {
+    "sun": "#ffd9a8",
+    "sunPower": 3.5,
+    "sky": "#8fb6cf",
+    "haze": "#ffdcae",
+    "air": "#fdf3ea",
+    "ground": "#b98d68",
+    "airPower": 1.9,
+    "front": 0.75
+  },
+  "weather": {
+    "afternoon": { "disc": "#fff0cf", "size": 5, "around": 0.3, "near": 22, "far": 130, "soil": "#ffffff", "dull": 1, "shade": 1, "tone": 0.55, "exposure": 0.92, "glow": 0.2 },
+    "puddles": { "sun": "#ffd6a0", "sunPower": 3.7, "sky": "#7fa9c9", "haze": "#ffd9a6", "disc": "#fff0cf", "size": 6, "around": 0.42, "near": 20, "far": 120, "soil": "#cbb3a0", "dull": 0.6, "shade": 0.95, "tone": 0.6, "exposure": 0.95, "glow": 0.24 },
+    "rain": { "sun": "#c9d6e2", "sunPower": 1.0, "sky": "#77889a", "haze": "#a9b4bd", "air": "#dfe8f0", "ground": "#7c6f66", "airPower": 2.3, "front": 0.7, "disc": "#c4cdd6", "size": 1, "around": 0.6, "near": 10, "far": 74, "soil": "#a99485", "dull": 0.42, "shade": 0.3, "tone": 0.6, "exposure": 0.95, "glow": 0.16 },
+    "dusk": { "sun": "#ffb287", "sunPower": 1.5, "sky": "#3d4a8c", "haze": "#f09a72", "air": "#c9c6ee", "ground": "#8a7078", "airPower": 1.8, "front": 0.7, "disc": "#ffb27a", "size": 9, "around": 0.4, "near": 18, "far": 105, "soil": "#c4b6b0", "dull": 0.7, "shade": 0.55, "tone": 0.6, "exposure": 1.12, "glow": 0.5 }
+  },
+  "skin": {
+    "deep": "#ff6a3c",
+    "soft": 0.8,
+    "rim": "#ffe3b8",
+    "edge": 0.35,
+    "narrow": 3.2
+  },
+  "sound": {
+    "kick": 0.75,
+    "kick-hard": 1,
+    "pass": 0.5,
+    "bounce": 0.35,
+    "catch": 0.8,
+    "tackle": 0.6,
+    "bump": 0.5,
+    "fall": 0.6,
+    "post": 0.9,
+    "tyre": 0.45,
+    "net": 0.8,
+    "whistle": 0.55,
+    "whistle-end": 0.6,
+    "dribble": 0.4,
+    "overhead": 0.8,
+    "special": 0.7,
+    "cheer": 0.85,
+    "groan": 0.6,
+    "clap": 0.45,
+    "button": 0.45,
+    "splash": 0.45,
+    "thunder": 0.7,
+    "village": 0.5,
+    "rain": 0.6,
+    "crickets": 0.45
+  },
+  "camera": {
+    "near": 3.9,
+    "high": 0.96,
+    "open": 32,
+    "lag": 3.2,
+    "round": 6.5
+  },
+  "ball": {
+    "leather": {
+      "drag": 0.02,
+      "roll": 1.5,
+      "bounce": 0.56,
+      "wobble": 0,
+      "hard": 1
+    },
+    "plastic": {
+      "drag": 0.062,
+      "roll": 1.1,
+      "bounce": 0.74,
+      "wobble": 3.2,
+      "hard": 1.12
+    }
+  },
+  "play": {
+    "secs": 120,
+    "goals": 3,
+    "shot": 8.5,
+    "power": 6.5,
+    "far": 12.4,
+    "high": 6.9,
+    "level": 0.45
+  }
+}

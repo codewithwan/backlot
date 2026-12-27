@@ -1,0 +1,161 @@
+[
+  {
+    "id": "title",
+    "name": "Title",
+    "about": "The first thing one sees: the logo, one golden button, and a child playing with the ball behind them.",
+    "wait": 60,
+    "to": [
+      {
+        "screen": "players",
+        "by": "Play"
+      },
+      {
+        "screen": "watch",
+        "by": "Watch"
+      }
+    ]
+  },
+  {
+    "id": "players",
+    "name": "Pick a player",
+    "about": "Ten children from two villages, their cards and their movements.",
+    "after": "title",
+    "steps": [
+      {
+        "press": "Play"
+      }
+    ],
+    "to": [
+      {
+        "screen": "setup",
+        "by": "Next"
+      },
+      {
+        "screen": "title",
+        "by": "Back"
+      }
+    ]
+  },
+  {
+    "id": "setup",
+    "name": "Set up the match",
+    "about": "Ball, clothes and weather. Whatever is chosen shows at once behind it.",
+    "after": "players",
+    "steps": [
+      {
+        "press": "Next"
+      }
+    ],
+    "to": [
+      {
+        "screen": "match",
+        "by": "Kick off"
+      },
+      {
+        "screen": "watch",
+        "by": "Watch"
+      },
+      {
+        "screen": "players",
+        "by": "Back"
+      }
+    ]
+  },
+  {
+    "id": "match",
+    "name": "Match",
+    "about": "What lies over a match: who you are, the score, the small map, the stick and four buttons.",
+    "after": "setup",
+    "steps": [
+      {
+        "press": "Kick off"
+      }
+    ],
+    "wait": 170,
+    "to": [
+      {
+        "screen": "pause",
+        "by": "Pause"
+      },
+      {
+        "screen": "result",
+        "by": "Time is up"
+      }
+    ]
+  },
+  {
+    "id": "pause",
+    "name": "Pause",
+    "about": "Everything stands still. Go on, start again, sound, or leave.",
+    "after": "match",
+    "steps": [
+      {
+        "wait": 120
+      },
+      {
+        "press": "Pause"
+      }
+    ],
+    "to": [
+      {
+        "screen": "match",
+        "by": "Go on"
+      },
+      {
+        "screen": "match",
+        "by": "Start again"
+      },
+      {
+        "screen": "title",
+        "by": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "watch",
+    "name": "Watch",
+    "about": "Both sides play by themselves: to look at, and to find bugs.",
+    "after": "title",
+    "steps": [
+      {
+        "press": "Watch"
+      }
+    ],
+    "wait": 240,
+    "to": [
+      {
+        "screen": "match",
+        "by": "Auto"
+      },
+      {
+        "screen": "pause",
+        "by": "Pause"
+      }
+    ]
+  },
+  {
+    "id": "result",
+    "name": "Result",
+    "about": "Won or lost, the score, and once more.",
+    "after": "watch",
+    "steps": [
+      {
+        "wait": 60
+      },
+      {
+        "do": "tarkam.match.score[0] = 2; tarkam.match.score[1] = 1; tarkam.match.left = 0.2"
+      }
+    ],
+    "wait": 420,
+    "to": [
+      {
+        "screen": "match",
+        "by": "Play again"
+      },
+      {
+        "screen": "title",
+        "by": "Back"
+      }
+    ]
+  }
+]

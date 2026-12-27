@@ -28,4 +28,6 @@ Any game can be one. It is a good one when somebody can open it and understand i
 4. **`backlot check` passes** in a copy: make one with `--from`, and try it. The game itself is only read.
 5. **Everything in it may be given away**: pictures, sounds and fonts of others come along as well.
 
+An example inside this repository, such as `examples/tarkam-football`, has no `package.json` of its own: it uses the Backlot around it, with `bun ../../cli.ts` in the place of `bun run backlot`. A new game made from it gets one.
+
 Then its folder is all somebody needs: `backlot new <name> --from <folder>`. If it lies on GitHub, clone it first.

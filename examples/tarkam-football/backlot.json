@@ -1,0 +1,23 @@
+{
+  "name": "Tarkam Football",
+  "id": "game.tarkamfootball",
+  "about": "Village football, five against five",
+  "back": "#ffd7a1",
+  "app": "src/App.tsx",
+  "styles": [
+    "src/look.css",
+    "src/menu.css",
+    "src/hud.css"
+  ],
+  "assets": "public",
+  "icon": "icon.png",
+  "studio": "studio/index.ts",
+  "values": [
+    "src/values.json"
+  ],
+  "walk": {
+    "script": "test/walk.js",
+    "frames": 745
+  },
+  "screens": "studio/screens.json"
+}

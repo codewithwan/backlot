@@ -1,0 +1,127 @@
+[
+  {
+    "id": "everything-in-english",
+    "title": "Everything in English",
+    "note": "Menus, HUD, messages, cards, special moves, and everything in the Studio. Look for a word that is still Indonesian or sounds odd. Names of people and villages and the signs in the village stay as they are.",
+    "look": [
+      "play",
+      "screen:title",
+      "screen:players",
+      "screen:setup",
+      "screen:match",
+      "match/overhead"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:50:56.193Z"
+  },
+  {
+    "id": "five-against-five",
+    "title": "Five against five",
+    "note": "Overhead kicks, headers, four kinds of skill, and a ball that falls naturally. Look at passes and throws as well: the ball has to leave at the touch. Press Auto to watch only.",
+    "look": [
+      "play",
+      "match/overhead",
+      "match/header",
+      "match/dribble",
+      "match/sombrero",
+      "match/throwin",
+      "match/goal",
+      "match/save"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.674Z"
+  },
+  {
+    "id": "twenty-five-sounds",
+    "title": "Twenty-five sounds",
+    "note": "Only ears can judge this: how loud they are, whether they fit, and whether one of them is annoying.",
+    "look": [
+      "play"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.645Z"
+  },
+  {
+    "id": "menus-logo-and-hud",
+    "title": "Menus, logo and HUD",
+    "note": "Icons and logo are made of things from the game. 17 of 20 points by its own standard, which is just enough. One point each is missing for the icon of Skill, which is not understood at once, for gaps between tiles that are not all even, and because it does not clearly beat our other game yet.",
+    "look": [
+      "screen:title",
+      "screen:players",
+      "screen:setup",
+      "screen:match",
+      "screen:pause",
+      "screen:result"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.615Z"
+  },
+  {
+    "id": "eleven-techniques-on-and-off",
+    "title": "Eleven techniques, on and off",
+    "note": "Each one goes on and off every 1.5 seconds, so that the difference shows. Rim (08) and skin (06) are thin on purpose.",
+    "look": [
+      "techniques/noise",
+      "techniques/bump",
+      "techniques/roughness",
+      "techniques/ao",
+      "techniques/shadow",
+      "techniques/skin",
+      "techniques/mirror",
+      "techniques/rim",
+      "techniques/fog",
+      "techniques/bloom",
+      "techniques/aces"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.587Z"
+  },
+  {
+    "id": "rain-puddles-and-dusk",
+    "title": "Rain, puddles and dusk",
+    "note": "Four moods. Puddles mirror the village, slow the ball down and make somebody slip. At dusk the lamps of the shop are lit.",
+    "look": [
+      "weather-rain",
+      "weather-puddles",
+      "weather-dusk",
+      "weather-afternoon"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.556Z"
+  },
+  {
+    "id": "spectators-with-bodies",
+    "title": "Spectators with bodies",
+    "note": "Their legs, arms and heads move now, and they jump at a goal.",
+    "look": [
+      "weather-afternoon",
+      "match/goal"
+    ],
+    "state": "open",
+    "words": "",
+    "at": "2026-12-27T12:35:48.525Z"
+  },
+  {
+    "id": "ten-village-children",
+    "title": "Ten village children, two teams",
+    "note": "All players are children of 10 to 13, in the cartoon style of the first version but finer. Look at their faces first, then try the movements and check that no hand or shirt goes through anything.",
+    "look": [
+      "play",
+      "ujang/stand",
+      "udin/cheer",
+      "epen/sprint",
+      "slamet/stand",
+      "rizal/dribble"
+    ],
+    "state": "good",
+    "words": "",
+    "at": "2026-12-27T09:55:01.428Z",
+    "said": "2026-12-27T10:02:59.195Z"
+  }
+]

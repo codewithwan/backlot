@@ -1,0 +1,10 @@
+node_modules
+.backlot
+.lens
+.DS_Store
+.env*
+*.tsbuildinfo
+.claude/settings.local.json
+.sfx/
+# made with ElevenLabs: not to be handed out as files, see README.md
+public/assets/sounds/

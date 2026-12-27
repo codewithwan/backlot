@@ -9,7 +9,7 @@
 | `deeds/` | Everything that can be done with a game, once | `build`, `studio` |
 | `studio/` | The page and its server | `kit`, `lens`, `build`, `deeds`; the page itself only their types |
 | `lens/` | Films and measures, for any project | nothing |
-| `examples/` | One of everything the engine can draw | what a game may |
+| `examples/` | `gallery` has one of everything the engine can draw, `tarkam-football` is a whole game | what a game may |
 | `template/` | The new game, and the repository backlot-template | only what a game may |
 | `moves/` | What a game needs to go to a version | |
 

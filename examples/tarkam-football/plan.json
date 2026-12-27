@@ -1,0 +1,606 @@
+[
+  {
+    "id": "all-english",
+    "title": "Everything in English, ready for open source",
+    "kind": "feat",
+    "column": "check",
+    "words": "Translate everything into English, the game as well as the Studio, so that it can become a public open source project. Rewrite my prompts on the board too, so that they read well for other people. Then tell me how it is all arranged.",
+    "at": "2026-12-27T13:00:00.000Z",
+    "about": [
+      "screen:title",
+      "screen:players",
+      "screen:setup",
+      "screen:match",
+      "play"
+    ],
+    "points": [
+      {
+        "what": "Menus, HUD, messages, cards and special moves",
+        "ok": true
+      },
+      {
+        "what": "Names of files, sounds, weathers and settings",
+        "ok": true
+      },
+      {
+        "what": "Things, moments and screens in the Studio",
+        "ok": true
+      },
+      {
+        "what": "Every wish on this board, rewritten without changing what it asks for",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "Names of people and villages, and the signs in the village, stay as they are: they belong to the place."
+      }
+    ],
+    "commits": [
+      "9337580"
+    ],
+    "review": "everything-in-english"
+  },
+  {
+    "id": "spectators",
+    "title": "Spectators with real bodies",
+    "kind": "fix",
+    "column": "check",
+    "words": "The supporters look odd: sometimes they stand there like bodies wrapped in cloth. Make them look alive.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "match/goal",
+      "weather-afternoon"
+    ],
+    "points": [
+      {
+        "what": "Legs, arms and heads move by themselves",
+        "ok": true
+      },
+      {
+        "what": "They jump and throw their arms up at a goal",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "They used to be one stiff piece without bones. Now there is a skeleton inside."
+      }
+    ],
+    "commits": [
+      "a4e2526",
+      "ec147cd"
+    ],
+    "review": "spectators-with-bodies"
+  },
+  {
+    "id": "ball-from-the-air",
+    "title": "A ball from the air falls naturally",
+    "kind": "fix",
+    "column": "check",
+    "words": "A high ball jumps from the head straight to the feet. It should come down the way a real ball does.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "match/header"
+    ],
+    "points": [
+      {
+        "what": "A ball in the air is headed, taken on the chest or thigh, or left to drop first",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "8346f00"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "overhead-kick",
+    "title": "Overhead kicks and headers",
+    "kind": "feat",
+    "column": "check",
+    "words": "Where are the overhead kicks?",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "match/overhead",
+      "match/header"
+    ],
+    "points": [
+      {
+        "what": "A cross in front of the goal can be met with an overhead kick or a header",
+        "ok": true
+      },
+      {
+        "what": "Players know where a light plastic ball comes down",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "About three overhead kicks in two matches when everybody plays by himself."
+      }
+    ],
+    "commits": [
+      "8346f00",
+      "12997eb",
+      "99c3363"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "smooth-skills",
+    "title": "Smooth dribbling skills, more than one",
+    "kind": "feat",
+    "column": "check",
+    "words": "The dribbling skills are not smooth yet. They should flow.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "match/dribble",
+      "match/sombrero"
+    ],
+    "points": [
+      {
+        "what": "The ball stays with the foot through the whole movement",
+        "ok": true
+      },
+      {
+        "what": "Step over, quick feet, spinning top and sombrero",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "8346f00"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "passes-on-time",
+    "title": "Passes and throws leave at the touch",
+    "kind": "fix",
+    "column": "check",
+    "words": "Passing and throwing look stiff: the ball seems to leave too late. It should leave at the very moment it is touched.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "match/throwin"
+    ],
+    "points": [
+      {
+        "what": "The ball leaves in the picture in which foot or hand touch it",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "8346f00"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "weather",
+    "title": "Rain, puddles and dusk",
+    "kind": "feat",
+    "column": "check",
+    "words": "Add the weather we talked about: rain, muddy puddles, and the light of dusk.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "weather-puddles",
+      "weather-rain",
+      "weather-dusk",
+      "screen:setup"
+    ],
+    "points": [
+      {
+        "what": "Chosen before a match",
+        "ok": true
+      },
+      {
+        "what": "Puddles slow the ball down, and somebody may slip",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "ec147cd"
+    ],
+    "review": "rain-puddles-and-dusk"
+  },
+  {
+    "id": "eleven-techniques",
+    "title": "Eleven visual techniques, on and off",
+    "kind": "feat",
+    "column": "check",
+    "words": "Use these techniques, and tell me whether they suit our game: procedural noise, bump mapping, roughness map, ambient occlusion, directional shadow, subsurface scattering, planar reflection, Fresnel rim, distance fog, emissive bloom, ACES tone mapping.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "techniques/noise",
+      "techniques/bump",
+      "techniques/roughness",
+      "techniques/ao",
+      "techniques/shadow",
+      "techniques/skin",
+      "techniques/mirror",
+      "techniques/rim",
+      "techniques/fog",
+      "techniques/bloom",
+      "techniques/aces"
+    ],
+    "points": [
+      {
+        "what": "All eleven are used in the game",
+        "ok": true
+      },
+      {
+        "what": "Each one can be compared in the Studio, in the group Techniques",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "All of them suit it, in small doses. Rim light and the light in the skin are kept thin on purpose."
+      }
+    ],
+    "commits": [
+      "b3c56e4",
+      "ec147cd",
+      "a4e2526"
+    ],
+    "review": "eleven-techniques-on-and-off"
+  },
+  {
+    "id": "sounds",
+    "title": "One sound for every event",
+    "kind": "feat",
+    "column": "check",
+    "words": "Find out which sounds fit, and make one for each event with ElevenLabs.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "play"
+    ],
+    "points": [
+      {
+        "what": "25 sounds made with ElevenLabs",
+        "ok": true
+      },
+      {
+        "what": "Everything that happens on the field can be heard",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "No machine can judge this one: it needs ears."
+      }
+    ],
+    "commits": [
+      "b4ba953"
+    ],
+    "review": "twenty-five-sounds"
+  },
+  {
+    "id": "menus-and-hud",
+    "title": "A standard for menus, logo and HUD",
+    "kind": "feat",
+    "column": "check",
+    "words": "Write a skill for HUD and icons. What we have is still stiff, so it needs a way to be judged against a high standard: it should not lose to our other game.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "screen:title",
+      "screen:players",
+      "screen:setup",
+      "screen:match"
+    ],
+    "points": [
+      {
+        "what": "Icons are made of things from the game, not symbols",
+        "ok": true
+      },
+      {
+        "what": "A machine measures every screen at every size",
+        "ok": true
+      },
+      {
+        "what": "Judged on ten things, at least 17 of 20 points",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "dcff05e"
+    ],
+    "review": "menus-logo-and-hud"
+  },
+  {
+    "id": "every-window",
+    "title": "Every size of window",
+    "kind": "fix",
+    "column": "check",
+    "words": "Nobody knows how large the window of a player is, so every screen has to work at every size, in the game and in the Studio.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "screen:players",
+      "screen:match"
+    ],
+    "points": [
+      {
+        "what": "The game: wide, upright, small and very wide",
+        "ok": true
+      },
+      {
+        "what": "The Studio: panels move below when the window is narrow",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "dcff05e"
+    ],
+    "review": "menus-logo-and-hud"
+  },
+  {
+    "id": "screen-flow",
+    "title": "The flow of the menus, with a preview of every screen",
+    "kind": "feat",
+    "column": "check",
+    "words": "Show an example of how the screens lead to each other, with a preview of each, so that everybody understands the flow of the game.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "screen:title"
+    ],
+    "points": [
+      {
+        "what": "The room Screens: a picture of every screen, and which button leads where",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "It is part of Backlot, so every game has it."
+      }
+    ],
+    "review": "menus-logo-and-hud"
+  },
+  {
+    "id": "board",
+    "title": "Notes and a board for every wish",
+    "kind": "feat",
+    "column": "check",
+    "words": "Add notes and a kanban board. Every wish goes onto the board first, so that everything is documented.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "points": [
+      {
+        "what": "The room Plan in the Studio",
+        "ok": true
+      },
+      {
+        "what": "Every wish since the beginning is a card",
+        "ok": true
+      },
+      {
+        "what": "A new wish becomes a card before it is made",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "It is part of Backlot, so every game has it."
+      }
+    ],
+    "commits": [
+      "32846e2"
+    ],
+    "review": "menus-logo-and-hud"
+  },
+  {
+    "id": "example-game",
+    "title": "Tarkam Football as an example game",
+    "kind": "feat",
+    "column": "check",
+    "words": "Use this game as an example and template for new games, and show it as one in the Studio.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "screen:title"
+    ],
+    "points": [
+      {
+        "what": "`backlot new <name> --from <folder>` begins a new game from this one",
+        "ok": true
+      }
+    ],
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "History, plans and secrets are not copied."
+      }
+    ],
+    "commits": [
+      "32846e2"
+    ],
+    "review": "menus-logo-and-hud"
+  },
+  {
+    "id": "skills",
+    "title": "Skills: technical terms, icons and HUD, sound",
+    "kind": "feat",
+    "column": "check",
+    "words": "Extend the skills of Backlot: icons, logos and HUD, and the technical terms. People without that background should be able to ask for things in their own words.",
+    "at": "2026-12-27T11:47:46.000Z",
+    "about": [
+      "techniques/noise"
+    ],
+    "points": [
+      {
+        "what": "The skills terms, hud and sound",
+        "ok": true
+      },
+      {
+        "what": "A dictionary from everyday complaints to technical terms",
+        "ok": true
+      }
+    ],
+    "commits": [
+      "32846e2"
+    ],
+    "review": "eleven-techniques-on-and-off"
+  },
+  {
+    "id": "alive",
+    "title": "Nobody is pushed aside, teams hold their shape, celebrations live",
+    "kind": "fix",
+    "column": "check",
+    "words": "Nobody should be able to dribble into the goal by pushing everybody aside. The keeper gets up as if nothing had happened, celebrations and dribbling are stiff, and everybody runs after the same ball. It has to feel alive.",
+    "at": "2026-12-27T11:23:00.000Z",
+    "about": [
+      "match/goal",
+      "match/save"
+    ],
+    "commits": [
+      "d5653bd",
+      "2523906"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "rules",
+    "title": "Offside, throw-ins, corners, a clever keeper, and Auto",
+    "kind": "feat",
+    "column": "check",
+    "words": "The keeper is stiff, the ball does not stay with the players, and there is no offside, no throw-in and no corner. The keeper should only be steered when he has the ball. Add an automatic mode, so that everything can be watched and tested.",
+    "at": "2026-12-27T10:58:17.000Z",
+    "about": [
+      "match/offside",
+      "match/corner",
+      "match/save",
+      "match/special"
+    ],
+    "commits": [
+      "47c303e",
+      "89da0d8"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "winning-the-ball",
+    "title": "A clear way to win the ball, and a richer HUD",
+    "kind": "feat",
+    "column": "check",
+    "words": "The match still feels stiff, and it is not clear how to win the ball. The HUD should be as rich as the one of our other game.",
+    "at": "2026-12-27T10:35:32.000Z",
+    "about": [
+      "match/fall",
+      "screen:match"
+    ],
+    "commits": [
+      "bdc7fbc",
+      "4f32af7"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "first-match",
+    "title": "A short street match, with keyboard and stick",
+    "kind": "feat",
+    "column": "check",
+    "words": "Make a short, simple match in the spirit of Brazilian street football, with keyboard and an on-screen stick. Kicks should start from the front. Everybody has his own foot: left, right or both. Village children often play in their own clothes, some of them barefoot, with a plastic ball, so there should be a choice of clothes and ball.",
+    "at": "2026-12-27T10:02:46.000Z",
+    "about": [
+      "play",
+      "map"
+    ],
+    "commits": [
+      "1ae2d22",
+      "3b0568f",
+      "4f531ac"
+    ],
+    "review": "five-against-five"
+  },
+  {
+    "id": "still-children",
+    "title": "Children, friendly, and nothing goes through anything",
+    "kind": "fix",
+    "column": "done",
+    "words": "They have become grown men, and a little scary. They should stay children, like the first version but finer. Some parts go through each other: fix that.",
+    "at": "2026-12-27T09:40:00.000Z",
+    "about": [
+      "ujang/stand"
+    ],
+    "commits": [
+      "c0bf1d2",
+      "0cf80ef"
+    ],
+    "review": "ten-village-children"
+  },
+  {
+    "id": "open-the-studio",
+    "title": "Open the Studio",
+    "kind": "chore",
+    "column": "done",
+    "words": "Open the Studio, so that I can look at it.",
+    "at": "2026-12-27T09:57:25.000Z"
+  },
+  {
+    "id": "ten-players",
+    "title": "Ten players, two teams, a field in the village",
+    "kind": "feat",
+    "column": "done",
+    "words": "Concentrate on the characters: at least ten different players, in the clothes of their teams. The field should lie in a village. The quality to aim for is that of the large football games.",
+    "at": "2026-12-27T08:59:00.000Z",
+    "about": [
+      "ujang/stand",
+      "map"
+    ],
+    "commits": [
+      "0cf80ef",
+      "25b08c7"
+    ],
+    "review": "ten-village-children"
+  },
+  {
+    "id": "all-by-hand",
+    "title": "Everything made here, without Blender",
+    "kind": "feat",
+    "column": "done",
+    "words": "No Blender and nothing taken from others: if the tools can not do something, improve the tools. We make everything ourselves, except sound (ElevenLabs) and music (Suno). High quality, but still a cartoon.",
+    "at": "2026-12-27T09:01:23.000Z",
+    "commits": [
+      "5ae2141"
+    ],
+    "review": "ten-village-children"
+  },
+  {
+    "id": "first-characters",
+    "title": "Characters first: cards, stats and six movements",
+    "kind": "feat",
+    "column": "done",
+    "words": "Begin with the characters of Tarkam Football, village football from Indonesia, five against five. No match, opponents, ball physics or match menus yet.\n\nIt should feel like street football full of skill, with player cards, ratings, stats, positions and special moves. Indonesia shows in people, clothes and movement, not in flags or batik.\n\nStyle: a rounded cartoon in warm late afternoon colours, hands and feet a little too large so that the ball play reads from afar, everybody known by his outline alone, many tones of brown skin, friendly faces that never mock.\n\nFive characters, all of them invented, each with stats, a rating, a favourite foot and a special move, and six movements: stand, run, sprint, dribble, kick and celebrate. A card shows each of them. Keep every player as plain data, with a small test for how the rating is worked out, and build all of them from one body that can be adjusted. Feet must not slide, and nothing may go through a body.",
+    "at": "2026-12-27T08:37:33.000Z",
+    "commits": [
+      "77ca447"
+    ],
+    "review": "ten-village-children"
+  },
+  {
+    "id": "music",
+    "title": "Music from Suno",
+    "kind": "feat",
+    "column": "ideas",
+    "at": "2026-12-27T12:40:00.000Z",
+    "notes": [
+      {
+        "at": "2026-12-27T13:00:00.000Z",
+        "by": "claude",
+        "text": "From the first message: sounds from ElevenLabs, music from Suno. Not made yet."
+      }
+    ]
+  }
+]

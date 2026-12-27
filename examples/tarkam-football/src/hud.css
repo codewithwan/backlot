@@ -1,0 +1,822 @@
+/* What lies over a match. The middle of the picture stays free: everything stands at the edges, and comes only when it means something. */
+.hands,
+.score,
+.tools {
+  font-size: 0.92em;
+}
+.tools {
+  position: absolute;
+  right: 2.5%;
+  top: 2.6%;
+  margin-top: 8.6em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.tools .round {
+  width: 3.7em;
+  height: 3.7em;
+}
+.tools .round .pic {
+  width: 1.9em;
+  height: 1.9em;
+}
+.self {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 3.2em;
+  box-sizing: border-box;
+  padding: 0 0.6em 0 0.45em;
+  border: 0.22em solid var(--ink);
+  border-bottom-width: 0.4em;
+  border-radius: 1em;
+  background: var(--raise);
+  box-shadow: inset 0 0.18em 0 var(--shine);
+  font-size: 1em;
+}
+.self .pic {
+  width: 2em;
+  height: 2em;
+}
+.self kbd {
+  font-size: 0.8em;
+}
+.self.on {
+  background: var(--green);
+}
+
+.score {
+  position: absolute;
+  left: 50%;
+  top: 2.6%;
+  width: 28em;
+  height: 4.4em;
+  margin-left: -14em;
+}
+.side {
+  position: absolute;
+  top: 0.55em;
+  width: 11.6em;
+  height: 2.6em;
+  box-sizing: border-box;
+  border: 0.2em solid var(--ink);
+  border-radius: 0.8em;
+}
+.side span {
+  position: absolute;
+  top: 0.44em;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.side.s0 {
+  left: 0;
+}
+.side.s1 {
+  right: 0;
+}
+.side.s0 span {
+  left: 2.3em;
+}
+.side.s1 span {
+  right: 2.3em;
+}
+.side .crest {
+  position: absolute;
+  top: -0.45em;
+  width: 3.1em;
+  height: 3.1em;
+}
+.side.s0 .crest {
+  left: -1.2em;
+}
+.side.s1 .crest {
+  right: -1.2em;
+}
+.side u {
+  position: absolute;
+  top: 2.5em;
+  left: 1.6em;
+  padding: 0.05em 0.6em 0.12em;
+  border: 0.16em solid var(--ink);
+  border-radius: 0.5em;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 900;
+  text-decoration: none;
+  font-size: 0.86em;
+}
+.side.s1 u {
+  left: auto;
+  right: 1.6em;
+}
+.count {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7.6em;
+  height: 3.7em;
+  margin-left: -3.8em;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.24em solid var(--ink);
+  border-radius: 1em;
+  background: var(--solid);
+}
+.count b {
+  width: 1.1em;
+  font-size: 2.3em;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  animation: bump 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.count i {
+  font-size: 1.5em;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--dim);
+}
+.clock {
+  position: absolute;
+  left: 50%;
+  top: 3.15em;
+  width: 5em;
+  margin-left: -2.5em;
+  box-sizing: border-box;
+  padding: 0.1em 0 0.16em;
+  border: 0.2em solid var(--ink);
+  border-radius: 0.7em;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+}
+.clock.hot {
+  background: var(--red);
+  color: var(--cream);
+}
+/* who you are: his face in gold, his breath, and what he has collected */
+.me {
+  position: absolute;
+  left: 2.5%;
+  top: 2.6%;
+  width: 16em;
+  height: 5.4em;
+}
+.me .disc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5.2em;
+  height: 5.2em;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 0.22em var(--gold);
+}
+.me em {
+  position: absolute;
+  left: 3.5em;
+  top: 3.4em;
+  width: 1.9em;
+  height: 1.9em;
+  box-sizing: border-box;
+  border: 0.18em solid var(--ink);
+  border-radius: 50%;
+  background: var(--red);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.45em;
+  text-align: center;
+}
+.plate {
+  position: absolute;
+  left: 2.6em;
+  top: 0.3em;
+  width: 13em;
+  height: 4.5em;
+  box-sizing: border-box;
+  padding: 0.3em 0.7em 0 3.1em;
+  border: 0.2em solid var(--ink);
+  border-radius: 1em;
+  background: var(--panel);
+}
+.plate b {
+  display: block;
+  font-size: 1.1em;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.plate .bar {
+  position: relative;
+  height: 0.8em;
+  box-sizing: border-box;
+  margin-top: 0.22em;
+  border: 0.15em solid var(--ink);
+  border-radius: 0.4em;
+  background: #11163a;
+  overflow: hidden;
+}
+.plate .bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #6be08e;
+}
+.plate .bar.power i {
+  background: #ff8a3c;
+}
+.plate .bar.power.full i {
+  background: var(--gold);
+}
+.me.fury .plate {
+  background: #d9642c;
+}
+/* the small map, as the camera sees the field */
+.radar {
+  position: absolute;
+  right: 2.5%;
+  top: 2.6%;
+  width: 12em;
+  height: 8em;
+  box-sizing: border-box;
+  border: 0.24em solid var(--ink);
+  border-radius: 1em;
+  background: rgba(122, 84, 52, 0.86);
+  overflow: hidden;
+}
+.radar div {
+  position: absolute;
+  inset: 0;
+}
+.radar s,
+.radar u {
+  position: absolute;
+  text-decoration: none;
+}
+.radar s {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0.14em;
+  background: rgba(253, 248, 238, 0.5);
+}
+.radar u {
+  left: 50%;
+  top: 50%;
+  width: 2.6em;
+  height: 2.6em;
+  margin: -1.3em 0 0 -1.23em;
+  box-sizing: border-box;
+  border: 0.14em solid rgba(253, 248, 238, 0.5);
+  border-radius: 50%;
+}
+.radar i {
+  position: absolute;
+  width: 0.95em;
+  height: 0.95em;
+  margin: -0.47em 0 0 -0.47em;
+  box-sizing: border-box;
+  border: 0.15em solid var(--ink);
+  border-radius: 50%;
+}
+.radar i.me1 {
+  width: 1.25em;
+  height: 1.25em;
+  margin: -0.62em 0 0 -0.62em;
+  border-color: var(--cream);
+}
+.radar i.ball {
+  width: 0.7em;
+  height: 0.7em;
+  margin: -0.35em 0 0 -0.35em;
+  background: var(--cream);
+}
+/* they play by themselves: nothing to press */
+.hands.auto .act,
+.hands.auto .stick,
+.hands.auto .prey {
+  display: none;
+}
+/* what happened, for a moment */
+.shout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17%;
+  display: flex;
+  justify-content: center;
+  font-size: 1.9em;
+  font-weight: 900;
+  pointer-events: none;
+}
+.shout > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.16em 0.8em 0.24em;
+  border: 0.13em solid var(--ink);
+  border-radius: 0.6em;
+  background: var(--solid);
+  white-space: nowrap;
+  animation: loud 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.shout.loud {
+  top: 18%;
+  font-size: 3em;
+}
+.shout.loud > div {
+  padding: 0.12em 0.7em 0.18em 0.3em;
+  background: #d9642c;
+}
+.shout.ours > div {
+  background: #2f9e5c;
+}
+.shout.theirs > div {
+  background: #b3243c;
+}
+.shout.flag > div {
+  padding-left: 0.7em;
+  background: #b3243c;
+}
+.shout.golden > div {
+  padding-left: 0.7em;
+  background: var(--gold);
+  color: var(--ink);
+}
+.shout .disc {
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.3em 0;
+  border-width: 0.1em;
+  background: var(--gold);
+}
+@keyframes loud {
+  from {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+@keyframes bump {
+  from {
+    transform: scale(1.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* under everything else of a match */
+.hands {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.2s ease;
+}
+.hands.away {
+  opacity: 0;
+}
+/* these hang over the world: a point without size, and what belongs to it around it */
+.tag,
+.prey {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tag b {
+  position: absolute;
+  left: -4em;
+  bottom: 0.2em;
+  width: 8em;
+  font-weight: 900;
+  text-align: center;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.32em var(--ink);
+}
+.prey kbd {
+  position: absolute;
+  left: -0.88em;
+  bottom: 0.4em;
+  width: 1.75em;
+  font-size: 1.2em;
+  background: var(--gold);
+}
+.prey.now kbd {
+  left: -0.88em;
+  font-size: 1.75em;
+  background: #35f08c;
+}
+.stick {
+  position: absolute;
+  left: 3.5%;
+  bottom: 6%;
+  width: 11em;
+  height: 11em;
+  box-sizing: border-box;
+  border: 0.24em solid var(--ink);
+  border-radius: 50%;
+  background: rgba(28, 35, 80, 0.5);
+  box-shadow: inset 0 0 0 0.2em rgba(253, 248, 238, 0.45);
+}
+.stick i {
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  box-sizing: border-box;
+  border: 0.24em solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.stick kbd {
+  position: absolute;
+  font-size: 0.8em;
+}
+.stick .atW {
+  left: 50%;
+  top: 0.6em;
+  margin-left: -0.87em;
+}
+.stick .atS {
+  left: 50%;
+  bottom: 0.6em;
+  margin-left: -0.87em;
+}
+.stick .atA {
+  left: 0.6em;
+  top: 50%;
+  margin-top: -0.87em;
+}
+.stick .atD {
+  right: 0.6em;
+  top: 50%;
+  margin-top: -0.87em;
+}
+/* the round buttons: one large red one, the others blue around it */
+.act {
+  position: absolute;
+  right: 3.5%;
+  box-sizing: border-box;
+  border: 0.22em solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+  width: 5.8em;
+  height: 5.8em;
+  border-bottom-width: 0.5em;
+  background: #3550c4;
+  box-shadow: inset 0 0.25em 0 var(--shine);
+}
+.act .pic {
+  position: absolute;
+  left: 10%;
+  top: 4%;
+  width: 80%;
+  height: 80%;
+}
+.act kbd {
+  position: absolute;
+  font-size: 0.95em;
+  left: -0.35em;
+  top: -0.35em;
+}
+.act small {
+  position: absolute;
+  left: -1em;
+  right: -1em;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.34em var(--ink);
+  font-size: 1em;
+  bottom: 0.25em;
+}
+.act.on {
+  transform: scale(0.88);
+}
+.act.shoot {
+  bottom: 7%;
+  background: var(--red);
+  width: 8.6em;
+  height: 8.6em;
+}
+.act.shoot .pic {
+  left: 8%;
+  top: 2%;
+  width: 84%;
+  height: 84%;
+}
+.act.shoot small {
+  font-size: 1.35em;
+  bottom: 0.25em;
+}
+.act.shoot kbd {
+  font-size: 1.2em;
+}
+.act.shoot.take {
+  background: #1f8f55;
+}
+.act.shoot.free {
+  background: #35c46f;
+  animation: beat 0.36s ease-in-out infinite alternate;
+  border-color: var(--gold);
+}
+.act.pass {
+  bottom: 5%;
+  margin-right: 9.4em;
+}
+.act.trick {
+  bottom: 5%;
+  margin: 0 8.6em 6.8em 0;
+}
+.act.special {
+  bottom: 7%;
+  background: #8a4a24;
+  margin: 0 1.4em 9.6em 0;
+}
+.act.trick.lock {
+  opacity: 0.35;
+}
+.act.special.lock {
+  background: #4b4668;
+  box-shadow: inset 0 0.25em 0 var(--shine);
+}
+.act.special.lock .pic {
+  opacity: 0.4;
+}
+.act.special.ready {
+  background: #d9642c;
+  animation: beat 0.5s ease-in-out infinite alternate;
+  border-color: var(--gold);
+}
+@keyframes beat {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+/* one line that says what to do now */
+.coach {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: 26em;
+  margin-left: -14em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  pointer-events: none;
+  animation: loud 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.coach p {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 800;
+  white-space: nowrap;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.3em var(--ink);
+}
+.coach.free p {
+  font-size: 1.7em;
+  color: #35f08c;
+}
+.coach.special p {
+  color: var(--gold);
+}
+/* before the first kick */
+.versus {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 34em;
+  height: 6em;
+  margin-left: -17em;
+  pointer-events: none;
+}
+.versus div {
+  position: absolute;
+  top: 0.8em;
+  width: 16.6em;
+  height: 4.4em;
+  box-sizing: border-box;
+  border: 0.24em solid var(--ink);
+  border-radius: 1.2em;
+}
+.versus .v0 {
+  left: 0;
+  animation: left 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.versus .v1 {
+  right: 0;
+  animation: right 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.versus .pic {
+  position: absolute;
+  top: 0.35em;
+  width: 3.2em;
+  height: 3.2em;
+}
+.versus b {
+  position: absolute;
+  top: 0.62em;
+  font-size: 1.5em;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.versus .v0 .pic {
+  left: 0.7em;
+}
+.versus .v0 b {
+  left: 2.65em;
+}
+.versus .v1 .pic {
+  right: 0.7em;
+}
+.versus .v1 b {
+  right: 2.65em;
+}
+.versus em {
+  position: absolute;
+  left: 50%;
+  top: 0.38em;
+  width: 2.2em;
+  height: 2.2em;
+  margin-left: -1.1em;
+  box-sizing: border-box;
+  border: 0.1em solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 2.4em;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.9em;
+  text-align: center;
+  animation: bump 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes left {
+  from {
+    transform: translate(-12em, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+@keyframes right {
+  from {
+    transform: translate(12em, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.end {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28em;
+  height: 17em;
+  margin: -7em 0 0 -14em;
+  box-sizing: border-box;
+  padding-top: 3em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0.3em solid var(--ink);
+  border-radius: 1.8em;
+  background: linear-gradient(180deg, #2f3a80, #1a2049);
+  animation: loud 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.end .crest {
+  position: absolute;
+  left: 50%;
+  top: -3.6em;
+  width: 6.6em;
+  height: 6.6em;
+  margin-left: -3.3em;
+  background: #7d86b8;
+}
+.end.won .crest {
+  background: var(--green);
+}
+.end h1 {
+  margin: 0;
+  font-size: 2.9em;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.end.won h1 {
+  color: var(--gold);
+}
+.end p {
+  margin: 0.5em 0 1.3em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.end p span {
+  padding: 0.3em 0.8em;
+  border: 0.18em solid var(--ink);
+  border-radius: 0.7em;
+  font-weight: 900;
+}
+.end p b {
+  font-size: 1.9em;
+  font-weight: 900;
+}
+.end > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+
+/* a break */
+.halt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 16, 40, 0.55);
+}
+.halt > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  width: 21em;
+  box-sizing: border-box;
+  padding: 1.2em 1.6em 1.8em;
+  border: 0.3em solid var(--ink);
+  border-radius: 1.8em;
+  background: linear-gradient(180deg, #2f3a80, #1a2049);
+  animation: loud 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.halt h1 {
+  margin: 0 0 0.1em;
+  font-size: 2em;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* a high window: the score has the whole width, everything small stands under it */
+@media (orientation: portrait) {
+  .score {
+    top: 1em;
+  }
+  .me,
+  .radar,
+  .tools {
+    top: 6.6em;
+  }
+  .shout {
+    top: 24%;
+    font-size: 1.6em;
+  }
+  .shout.loud {
+    top: 24%;
+    font-size: 2.2em;
+  }
+  .stick {
+    bottom: 7em;
+  }
+  .act.pass,
+  .act.shoot {
+    margin-bottom: 5em;
+  }
+  .act.trick {
+    margin-bottom: 11.8em;
+  }
+  .act.special {
+    margin-bottom: 14.6em;
+  }
+  .coach {
+    bottom: 2.4em;
+    width: 34em;
+    margin-left: -17em;
+  }
+}
+/* a finger needs no letters */
+@media (pointer: coarse) {
+  .act kbd,
+  .stick kbd,
+  .self kbd,
+  .coach kbd {
+    display: none;
+  }
+}
