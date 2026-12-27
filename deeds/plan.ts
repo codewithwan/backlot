@@ -21,7 +21,7 @@ function tell(c: PlanCard, all: boolean, verdict?: Verdict) {
     head = [c.kind, ...c.about, c.points.length && `${c.points.length - open} of ${c.points.length} points`]
   return [
     `  ${c.title} (${c.id}; ${head.filter(Boolean).join(', ')})`,
-    c.words && `    the person: ${all ? c.words : c.words.slice(0, 400)}`,
+    c.words && (all || c.words !== c.title) && `    the person: ${all ? c.words : c.words.slice(0, 400)}`,
     ...c.points.map((q) => `    [${q.ok ? 'x' : ' '}] ${q.what}`),
     ...notes.map((n) => `    ${day(n.at)}, ${n.by}: ${n.text}`),
     c.commits.length && `    commits: ${c.commits.join(', ')}`,

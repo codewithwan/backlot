@@ -11,6 +11,7 @@ import { List } from '../parts/List'
 import { Room } from '../parts/Room'
 import { TextArea } from '../parts/Text'
 import { type Run, RUN, turning, useStage } from '../stage/live'
+import { useDraft } from './useDraft'
 import { Values } from './Values'
 
 const PACES = [
@@ -23,7 +24,7 @@ const PACES = [
 
 /** A remark goes to where an AI reads before it begins to work: room Check. */
 function Remark({ look, title }: { look: string; title: string }) {
-  const [words, set] = useState(''),
+  const [words, set] = useDraft(`remark/${look}`),
     [said, tell] = useState('')
   const send = async () => {
     try {

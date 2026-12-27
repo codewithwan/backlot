@@ -1,0 +1,117 @@
+/* What the panels of Plan, Screens and Check have beyond the groups of lens/ui. */
+.s-head {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--lu-bar);
+  padding: 6px 8px 6px var(--lu-pad);
+  border-bottom: 1px solid var(--lu-line);
+  background: var(--lu-panel);
+}
+.s-head > h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.s-head ~ .lu-group > .lu-group-head {
+  position: static;
+}
+.s-note > blockquote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.s-note.is-new {
+  justify-items: stretch;
+}
+.s-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.s-line > span {
+  color: var(--lu-dim);
+}
+.s-line > .lu-text {
+  flex: 1;
+}
+.s-line > .lu-btn {
+  flex: none;
+}
+.s-line > .lu-btn.is-wide {
+  flex: 1;
+  width: auto;
+  justify-content: flex-start;
+}
+.s-point {
+  display: flex;
+  align-items: start;
+}
+.lu .s-point > button:first-child {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--lu-row);
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+.s-point .s-tick {
+  margin-top: 1px;
+}
+.s-point [aria-checked='true'] > span {
+  color: var(--lu-dim);
+}
+.s-said {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lu-line);
+}
+.s-said > small {
+  color: var(--lu-dim);
+}
+.s-said > p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.s-last {
+  padding: 12px var(--lu-pad) 20px;
+}
+.s-menu {
+  padding: 6px 0;
+}
+.lu .s-menu > .lu-sub {
+  margin: 0;
+  padding: 6px 12px 3px;
+}
+.lu .s-menu > .lu-item {
+  padding-left: 12px;
+}
+/* what the person said, beside what came of it */
+.s-wish {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--lu-line);
+  color: var(--lu-dim);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.s-wish > small {
+  display: block;
+  font-size: 12px;
+}

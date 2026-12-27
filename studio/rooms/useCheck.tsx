@@ -8,6 +8,9 @@ import { Seg } from '../parts/Chips'
 import { Group } from '../parts/Groups'
 import { List } from '../parts/List'
 import { TextArea } from '../parts/Text'
+import type { PlanCard } from '../plan'
+import { day } from './day'
+import { forget, useDraft } from './useDraft'
 
 const STATE: Record<Verdict, string> = { open: 'To look at', again: 'Not yet', good: 'Good' }
 /** The game itself, or a picture. Null for a thing of the Studio. */
@@ -21,13 +24,10 @@ const plain = (what: string) =>
       <img src={`/__backlot/picture?file=${encodeURIComponent(what)}`} alt="What it looks like" />
     </div>
   ) : null
-const day = (at: string) =>
-  new Date(at).toLocaleString('en', {
-    ...{ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
-  })
 type SayIt = (state: Verdict, words: string) => Promise<void>
-function Judge({ card, say }: { card: Card; say: SayIt }) {
-  const [words, set] = useState('')
+type Judged = { card: Card; say: SayIt; wish?: PlanCard; toPlan?: (id: string) => void }
+function Judge({ card, say, wish, toPlan }: Judged) {
+  const [words, set] = useDraft(`check/${card.id}`)
   const before = [
     ...(card.words ? [{ said: card.said ?? card.at, state: card.state, words: card.words }] : []),
     ...(card.before ?? []),
@@ -38,6 +38,17 @@ function Judge({ card, say }: { card: Card; say: SayIt }) {
         <p>{card.note || (card.asked ? 'A remark of your own.' : 'Nothing was said about it.')}</p>
         {card.state !== 'open' && (
           <Badge how={card.state === 'good' ? 'good' : 'bad'}>{STATE[card.state]}</Badge>
+        )}
+        {wish?.words && wish.words !== card.words && (
+          <blockquote className="s-wish">
+            <small>You wanted</small>
+            {wish.words}
+          </blockquote>
+        )}
+        {wish && toPlan && (
+          <Btn kind="quiet" press={() => toPlan(wish.id)}>
+            Its card in the plan
+          </Btn>
         )}
       </div>
       {!!before.length && (
@@ -53,7 +64,7 @@ function Judge({ card, say }: { card: Card; say: SayIt }) {
         <TextArea
           aria-label="What is not right yet"
           placeholder="What is not right yet?"
-          rows={4}
+          rows={3}
           value={words}
           onChange={(e) => set(e.target.value)}
         />
@@ -77,9 +88,12 @@ type Props = {
   /** A thing of the Studio, such as robot/run: how it is called, and how it is shown. */
   nameOf: (what: string) => string
   show: (what: string) => ReactNode
+  /** The card of the plan it answers, and the way there. A Studio without a plan has neither. */
+  wish?: (review: string) => PlanCard | undefined
+  toPlan?: (id: string) => void
 }
 /** All of a room but its frame: hand it to <Room>. */
-export function useCheck({ cards, read, now, go, nameOf, show }: Props) {
+export function useCheck({ cards, read, now, go, nameOf, show, wish, toPlan }: Props) {
   const sorted = (['open', 'again', 'good'] as const).flatMap((s) => cards.filter((c) => c.state === s)),
     card = cards.find((c) => c.id === now) ?? sorted[0],
     [picked, pick] = useState({ id: '', n: 0 }),
@@ -98,6 +112,7 @@ export function useCheck({ cards, read, now, go, nameOf, show }: Props) {
     say: SayIt = async (state, words) => {
       try {
         tell((await act('review_say', { id: card.id, state, words })).text)
+        forget(`check/${card.id}`)
         await read()
         const next = sorted.find((c) => c.state === 'open' && c.id !== card.id)
         go(next?.id ?? card.id)
@@ -124,7 +139,7 @@ export function useCheck({ cards, read, now, go, nameOf, show }: Props) {
         on={go}
       />
     ),
-    right: { other: <Judge key={card.id + card.state} {...{ card, say }} />, close: () => {} },
+    right: { other: <Judge key={card.id + card.state} {...{ card, say, toPlan }} wish={wish?.(card.id)} /> },
     children: <Fragment key={card.id + n}>{plain(what) ?? show(what)}</Fragment>,
   }
 }

@@ -77,7 +77,9 @@ export function follow(p: Project, review: string, to: Column, by: Who, words = 
         const c = findCard(all, id),
           next = words ? { ...c, notes: [...c.notes, note(by, words)] } : c,
           put = all.map((q) => (q === c ? next : q))
-        return c.column === to ? put : moved(put, id, to)
+        // what is not right yet comes before anything new
+        const before = to === 'doing' ? all.find((q) => q.column === to)?.id : undefined
+        return c.column === to ? put : moved(put, id, to, before)
       }, cards),
     )
   return own.map((c) => c.title)

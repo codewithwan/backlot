@@ -1,4 +1,5 @@
 @import '../lens/ui/ui.css';
+@import './side.css';
 
 /* what only the Studio has: everything else comes from lens/ui */
 .s-list {
@@ -79,11 +80,11 @@
   background: var(--lu-field);
   cursor: pointer;
 }
-.s-tick[aria-checked='true'] {
+:is(.s-tick[aria-checked='true'], [aria-checked='true'] > .s-tick) {
   border-color: var(--lu-accent);
   background: var(--lu-accent);
 }
-.s-tick[aria-checked='true']::after {
+:is(.s-tick[aria-checked='true'], [aria-checked='true'] > .s-tick)::after {
   content: '';
   position: absolute;
   inset: 1px 4px 3px;
@@ -169,5 +170,5 @@
   gap: 8px;
 }
 .lu .s-say .lu-btn {
-  min-height: 36px;
+  min-height: max(36px, var(--lu-row));
 }

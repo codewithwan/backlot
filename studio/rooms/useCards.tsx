@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { Card } from '../../deeds/review'
 import { act } from '../client'
+import { useFresh } from './useFresh'
 
-/** All of them, and read again whenever the file changes. */
+/** All that was put up, and read again whenever the file changes. */
 export function useCards() {
   const [cards, set] = useState<Card[]>([]),
     read = useCallback(
@@ -13,14 +14,6 @@ export function useCards() {
         ),
       [],
     )
-  useEffect(() => {
-    void read()
-    addEventListener('focus', read)
-    import.meta.hot?.on('backlot:changed', read)
-    return () => {
-      removeEventListener('focus', read)
-      import.meta.hot?.off('backlot:changed', read)
-    }
-  }, [read])
+  useFresh(read)
   return { cards, read }
 }
