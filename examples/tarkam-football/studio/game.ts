@@ -117,7 +117,7 @@ export function game(moment: string): Made {
   frame(show.scene, [x, size * 0.32, ahead * street.match.dir(0), size])
   return {
     object: show.scene,
-    film: () => show.film,
+    film: () => show.grade,
     step: (secs) => {
       helps?.()
       show.step(secs, camera)

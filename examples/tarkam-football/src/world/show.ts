@@ -71,11 +71,11 @@ export class Show implements World {
     this.player.object.position.x = -CAMERA.round
   }
   /** How it is filmed: that belongs to the evening. */
-  film = { glow: 0, tone: 0, exposure: 1, corners: 0.08 }
+  grade = { glow: 0, tone: 0, exposure: 1, corners: 0.08 }
   /** What kind of evening it is. */
   air(mood: Mood) {
     const { glow, tone, exposure } = airOf(mood)
-    Object.assign(this.film, { glow, tone, exposure })
+    Object.assign(this.grade, { glow, tone, exposure })
     this.weather.set(mood)
     this.dust.wet = this.weather.wet
     around(mood)

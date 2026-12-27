@@ -18,7 +18,7 @@ export interface World {
   scene: THREE.Scene
   /** Moves everything on by so many seconds, and says with the camera from where it is seen. */
   step(secs: number, camera: THREE.PerspectiveCamera): void
-  /** How it is filmed. The Studio uses it too; what `<View>` says wins. */ film?: Film
+  /** How it is filmed. The Studio uses it too; what `<View>` says wins. */ grade?: Film
   dispose?(): void
 }
 /** A picture that took very long, such as after the window was hidden, is not one great leap. */
@@ -31,7 +31,7 @@ function Inside({ world, ...said }: { world: World } & Film) {
   useEffect(() => () => soft?.dispose(), [soft])
   useFrame((_, secs) => {
     world.step(Math.min(MOST, secs), camera as THREE.PerspectiveCamera)
-    const own = world.film,
+    const own = world.grade,
       { glow = own?.glow ?? 0, corners = own?.corners ?? 0 } = said,
       { tone = own?.tone ?? 0, exposure = own?.exposure ?? 1 } = said,
       film = { glow, edge: corners }

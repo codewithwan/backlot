@@ -45,7 +45,7 @@ export function worldThing(
       return {
         object: w.scene,
         step: (secs) => w.step(secs, camera),
-        film: () => w.film,
+        film: () => w.grade,
         dispose: () => w.dispose?.(),
       }
     },

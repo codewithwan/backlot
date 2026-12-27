@@ -46,8 +46,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   mirror: { name: '07 Reflection: puddles show the world', mood: 'puddles', at: [-6.9, 0.4, 3.4, 2], find: (s) => named(s, 'water').flatMap((o) => lend(o.userData, 'mirror', undefined)) },
   rim: { name: '08 Rim: a line of light around the body', mood: 'dusk', at: FACE, find: (s) => surface(s, 'rim') },
   fog: { name: '09 Fog: far things take the colour of the air', mood: 'rain', at: [-3, 1.2, -4, 4], find: (s) => lend(s.scene, 'fog') },
-  bloom: { name: '10 Bloom: lamps glow', mood: 'dusk', at: [-6, 2.4, -9, 5], find: (s) => lend(s.film, 'glow', 0) },
-  aces: { name: '11 ACES: colours like on film', at: [-3, 1.2, -4, 4], find: (s) => lend(s.film, 'tone', 0) },
+  bloom: { name: '10 Bloom: lamps glow', mood: 'dusk', at: [-6, 2.4, -9, 5], find: (s) => lend(s.grade, 'glow', 0) },
+  aces: { name: '11 ACES: colours like on film', at: [-3, 1.2, -4, 4], find: (s) => lend(s.grade, 'tone', 0) },
 }
 /** So long it stays as it is. */
 const STAY = 1.5
@@ -61,7 +61,7 @@ export function technique(moment: string): Made {
     parts: Switch[] | null = null
   return {
     object: show.scene,
-    film: () => show.film,
+    film: () => show.grade,
     signals: () => ({ on: +on }),
     step: (secs) => {
       show.step(secs, camera)
