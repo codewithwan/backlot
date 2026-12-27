@@ -1,5 +1,28 @@
 # Changes
 
+## 0.5.0
+
+Backlot is open source now, under the MIT licence, and nobody needs an invitation, Rust or the GitHub CLI to begin on a Mac with an Apple chip: the ready engine is fetched by itself. In `examples/tarkam-football` lies a whole game to look into.
+
+The Studio has two new rooms:
+
+- **Plan**: a board with every wish as a card, from the first idea to done. Claude writes a wish down before it makes anything, and what you call "not yet" goes back to the front. The tools are `plan_read`, `plan_add`, `plan_move`, `plan_note` and `plan_edit`.
+- **Screens**: every page of the game as a picture, and which button leads where. They are written down in a file that `screens` in `backlot.json` names. `backlot screens_look` takes the pictures anew at four sizes and says which button is too small, lies on another one or runs out of the window, and which text nobody can read. In a walk, `fits('menu')` measures the same.
+- It fits every window, from a phone to a wide screen.
+
+The engine draws three more things, the same as in a browser:
+
+- `soft(material)` lets light into skin, wax and leaves, and `rim(material)` puts a thin light along the outline.
+- `<View tone={0.6} exposure={1}>`: bright colours glow out softly like on film (ACES).
+- `grade` of a world says how it is filmed, so the Studio shows it as the game does. `mirror(mesh, { without })` leaves small things out of a reflection, which saves time.
+
+And:
+
+- `backlot new my-cup --from ../my-game` makes a new game out of another one, without its history, its plan and its keys.
+- [Words of the trade](docs/TERMS.md): bump mapping, bloom, easing and the others in plain words, and which one mends "it looks like plastic".
+- Three new skills for Claude: `terms`, `hud` and `sound`. A new game has them. For a game that is there already, copy them from `node_modules/backlot/template/.claude/skills/`, and `craft` and `finish` as well if you never changed them.
+- `backlot check` works in a folder with a space in its name.
+
 ## 0.4.0
 
 A game can take photos while it is played, and show them on its own pages.
