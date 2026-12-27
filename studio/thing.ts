@@ -1,6 +1,6 @@
 /** What a game tells the Studio: everything that can be looked at. One file, named `studio` in backlot.json, whose default export is `studio({...})`. */
 import * as THREE from 'three'
-import type { World } from '../kit/world'
+import type { Film, World } from '../kit/world'
 import type { Moment } from '../lens/target'
 
 export type Made = {
@@ -10,6 +10,7 @@ export type Made = {
     string,
     number
   >
+  /** How it is filmed, as `<View>` takes it: glow, corners, tone, exposure. */ film?: () => Film | undefined
   dispose?: () => void
 }
 export type Thing = {
@@ -41,7 +42,12 @@ export function worldThing(
     ...{ id, name, group: 'Worlds', ...more },
     make: (moment: string): Made => {
       const w = make(moment)
-      return { object: w.scene, step: (secs) => w.step(secs, camera), dispose: () => w.dispose?.() }
+      return {
+        object: w.scene,
+        step: (secs) => w.step(secs, camera),
+        film: () => w.film,
+        dispose: () => w.dispose?.(),
+      }
     },
   } satisfies Thing
 }

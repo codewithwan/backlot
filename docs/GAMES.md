@@ -87,7 +87,7 @@ The folder `examples/gallery` has one of everything. The same picture comes out 
 | Reflections | `scene.environment` or `envMap` with a picture of the whole surroundings; `sky()` makes one. `mirror(mesh)` turns something flat into water or a polished floor, two in sight at a time. `without` says what it may leave out: everything else is drawn a second time |
 | Surfaces | `soft(material)`: light goes a little way in, as into skin. `rim(material)`: a thin light along the outline |
 | Models | GLB: shapes, colours, PNG pictures, bones, recorded movement. `new Moves(model).play('run')` glides from one movement to the next |
-| Film | `<View glow={0.3} corners={0.25} tone={0.6} exposure={1}>`: bright things shine, corners are a little darker, and bright colours glow out softly like on film (ACES) |
+| Film | `<View glow={0.3} corners={0.25} tone={0.6} exposure={1}>`: bright things shine, corners are a little darker, and bright colours glow out softly like on film (ACES). As `film` of the world (`film = { glow: 0.3, tone: 0.6 }`) the Studio shows it as well |
 
 ## Photos
 

@@ -2,6 +2,8 @@
     the same one, so a person and an AI see the same. */
 import * as THREE from 'three'
 import { alike } from '../../kit/alike'
+import { Glow } from '../../kit/glow'
+import { LIGHT } from '../../kit/light'
 import { shadows, Sun } from '../../kit/shade'
 import type { Look, SoundFile, Target } from '../../lens/target'
 import {
@@ -30,6 +32,7 @@ const daylight = () => {
 export class Stage implements Target {
   private gl = alike(new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }))
   readonly canvas = this.gl.domElement
+  private soft = new Glow()
   private camera = new THREE.PerspectiveCamera(OPEN, 1.5, 0.05, 900)
   /** Around things that are no world of their own. */
   private room = new THREE.Scene()
@@ -153,10 +156,17 @@ export class Stage implements Target {
       scene.fog = null
     } else if (scene === this.room) scene.background = PLAIN
     this.grid.visible = look.whole
-    this.gl.render(scene, camera)
+    this.film(scene)
     // a world keeps what is its own
     scene.background = background
     scene.fog = fog
+  }
+  /** As the game films it, so that both look alike. */
+  private film(scene: THREE.Scene) {
+    const { glow = 0, corners = 0, tone = 0, exposure = 1 } = this.made?.film?.() ?? {}
+    LIGHT.uFilm.value.set(tone, exposure)
+    if (glow || corners) this.soft.draw(this.gl, scene, this.camera, { glow, edge: corners })
+    else this.gl.render(scene, this.camera)
   }
   points = () => {
     // a stone is allowed to stand still
@@ -171,6 +181,7 @@ export class Stage implements Target {
   count = () => ({ triangles: this.gl.info.render.triangles, draws: this.gl.info.render.calls })
   close() {
     this.drop()
+    this.soft.dispose()
     this.gl.dispose()
     // a page may only have a few of these, and gives them back late
     this.gl.forceContextLoss()
