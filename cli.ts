@@ -46,7 +46,7 @@ const port = () => {
 const who = () => (process.env.CLAUDECODE ? 'claude' : 'person')
 const OWN: Record<string, [about: string, run: () => Promise<unknown> | unknown]> = {
   new: [
-    '<folder> ["Name of the game"]: makes a new game',
+    '<folder> ["Name of the game"] [--from <folder of a game>]: makes a new game, also out of another one',
     async () => (await import('./build/new')).make(rest),
   ],
   studio: [
