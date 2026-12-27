@@ -73,10 +73,10 @@ const picture: Deed = {
 const run = async (
   p: Project,
   name: string,
-  cmd: string,
+  /** A folder may have a space in its name: then it has to be a list. */ cmd: string | string[],
   say: (l: string) => void,
 ): Promise<string | null> => {
-  const r = await sh(cmd.split(' '), p.root, say)
+  const r = await sh(typeof cmd === 'string' ? cmd.split(' ') : cmd, p.root, say)
   return r.code ? `${name}:\n${(r.out + r.err).trim().slice(-4000)}` : null
 }
 const local = (p: Project, name: string) => {
@@ -100,7 +100,7 @@ const check: Deed = {
       tsc = existsSync(p.at('tsconfig.json')) ? local(p, 'tsc') : null
     say('types and checks')
     const all = await Promise.all([
-      tsc && run(p, 'types', `${tsc} --noEmit`, () => {}),
+      tsc && run(p, 'types', [tsc, '--noEmit'], () => {}),
       p.s.check && run(p, 'check', p.s.check, say),
     ])
     wrong.push(...all.filter((w): w is string => !!w))
