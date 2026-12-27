@@ -8,6 +8,7 @@
   "assets": "public",
   "icon": "icon.png",
   "studio": "studio/index.ts",
+  "screens": "studio/screens.json",
   "values": ["src/values.json"],
   "walk": { "script": "test/walk.js", "frames": 420 }
 }

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "begin",
+    "name": "Begin",
+    "about": "What the game is called, and how to play",
+    "to": [{ "screen": "play", "by": "Play" }]
+  },
+  {
+    "id": "play",
+    "name": "Playing",
+    "about": "The island, and how many crystals are taken",
+    "after": "begin",
+    "steps": [{ "press": "Play" }, { "key": "KeyW", "for": 40 }],
+    "to": [{ "screen": "done", "by": "every crystal" }]
+  },
+  {
+    "id": "done",
+    "name": "Done",
+    "about": "The time it took, and the best one",
+    "after": "play",
+    "byHand": "Somebody has to take every crystal first",
+    "to": [{ "screen": "play", "by": "Again" }]
+  }
+]

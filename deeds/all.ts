@@ -7,6 +7,7 @@ import { LENS } from './lens'
 import { PLAN } from './plan'
 import { RELEASE } from './release'
 import { REVIEW } from './review'
+import { SCREENS } from './screens'
 import { VALUES } from './values'
 import { VERSIONS } from './versions'
 import { WINDOW } from './window'
@@ -17,6 +18,7 @@ export const DEEDS: readonly Deed[] = [
   ...WINDOW,
   ...PLAN,
   ...REVIEW,
+  ...SCREENS,
   ...LENS,
   ...VALUES,
   ...GIT,

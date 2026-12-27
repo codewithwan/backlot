@@ -21,6 +21,7 @@ export type Settings = {
   /** Pictures, sounds and models. */ assets?: string
   /** Files in there that players do not get, as regular expressions. */ leaveOut?: string[]
   /** What the Studio shows. */ studio?: string
+  /** A JSON file with the screens of the game and how one gets to them, for the room Screens: see docs/STUDIO.md. */ screens?: string
   /** JSON files whose numbers, colours and switches can be set in the Studio. */ values?: string[]
   /** A PNG of 1024 by 1024. */ icon?: string
   /** Icons that are ready: icon.icns, icon.ico, 128x128.png. */ icons?: string
