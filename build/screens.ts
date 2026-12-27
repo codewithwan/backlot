@@ -11,13 +11,15 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { HELP } from '../studio/help'
+import { faultsIn, TELL } from '../studio/measure'
 import { lengthOf, savesOf, type Screen, SIZES, wayScript, wayTo, wrongIn } from '../studio/screens'
 import { engine } from './engine'
 import { start } from './look'
 import { pack } from './pack'
 import type { Project } from './project'
 
-export type Shot = { screen: string; size: string; file: string; wrong: string }
+/** `wrong` = it could not be shown, `faults` = it is there, and something about it is not good. */
+export type Shot = { screen: string; size: string; file: string; wrong: string; faults: string[] }
 /** Read anew every time, so that a list which is being written shows at once. */
 export function readScreens(p: Project): { screens: Screen[]; wrong: string[] } {
   if (!p.s.screens) return { screens: [], wrong: [] }
@@ -63,7 +65,7 @@ async function one({ p, exe, game, all }: Trip, s: Screen, size: string): Promis
   mkdirSync(join(own, 'saves'), { recursive: true })
   for (const [name, from] of Object.entries(savesOf(all, s)))
     writeFileSync(join(own, 'saves', `${name}.json`), readFileSync(p.at(from)))
-  writeFileSync(script, HELP + wayScript(way))
+  writeFileSync(script, HELP + wayScript(way) + TELL)
   const { out, err, code } = await start(exe, [
       ...['--game', game, '--assets', p.assets, '--saves', join(own, 'saves'), '--test', script],
       ...['--size', size, '--frames', `${lengthOf(way, s.wait)}`, '--shot', fresh],
@@ -74,7 +76,7 @@ async function one({ p, exe, game, all }: Trip, s: Screen, size: string): Promis
   if (!code && existsSync(fresh)) renameSync(fresh, file)
   rmSync(own, { recursive: true, force: true })
   return {
-    ...{ screen: s.id, size, file },
+    ...{ screen: s.id, size, file, faults: faultsIn(out) },
     wrong: wrong || (out.includes('way done') ? '' : `it did not get there${waits ? `: it ${waits}` : ''}`),
   }
 }
@@ -108,7 +110,7 @@ export async function shoot(
       const shot = await one(trip, ...job)
       done.push(shot)
       say(
-        `${done.length} of ${jobs.length}: ${shot.screen} at ${shot.size}${shot.wrong && `, ${shot.wrong}`}`,
+        `${done.length} of ${jobs.length}: ${shot.screen} at ${shot.size}${shot.wrong && `, ${shot.wrong}`}${shot.faults.length ? `, ${shot.faults.length} to mend` : ''}`,
       )
     }
   }

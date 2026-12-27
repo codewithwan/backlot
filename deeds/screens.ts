@@ -41,7 +41,7 @@ const list: Deed = {
 const take: Deed = {
   name: 'screens_look',
   about:
-    'Takes the pictures of the screens anew, from the real engine and without a window, at 844x390, 1024x600, 1280x800 and 2560x1080. Says where one could not get to a screen.',
+    'Takes the pictures of the screens anew, from the real engine and without a window, at 844x390, 1024x600, 1280x800 and 2560x1080. Says where one could not get to a screen, and measures each: buttons outside the window, too small or on top of each other, text nobody can read.',
   asks: {
     ids: { kind: 'strings', about: 'Only these screens. Without it: all.' },
     sizes: { kind: 'strings', about: `Only these window sizes, such as ${Object.keys(SIZES)[0]}.` },
@@ -49,10 +49,10 @@ const take: Deed = {
   ...{ does: 'reads', slow: true },
   async run(p, { ids, sizes }, say) {
     const shots = await shoot(p, { ids: ids as string[], sizes: sizes as string[] }, say),
-      wrong = shots.filter((s) => s.wrong)
+      wrong = shots.filter((s) => s.wrong || s.faults.length)
     return {
       text: [
-        ...shots.map((s) => `${s.file}${s.wrong && `\n  ${s.wrong}`}`),
+        ...shots.map((s) => [s.file, s.wrong, ...s.faults].filter(Boolean).join('\n  ')),
         `${shots.length} taken${wrong.length ? `, ${wrong.length} not right` : ''}`,
       ].join('\n'),
       data: shots,
