@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { engine } from './door'
 import { alike } from './alike'
 import { Glow } from './glow'
+import { LIGHT } from './light'
 
 export interface World {
   /** Everything in it. Give it a `background` colour, lights and fog as in any scene of three.js. */
@@ -19,8 +20,10 @@ const MOST = 0.1
 type Film = {
   /** Bright things shine a little into their surroundings, 0 to 1. */ glow?: number
   /** Darker corners, 0 to 1. */ corners?: number
+  /** The curve of a film over all colours (ACES tone mapping), 0 to 1. Without it a colour is exactly what was set. */ tone?: number
+  /** How bright it is before that curve. */ exposure?: number
 }
-function Inside({ world, glow = 0, corners = 0 }: { world: World } & Film) {
+function Inside({ world, glow = 0, corners = 0, tone = 0, exposure = 1 }: { world: World } & Film) {
   const { gl, camera } = useThree(),
     soft = useMemo(() => (engine ? null : new Glow()), [])
   useEffect(() => () => world.dispose?.(), [world])
@@ -28,6 +31,7 @@ function Inside({ world, glow = 0, corners = 0 }: { world: World } & Film) {
   useFrame((_, secs) => {
     world.step(Math.min(MOST, secs), camera as THREE.PerspectiveCamera)
     const film = { glow, edge: corners }
+    LIGHT.uFilm.value.set(tone, exposure)
     if (soft && (glow || corners)) return soft.draw(gl, world.scene, camera, film)
     // our own engine does it by itself
     if (engine) (gl as unknown as { film: (f: typeof film) => void }).film(film)
@@ -35,7 +39,14 @@ function Inside({ world, glow = 0, corners = 0 }: { world: World } & Film) {
   }, 1)
   return null
 }
-export function View({ world, open = 50, glow, corners }: { world: World; open?: number } & Film) {
+export function View({
+  world,
+  open = 50,
+  glow,
+  corners,
+  tone,
+  exposure,
+}: { world: World; open?: number } & Film) {
   return (
     <Canvas
       flat
@@ -45,7 +56,7 @@ export function View({ world, open = 50, glow, corners }: { world: World; open?:
         if (!engine) alike(gl as unknown as THREE.WebGLRenderer)
       }}
     >
-      <Inside world={world} glow={glow} corners={corners} />
+      <Inside world={world} glow={glow} corners={corners} tone={tone} exposure={exposure} />
     </Canvas>
   )
 }

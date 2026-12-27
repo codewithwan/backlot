@@ -33,6 +33,9 @@ export const LIGHT = {
   uShadeHow: { value: fours(SHADES) },
   uEnv: { value: null as THREE.Texture | null },
   /** Its smallest copy, and how strong. */ uEnvHow: { value: new THREE.Vector2() },
+  /** How much of the curve of a film lies over the colours, and how long it is exposed. */ uFilm: {
+    value: new THREE.Vector2(0, 1),
+  },
 }
 /** A light with a shadow of its own, and which part of the picture belongs to it. */
 export type Casting = THREE.DirectionalLight | THREE.SpotLight

@@ -1,5 +1,5 @@
 /** One of everything the engine can draw, on a floor that shines. Whoever changes the renderer compares this in the engine and in a browser. */
-import { mirror, model, Moves, sky, Sun, type World } from 'backlot'
+import { mirror, model, Moves, rim, sky, soft, Sun, type World } from 'backlot'
 import * as THREE from 'three'
 
 const standard = (how: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(how)
@@ -69,6 +69,17 @@ export class Gallery implements World {
         [-1.1 + i * 1.1, 0.42, -2.1],
       )
     this.box()
+    // light goes into the first one like into wax, and catches the edge of the second
+    this.put(
+      new THREE.SphereGeometry(0.36, 48, 24),
+      soft(standard({ color: '#e8a07c', roughness: 0.6 }), { strength: 0.9 }),
+      [-1.7, 0.36, 1.5],
+    )
+    this.put(
+      new THREE.SphereGeometry(0.36, 48, 24),
+      rim(standard({ color: '#3a3f66', roughness: 0.7 }), { color: '#8fd0ff', strength: 0.9 }),
+      [1.5, 0.36, 1.7],
+    )
     this.lines()
     this.lamp()
   }

@@ -10,16 +10,21 @@ export type Mirror = {
   to: THREE.Matrix4
   /** strength, waves, time. */ how: THREE.Vector4
   camera: THREE.PerspectiveCamera
+  /** What it leaves out. */ without: (o: THREE.Object3D) => boolean
 }
 /** How many a scene may have in sight at once. */
 export const MIRRORS = 2
 export const mirrorOf = (o: THREE.Object3D) => o.userData.mirror as Mirror | undefined
 
-/** Makes a flat mesh into one. Its material keeps colour, picture and roughness: a rough one is blurred. */
-export function mirror<T extends THREE.Mesh>(mesh: T, { strength = 0.6, ripple = 0, size = 0.5 } = {}) {
+/** Makes a flat mesh into one. Its material keeps colour, picture and roughness: a rough one is blurred.
+    `without` = small things nobody misses in it, because everything else is drawn a second time. */
+export function mirror<T extends THREE.Mesh>(
+  mesh: T,
+  { strength = 0.6, ripple = 0, size = 0.5, without = (_: THREE.Object3D): boolean => false } = {},
+) {
   mesh.userData.mirror = {
     ...{ strength, ripple, size, texture: new THREE.Texture(), to: new THREE.Matrix4() },
-    ...{ how: new THREE.Vector4(), camera: new THREE.PerspectiveCamera() },
+    ...{ how: new THREE.Vector4(), camera: new THREE.PerspectiveCamera(), without },
   } satisfies Mirror
   return mesh
 }

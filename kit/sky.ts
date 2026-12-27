@@ -1,5 +1,7 @@
 /** A sky with colours from the horizon to the top, and a sun in it: to look at, and as surroundings that smooth things reflect. */
 import * as THREE from 'three'
+import { LIGHT } from './light'
+import { FILM } from './shader'
 
 type Colour = THREE.ColorRepresentation
 type Sky = {
@@ -54,6 +56,7 @@ export function sky(how: Sky = {}, radius = 400) {
       new THREE.ShaderMaterial({
         ...{ side: THREE.BackSide, depthWrite: false, vertexShader: DOME, fragmentShader: AIR },
         uniforms: {
+          uFilm: LIGHT.uFilm,
           uTop: { value: new THREE.Color(how.top ?? '#3f8fd6') },
           uHorizon: { value: new THREE.Color(how.horizon ?? '#d9eef5') },
           uGround: { value: new THREE.Color(how.ground ?? '#6f6a5e') },
@@ -72,12 +75,13 @@ void main() {
   vTo = position;
   gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.0);
 }`,
-  AIR = `uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uGround; uniform vec3 uSunOf; uniform vec4 uSunTo; varying vec3 vTo;
+  AIR = `uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uGround; uniform vec3 uSunOf; uniform vec4 uSunTo; uniform vec2 uFilm; varying vec3 vTo;
+${FILM}
 void main() {
   vec3 d = normalize(vTo);
   vec3 c = d.y >= 0.0 ? mix(uHorizon, uTop, 1.0 - pow(1.0 - d.y, 2.4)) : mix(uHorizon, uGround, 1.0 - pow(1.0 + d.y, 6.0));
   float near = dot(d, uSunTo.xyz), k = max(near, 0.0);
   float sun = smoothstep(1.0 - 0.0012 * uSunTo.w, 1.0 - 0.0008 * uSunTo.w, near) + pow(k, 64.0 / uSunTo.w) * 0.35 + pow(k, 8.0) * 0.12;
-  gl_FragColor = vec4(mix(c, uSunOf, min(1.0, sun)), 1.0);
+  gl_FragColor = vec4(filmed(mix(c, uSunOf, min(1.0, sun))), 1.0);
   #include <colorspace_fragment>
 }`

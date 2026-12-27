@@ -5,6 +5,7 @@ import { bonesOf, turn } from './bones'
 import { LIGHT, small } from './light'
 import { mirrorOf } from './mirror'
 import { distances, fragment, type Kind, vertex } from './shader'
+import { surfaceOf } from './surface'
 
 export type Thing = THREE.Mesh | THREE.Points | THREE.Sprite | THREE.Line
 /** What is drawn right now: what a light sees needs no light of its own, and a mirror never shows itself. */
@@ -42,15 +43,18 @@ function make(k: Kind, far: boolean) {
       ...{ uAlpha: { value: 1 }, uCut: { value: 0 }, uRough: { value: 1 }, uMetal: { value: 0 } },
       ...{ uSteps: { value: 0 }, uSize: { value: 1 }, uMapAt: { value: new THREE.Vector4(0, 0, 1, 1) } },
       /** How it is turned: cosine, sine, and its middle. */ uTurn: { value: new THREE.Vector4(1, 0, 0, 0) },
-      /** How strong its pictures are: nothing, corners, roughness, metal. */ uDepth: {
-        value: new THREE.Vector4(),
-      },
+      /** Whether the film lies over it, and how strong its pictures are: corners, roughness, metal. */ uDepth:
+        {
+          value: new THREE.Vector4(),
+        },
       ...(k.map && { uMap: { ...none } }),
       ...(k.normals && { uNormalMap: { ...none }, uBump: { value: new THREE.Vector2(1, 1) } }),
       ...(k.rough && { uRoughMap: { ...none } }),
       ...(k.glow && { uGlowMap: { ...none } }),
       ...(k.ao && { uAoMap: { ...none } }),
       ...(k.bones && { uBones: { ...none } }),
+      ...(k.soft && { uSoft: { ...none } }),
+      ...(k.rim && { uRim: { ...none } }),
       ...(k.mirror && { uMirror: { ...none }, uMirrorTo: { ...none }, uMirrorHow: { ...none } }),
     },
     shared: Record<string, unknown> = { ...LIGHT }
@@ -86,11 +90,13 @@ function kindOf(thing: Thing, m: Any, now: Now): Kind {
     env: lit && !!(m.envMap ?? now.env) && !m.isMeshToonMaterial,
     shade: only || (lit && now.shade && thing.receiveShadow),
     mirror: lit && !!now.mirrors?.has(thing),
+    soft: lit && !!surfaceOf(m)?.soft,
+    rim: lit && !!surfaceOf(m)?.rim,
   }
 }
 /** All of it in 32 bits, because this is asked for every thing in every picture. */
 const keyOf = (k: Kind, far: boolean) =>
-  k.bones * 65536 +
+  k.bones * 262144 +
   (+k.map |
     (+k.corners << 1) |
     (+k.copies << 2) |
@@ -106,7 +112,9 @@ const keyOf = (k: Kind, far: boolean) =>
     (+k.shade << 12) |
     (+k.mirror << 13) |
     (+k.only << 14) |
-    (+far << 15))
+    (+far << 15) |
+    (+k.soft << 16) |
+    (+k.rim << 17))
 /** How it lands on the picture, which may change while the game runs: something that begins to fade away. */
 const stateOf = (m: Any) =>
   +m.transparent | (+m.depthTest << 1) | (+m.depthWrite << 2) | (m.side << 3) | ((m.blending & 7) << 5)
@@ -121,7 +129,7 @@ export function twin(thing: Thing, now: Now = USUAL, i = 0): THREE.ShaderMateria
     whose = k.bones || k.mirror || k.sprite ? thing : m
   let own = twins.get(whose)
   if (!own) twins.set(whose, (own = new Map()))
-  const name = keyOf(k, now.far) + stateOf(m) * 2 ** 26 + (whose === m ? 0 : m.id * 2 ** 34)
+  const name = keyOf(k, now.far) + stateOf(m) * 2 ** 27 + (whose === m ? 0 : m.id * 2 ** 35)
   let t = own.get(name)
   if (!t) own.set(name, (t = make(k, now.far)))
   // many things wear the same one: once in a picture is enough
@@ -171,6 +179,8 @@ function follow(t: THREE.ShaderMaterial, m: Any, k: Kind, now: Now) {
   u.uSteps.value = m.isMeshToonMaterial ? 3 : 0
   if (k.points || k.sprite)
     u.uSize.value = (m.sizeAttenuation === false ? -1 : 1) * (k.sprite ? 1 : (m.size ?? 1))
+  if (k.soft) u.uSoft.value = surfaceOf(m)!.soft
+  if (k.rim) u.uRim.value = surfaceOf(m)!.rim
   pictures(u, m, k, now)
   t.transparent = m.transparent && !now.far
   t.blending = now.far ? THREE.NoBlending : m.blending
@@ -190,7 +200,7 @@ function pictures(u: THREE.ShaderMaterial['uniforms'], m: Any, k: Kind, now: Now
   if (k.rough) u.uRoughMap.value = m.roughnessMap ?? m.metalnessMap
   if (k.glow) u.uGlowMap.value = m.emissiveMap
   if (k.ao) u.uAoMap.value = m.aoMap
-  u.uDepth.value.set(0, m.aoMapIntensity ?? 1, +!!m.roughnessMap, +!!m.metalnessMap)
+  u.uDepth.value.set(+(m.toneMapped !== false), m.aoMapIntensity ?? 1, +!!m.roughnessMap, +!!m.metalnessMap)
   if (!k.env) return
   const own = m.envMap ?? now.env!
   u.uEnv.value = own

@@ -104,7 +104,9 @@ class Easel {
       if (!from) continue
       const to = this.sheet(q.texture, w, h, false)
       gl.setRenderTarget(to)
-      without(mirrors, () => dressed(things, now, () => this.real(scene, from)))
+      without([...mirrors, ...things.filter(q.without)], () =>
+        dressed(things, now, () => this.real(scene, from)),
+      )
       own.set(m, to.texture)
     }
     const names = [...own].map(([m, t]) => {

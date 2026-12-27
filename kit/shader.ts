@@ -19,7 +19,19 @@ export type Kind = {
   /** Shadows fall on it. */ shade: boolean
   mirror: boolean
   /** Nothing but the shadow that falls on it: THREE.ShadowMaterial. */ only: boolean
+  /** Light goes a little way into it, see kit/surface.ts. */ soft: boolean
+  /** Its edge catches light. */ rim: boolean
 }
+/** The curve of a film (ACES, as Narkowicz fitted it): bright things glow out softly instead of being cut off, dark ones keep their depth. */
+export const FILM = `vec3 filmed(vec3 c) {
+  vec3 x = max(c, vec3(0.0)) * uFilm.y;
+  return uFilm.x > 0.0 ? mix(c, clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0), uFilm.x) : c;
+}
+vec3 unfilmed(vec3 y) {
+  y = clamp(y, 0.0, 1.0);
+  vec3 a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y, x = (sqrt(max(b * b + 0.56 * a * y, vec3(0.0))) - b) / (2.0 * a);
+  return uFilm.x > 0.0 ? mix(y, x / uFilm.y, uFilm.x) : y;
+}`
 const BONES = (n: number) => `
 uniform vec4 uBones[${n * 3}];
 vec4 rowOf(int k) {
@@ -96,6 +108,13 @@ float shaded(float which, vec3 n, vec3 l) {
   if (uSteps > 0.5) free = smoothstep(0.35, 0.65, free);
   return 1.0 - (1.0 - free) * edge * abs(how.z);
 }`
+/** Light that goes in bleeds past the line where it would end, red the furthest, and so does the edge of the shadow a shape throws on itself. */
+const SOFT = (
+  k: Kind,
+) => `float bent = dot(n, uSunTo[i].xyz), d = max(0.0, bent), free = ${k.shade ? 'shaded(uSunTo[i].w, skin, uSunTo[i].xyz)' : '1.0'};
+    vec3 deep = uSoft.rgb * uSoft.w${k.rough ? ' * worn.r' : ''}, bleed = clamp((vec3(bent) + deep) / (1.0 + deep), 0.0, 1.0);
+    light += uSunOf[i] * bleed * mix(vec3(free), vec3(1.0), deep * smoothstep(0.35, -0.1, bent));
+    d *= free;`
 const LIT = (k: Kind) => `
   vec3 bare = c.rgb * (1.0 - metal * 0.7), gloss = mix(vec3(0.04), c.rgb, metal);
   float sharp = exp2(mix(9.0, 1.0, rough)), shiny = (1.0 - rough) * (1.0 - rough);
@@ -108,8 +127,12 @@ const LIT = (k: Kind) => `
   }
   ${k.ao ? 'float hollow = mix(1.0, texture2D(uAoMap, vUv).r, uDepth.y); light *= hollow; spark *= hollow;' : ''}
   for (int i = 0; i < ${SUNS}; i++) {
-    float d = stepped(max(0.0, dot(n, uSunTo[i].xyz)))${k.shade ? ' * shaded(uSunTo[i].w, skin, uSunTo[i].xyz)' : ''};
-    light += uSunOf[i] * d;
+    ${
+      k.soft
+        ? SOFT(k)
+        : `float d = stepped(max(0.0, dot(n, uSunTo[i].xyz)))${k.shade ? ' * shaded(uSunTo[i].w, skin, uSunTo[i].xyz)' : ''};
+    light += uSunOf[i] * d;`
+    }
     spark += uSunOf[i] * gloss * shiny * 4.0 * pow(max(0.0, dot(n, normalize(uSunTo[i].xyz + eye))), sharp) * ${k.shade ? 'd' : 'step(0.001, d)'};
   }
   for (int i = 0; i < ${LAMPS}; i++) {
@@ -121,7 +144,11 @@ const LIT = (k: Kind) => `
     ${k.shade ? 'if (d > 0.0001) d *= shaded(uLampCone[i].y, skin, l);' : ''}
     light += uLampOf[i] * d;
   }
-  c.rgb = bare * light / 3.14159 + spark / 3.14159;`
+  c.rgb = bare * light / 3.14159 + spark / 3.14159;${
+    k.rim
+      ? '\n  c.rgb += uRim.rgb * pow(1.0 - clamp(dot(n, eye), 0.0, 1.0), uRim.w) * (0.35 + 0.65 * clamp(n.y * 0.5 + 0.5, 0.0, 1.0));'
+      : ''
+  }`
 /** Small bumps from a picture, without anything more than the shape and its uv. */
 const BUMPS = `
   vec3 px = dFdx(vAt), py = dFdy(vAt), dent = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
@@ -145,6 +172,8 @@ const MIRROR = `
     vec2 by = vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * rough * 0.008;
     seen += pow(texture2D(uMirror, clamp(back + by, 0.001, 0.999)).rgb, vec3(2.2)) / 9.0;
   }
+  // what a mirror shows went through the film already
+  seen = unfilmed(seen);
   c.rgb = mix(c.rgb, seen, uMirrorHow.x * mix(0.45, 1.0, pow(1.0 - clamp(dot(n, eye), 0.0, 1.0), 2.0)));`
 const PICTURES = (k: Kind) =>
   [
@@ -171,9 +200,10 @@ const SKIN = (k: Kind) => `
 export const fragment = (k: Kind) => `
 uniform vec3 uColor; uniform vec3 uGlow; uniform float uAlpha; uniform float uCut; uniform float uRough; uniform float uMetal; uniform float uSteps; uniform vec4 uDepth;
 uniform vec3 uAir; uniform vec3 uSky; uniform vec3 uGround; uniform vec4 uSunTo[${SUNS}]; uniform vec3 uSunOf[${SUNS}];
-uniform vec4 uLampAt[${LAMPS}]; uniform vec3 uLampOf[${LAMPS}]; uniform vec4 uLampTo[${LAMPS}]; uniform vec2 uLampCone[${LAMPS}]; uniform vec3 uFog; uniform vec3 uFar;
+uniform vec4 uLampAt[${LAMPS}]; uniform vec3 uLampOf[${LAMPS}]; uniform vec4 uLampTo[${LAMPS}]; uniform vec2 uLampCone[${LAMPS}]; uniform vec3 uFog; uniform vec3 uFar; uniform vec2 uFilm;${k.soft ? ' uniform vec4 uSoft;' : ''}${k.rim ? ' uniform vec4 uRim;' : ''}
 varying vec3 vAt; varying vec3 vNormal; varying vec2 vUv; varying vec3 vTint;
 ${PICTURES(k)}
+${FILM}
 float stepped(float d) { return uSteps > 0.5 ? floor(d * uSteps + 0.5) / uSteps : d; }
 void main() {
   vec4 c = vec4(uColor * vTint, uAlpha);
@@ -183,6 +213,7 @@ void main() {
   c.rgb += uGlow${k.glow ? ' * pow(texture2D(uGlowMap, vUv).rgb, vec3(2.2))' : ''};
   float away = distance(cameraPosition, vAt), hid = uFar.z > 0.0 ? 1.0 - exp(-uFar.z * uFar.z * away * away) : uFar.y > 0.0 ? smoothstep(uFar.x, uFar.y, away) : 0.0;
   c.rgb = mix(c.rgb, uFog, hid);
+  if (uDepth.x > 0.5) c.rgb = filmed(c.rgb);
   gl_FragColor = c;
   #include <colorspace_fragment>
 }`

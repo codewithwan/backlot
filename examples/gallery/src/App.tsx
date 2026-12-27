@@ -7,7 +7,7 @@ export default function App() {
   useEffect(() => void world.load(), [world])
   return (
     <main style={{ position: 'fixed', inset: 0 }}>
-      <View world={world} open={42} glow={0.35} corners={0.3} />
+      <View world={world} open={42} glow={0.35} corners={0.3} tone={0.5} />
     </main>
   )
 }

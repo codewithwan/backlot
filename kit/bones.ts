@@ -1,13 +1,18 @@
 /** Bones of a SkinnedMesh as the shader wants them: three rows for each, and with them a corner goes straight to its place in the world. */
 import * as THREE from 'three'
 
+/** A skeleton that knows already where its bones are: three rows for each, straight from the shape as it was made to its place in the world. For
+    crowds whose movements were worked out before. */
+export type Ready = THREE.Skeleton & { rows?: Float32Array }
 type Known = { rows: Float32Array; inverse: THREE.Matrix4[]; at: number; of: THREE.Skeleton }
 const known = new WeakMap<THREE.SkinnedMesh, Known>()
 /** Goes up by one with every picture, so nobody is worked out twice for shadow, mirror and view. */
 export const turn = { now: 0 }
 
 export function bonesOf(mesh: THREE.SkinnedMesh) {
-  const { skeleton, bindMatrix } = mesh
+  const { skeleton, bindMatrix } = mesh,
+    { rows: ready } = skeleton as Ready
+  if (ready) return ready
   let k = known.get(mesh)
   if (!k || k.of !== skeleton) {
     const inverse = skeleton.boneInverses.map((m) => m.clone().multiply(bindMatrix))

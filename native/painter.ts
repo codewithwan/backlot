@@ -178,7 +178,7 @@ export class Painter {
     this.apart(q.texture, w, h, back, () => {
       this.stand(from, 0, 0, w, h, false)
       this.all(
-        this.search(scene, this.side, (t) => !mirrorOf(t)),
+        this.search(scene, this.side, (t) => !mirrorOf(t) && !q.without(t)),
         now,
       )
     })
