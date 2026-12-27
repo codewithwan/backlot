@@ -20,6 +20,16 @@ const PLAY = `globalThis.test = (n) => {
   for (const [k, from, to] of [['KeyS', 40, 130], ['KeyD', 131, 190], ['KeyW', 200, 400]])
     if (n === from || n === to) key(k, n === from)
 }`
+/** What was wanted, and what it is about. */
+const WISHES = [
+  [
+    'Water that mirrors the island',
+    'the sea should be like a mirror, with the sky and the trees in it',
+    'ground',
+  ],
+  ['Taking a crystal feels good', 'when i take one it has to feel great, with a sound', 'crystal/take'],
+  ['The robot runs softer', 'it runs so stiff, the arms do not move', 'robot/run'],
+]
 /** A few days of work on it, so the Studio has something to show. */
 const WORK = [
   ['git', 'add', '-A'],
@@ -28,6 +38,10 @@ const WORK = [
   ['git', 'commit', '-qam', 'feat(robot): it jumps higher'],
   ['backlot', 'set_value', 'camera.far', '9.5'],
   ['git', 'commit', '-qam', 'fix(camera): the island fits into the picture'],
+  ...WISHES.map(([title, words, about]) => [
+    ...['backlot', 'plan_add', '--title', title, '--words', words, '--about', about],
+    ...['--column', 'doing'],
+  ]),
   ...[
     ['Water that mirrors the island', 'Sky and trees show in the sea. Is it too much, or right?', 'play'],
     ['Crystals', 'How they shoot up when they are taken.', 'crystal/take,crystal/float'],
@@ -36,17 +50,42 @@ const WORK = [
       'It leans into the turn, and its arms swing wider. Look at the feet: they should not slide.',
       'robot/run,play',
     ],
-  ].map(([title, note, at]) => ['backlot', 'review_show', '--title', title, '--note', note, '--look', at]),
+  ].map(([title, note, at], i) => [
+    ...['backlot', 'review_show', '--title', title, '--note', note, '--look', at],
+    ...['--card', WISHES[i][0].toLowerCase().replaceAll(' ', '-')],
+  ]),
   ['backlot', 'review_say', '--id', 'crystals', '--state', 'good'],
+  [
+    'backlot',
+    'review_say',
+    '--id',
+    'water-that-mirrors-the-island',
+    '--state',
+    'again',
+    '--words',
+    'too blue',
+  ],
+  ['backlot', 'plan_note', 'the-robot-runs-softer', 'The arms have a speed of their own now.'],
+  ...[
+    ['a pause button', 'next', 'screen:play'],
+    ['the first screen is too plain', 'next', 'screen:begin'],
+    ['rain in the afternoon, and puddles', 'ideas', 'island'],
+    ['a second island behind the first one', 'ideas', 'island'],
+  ].map(([words, column, about]) => [
+    ...['backlot', 'plan_add', '--words', words, '--column', column, '--about', about],
+  ]),
   ['git', 'add', '-A'],
   ['git', 'commit', '-qm', 'chore: three things to look at'],
   ['backlot', 'set_value', 'island.trees', '18'],
+  ['backlot', 'screens_look'],
 ]
 const STUDIO: [name: string, place: string, secs: number][] = [
   ['check', 'check/the-robot-runs', 4],
   ['things', 'things/robot/jump', 4],
   ['film', 'film/robot/run', 9],
   ['git', 'git', 3],
+  ['plan', 'plan', 3],
+  ['screens', 'screens', 3],
 ]
 async function keep(png: string, name: string, wide: number) {
   const to = join(OUT, `${name}.jpg`),

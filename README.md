@@ -59,7 +59,8 @@ Then open the folder in Claude Code and say what you want. The tools are found b
 | [Working](docs/WORKING.md) | Who does what, commits, versions |
 | [Craft](docs/CRAFT.md) | How to make something great: shape, light, colour, movement, camera, feel, sound |
 | [Games](docs/GAMES.md) | `backlot.json`, the world, menus, sound, saves; what the engine can draw and what it can not |
-| [Studio](docs/STUDIO.md) | The rooms, and how to show your own things |
+| [Studio](docs/STUDIO.md) | The rooms, the plan, the screens, and how to show your own things |
+| [Examples](docs/EXAMPLES.md) | A new game out of one that is there, and how a game becomes an example |
 | [MCP](docs/MCP.md) | Every tool Claude gets |
 | [Lens](docs/LENS.md) | Films and measures of movement and sound |
 | [Builds](docs/BUILDS.md) | The finished app |

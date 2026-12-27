@@ -26,7 +26,14 @@ The same words work in a terminal (`backlot look`, `backlot set_value robot.spee
 | `log` | What the window of `backlot dev` said last: mistakes stand here. | looks |
 | `window` | Opens the game in a real window on the screen of whoever works here, where every change plays at once; with `close` it goes away again. | changes files here |
 | `review_read` | What the person said about everything that was put up. | looks |
-| `review_show` | Puts something up for the person to look at, in the room Check. | changes files here |
+| `review_show` | Puts something up for the person to look at, in the room Check: things, screens (`screen:menu`), the game or a picture. `card` is its card in the plan, which goes to To check with it. | changes files here |
+| `plan_read` | Every wish of the person as a card, in the columns of the plan, with their own words. Read it before you begin. | looks |
+| `plan_add` | Writes a wish into the plan before anything is made: `words` letter by letter, `title`, `kind`, `column` (`ideas`, `next`, `doing`), `about`, `points`. | changes files here |
+| `plan_move` | Puts a card, `id`, into another column, `to`, before another one with `before`. `seen` is its `rev` as you read it: refused when somebody changed it since. | changes files here |
+| `plan_note` | Writes on a card, `id`: a note in `text`, points that are true now in `tick` (or no more, `untick`), `commits`. | changes files here |
+| `plan_edit` | Changes `title`, `kind`, `about` or `points` of a card, `id`. The words are the person's. | changes files here |
+| `screens` | The screens of the game, how one gets to each, and which have a picture. | looks |
+| `screens_look` | Takes the pictures of the screens anew from the real engine, without a window: all, or `ids`, in all four `sizes` or some. | looks |
 | `things` | Everything in the Studio that can be looked at: group, id, name and its moments. | looks |
 | `film` | One picture with a thing at several moments in a row, the speed as a curve, and where its movement jumps, stops or shakes. | looks |
 | `judge` | Only the verdict about movement, for everything or for some, the worst first. | looks |
@@ -36,7 +43,7 @@ The same words work in a terminal (`backlot look`, `backlot set_value robot.spee
 | `git_state` | Which branch, how far ahead or behind, and which files changed. | looks |
 | `git_diff` | What changed line by line: in one file, in everything, or in one commit. | looks |
 | `git_log` | The last commits of this branch, newest first. | looks |
-| `git_commit` | Keeps the changed files, all or only those named, with a line in the form `feat(robot): it can swim`. | changes files here |
+| `git_commit` | Keeps the changed files, all or only those named, with a line in the form `feat(robot): it can swim`. With `card` the commit stands on its card in the plan. | changes files here |
 | `git_branch` | Lists the branches, or goes to one. | changes files here |
 | `git_aside` | Puts changed files aside, or takes the last ones that were put aside back. | changes files here |
 | `git_push` | Sends the commits of this branch to the remote, for example GitHub. | sends to others |
@@ -45,6 +52,6 @@ The same words work in a terminal (`backlot look`, `backlot set_value robot.spee
 | `versions` | The version of Backlot this game uses, and whether there is a newer one. | looks |
 | `update` | Takes this game to the newest Backlot, or to the version named, also an older one. | changes files here |
 
-`review_say`, the verdict, is in the Studio and the terminal only: an AI is not offered it. How both work together: [Working](WORKING.md).
+`review_say`, the verdict, is in the Studio and the terminal only: an AI is not offered it. For the same reason it cannot move a card to Done that waits for an answer, nor put one aside. How both work together: [Working](WORKING.md).
 
 It can not run a command of its own through this server, and nothing here deletes files. `git_push` is the only tool that sends anything to others, and Claude is told to ask first.
