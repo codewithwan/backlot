@@ -1,6 +1,8 @@
-/** Every place in the Studio has an address, so it can be sent to somebody: #things/hero/walk, #film/hero/walk, #git. */
+/** Every place in the Studio has an address, so it can be sent to somebody: #things/hero/walk, #film/hero/walk, #plan/red-hat, #screens/menu, #git. */
 export const ROOMS = [
   ['check', 'Check'],
+  ['plan', 'Plan'],
+  ['screens', 'Screens'],
   ['things', 'Things'],
   ['play', 'Play'],
   ['sounds', 'Sounds'],
@@ -15,5 +17,7 @@ export function readPlace(hash: string): Place {
     known = room === 'film' || ROOMS.some(([k]) => k === room)
   return { room: known ? (room as RoomId) : 'things', id, moment }
 }
+/** Rooms with something of their own in the address. */
+const HOLDS: RoomId[] = ['things', 'film', 'check', 'plan', 'screens']
 export const writePlace = ({ room, id, moment }: Place) =>
-  `#${[room, ...(room === 'things' || room === 'film' || room === 'check' ? [id, moment] : [])].filter(Boolean).map(encodeURIComponent).join('/')}`
+  `#${[room, ...(HOLDS.includes(room) ? [id, moment] : [])].filter(Boolean).map(encodeURIComponent).join('/')}`

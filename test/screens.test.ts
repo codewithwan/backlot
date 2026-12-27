@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BACKLOT } from '../build/project'
-import { HELP } from '../build/look'
+import { HELP } from '../studio/help'
 import { flow, lengthOf, savesOf, type Screen, type Step, wayScript, wayTo, wrongIn } from '../studio/screens'
 
 const LIST: Screen[] = [

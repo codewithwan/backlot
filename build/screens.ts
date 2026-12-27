@@ -10,9 +10,10 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { HELP } from '../studio/help'
 import { lengthOf, savesOf, type Screen, SIZES, wayScript, wayTo, wrongIn } from '../studio/screens'
 import { engine } from './engine'
-import { HELP, start } from './look'
+import { start } from './look'
 import { pack } from './pack'
 import type { Project } from './project'
 

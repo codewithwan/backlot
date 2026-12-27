@@ -92,9 +92,10 @@ const FIRST = 30,
 export const lengthOf = (way: readonly Step[], wait = 45) =>
   FIRST + way.reduce((n, q) => n + ('wait' in q ? q.wait : GAP + ('key' in q ? (q.for ?? 4) : 0)), 0) + wait
 /** Goes the way: `test(n)` is called before every picture. A button that is not there yet is waited for, `patience` pictures long. Says "way done"
-    when it has arrived. Needs `press` and `key`, see HELP in build/look.ts. */
+    and `arrived` when it has. Needs `press` and `key`, see help.ts. */
 export const wayScript = (way: readonly Step[], patience = 300) => `{
   const way = ${JSON.stringify(way)}
+  globalThis.arrived = false
   let at = 0, next = ${FIRST}, late = 0, held = '', done = false
   const there = (words) => [...document.querySelectorAll('button')].some((b) => !b.disabled && (b.textContent || b.getAttribute('aria-label') || '').trim() === words)
   globalThis.test = (n) => {
@@ -102,7 +103,7 @@ export const wayScript = (way: readonly Step[], patience = 300) => `{
     if (held) key(held, false)
     held = ''
     const q = way[at]
-    if (!q) return (done = true), console.log('way done')
+    if (!q) return (done = globalThis.arrived = true), console.log('way done')
     if (q.press && !there(q.press) && late++ < ${patience}) {
       if (late === 1) console.log('waits for the button "' + q.press + '", there is: ' + [...document.querySelectorAll('button')].map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim()).join(', '))
       return

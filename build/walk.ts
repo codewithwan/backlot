@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { join } from 'node:path'
 import { fill } from './bundle'
 import { engine } from './engine'
-import { HELP, start } from './look'
+import { HELP } from '../studio/help'
+import { start } from './look'
 import type { Project, Walk } from './project'
 
 /** A computer, a small laptop, a phone lying down, a wide screen. */

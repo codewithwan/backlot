@@ -1,10 +1,12 @@
 /** Pictures of the game without a window, so nobody at this computer is disturbed. */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { HELP } from '../studio/help'
 import { engine } from './engine'
 import { pack } from './pack'
 import type { Project } from './project'
 
+export { HELP }
 export type Look = {
   /** Such as 1280x800. */ size?: string
   /** Pictures before the one that is kept: 60 are a second. */ frames?: number
@@ -13,16 +15,6 @@ export type Look = {
   /** What was packed last time is good enough. */ ready?: boolean
   /** Saves to begin with, by name. */ saves?: Record<string, string>
 }
-/** What a script can do without knowing anything about the page. */
-export const HELP = `
-globalThis.press ??= (words) => {
-  const all = [...document.querySelectorAll('button')],
-    b = all.find((e) => (e.textContent || e.getAttribute('aria-label') || '').trim() === words)
-  if (!b) throw new Error('no button "' + words + '", only: ' + all.map((e) => e.textContent.trim()).join(', '))
-  b.click()
-};
-globalThis.key ??= (code, down) => input('key', code, down, false);
-`
 /** The answer of the program: what it said, and whether anything went wrong. */
 export async function start(exe: string, words: string[]) {
   const p = Bun.spawn([exe, ...words], { stdout: 'pipe', stderr: 'pipe' }),
