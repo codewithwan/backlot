@@ -8,12 +8,12 @@ People who make pictures have a word for everything. Somebody who only wants a g
 
 | | The word | What it does, in one line | What people say when it is missing |
 |---|---|---|---|
-| 1 | **Procedural noise** | Chance that is soft, worked out by a formula: spots, clouds, shores. Nothing repeats | "It looks like a pattern", "every puddle is a circle", "keliatan ngulang" |
+| 1 | **Procedural noise** | Chance that is soft, worked out by a formula: spots, clouds, shores. Nothing repeats | "It looks like a pattern", "every puddle is a circle", "I see the same spot again and again" |
 | 2 | **Bump mapping** (normal map) | A flat thing takes light as if it had cracks, weave or grain | "It is too smooth", "the ground is just a colour", "tanahnya rata banget" |
-| 3 | **Roughness map** | Says for every spot whether it is dull like cloth or shiny like a wet eye | "Everything looks like plastic", "kok kayak plastik semua" |
-| 4 | **Ambient occlusion** | It is darker where little light gets in: under a chin, between fingers, where a wall meets the ground | "It floats", "it looks pasted on", "kayak nempel doang" |
+| 3 | **Roughness map** | Says for every spot whether it is dull like cloth or shiny like a wet eye | "Everything looks like plastic", "like a toy out of a box" |
+| 4 | **Ambient occlusion** | It is darker where little light gets in: under a chin, between fingers, where a wall meets the ground | "It floats", "it looks pasted on", "it does not really stand there" |
 | 5 | **Directional shadow** | The sun comes from one side, and everything throws a shadow that way | "It has no weight", "where is the sun?", "ga ada bayangannya" |
-| 6 | **Subsurface scattering** | Light goes a little way into skin, wax and leaves, and comes out warm | "The skin is dead", "they look like dolls", "kulitnya kayak boneka" |
+| 6 | **Subsurface scattering** | Light goes a little way into skin, wax and leaves, and comes out warm | "The skin is dead", "they look like dolls", "the faces look like rubber" |
 | 7 | **Planar reflection** | Something flat shows what stands before it: puddles, a polished floor | "The water is just blue paint", "airnya ga mantul" |
 | 8 | **Fresnel rim** | A thin light along the outline, so a figure comes off its background | "I cannot see the player", "nyaru sama background" |
 | 9 | **Distance fog** | What is far takes the colour of the air | "The world just ends", "it is all equally sharp", "jauhnya ga kerasa" |
@@ -43,14 +43,14 @@ How each one is done here:
 | The word | In plain words | What people say when it is missing |
 |---|---|---|
 | **Anticipation** | It draws back before it goes | "He kicks out of nowhere", "tiba-tiba nendang" |
-| **Follow-through** | It goes on a little after the moment, and hangs behind | "Stiff", "kaku" |
+| **Follow-through** | It goes on a little after the moment, and hangs behind | "Stiff", "it stops dead" |
 | **Easing** | Nothing starts or stops at once | "Like a robot" |
 | **Blending** | One movement melts into the next | "It jumps", "patah-patah" |
 | **Inverse kinematics** | The hand goes to the ball and the arm follows, not the other way round | "The ball is not in his hands", "bolanya ngambang" |
-| **Foot sliding** | The feet go at another speed than the ground | "He skates", "kayak meluncur" |
+| **Foot sliding** | The feet go at another speed than the ground | "He skates", "it slides over the floor" |
 | **Contact frame** | The one picture where foot and ball touch. Everything is timed to it | "The ball leaves too late", "bolanya telat" |
 | **Hit stop** | Everything stands still for a blink when it counts | "It has no force", "ga berasa" |
-| **Skinning, bones** | A skeleton inside moves the skin. Without one, only the whole body can turn | "They stand there like ghosts", "kek pocong" |
+| **Skinning, bones** | A skeleton inside moves the skin. Without one, only the whole body can turn | "They stand there like ghosts", "they are wrapped in cloth" |
 
 ## Menus and what lies over the game
 

@@ -7,7 +7,7 @@ The person looks and judges. Everything else is yours. The whole of it stands in
 
 At the start: `plan_read` and `review_read`. What is "not yet" comes first, with the words of the person.
 
-**Every wish becomes a card before it is made**: `plan_add` with the words of the person as they said them, one card for each thing in a long message. `plan_move` to doing when you begin.
+**Every wish becomes a card before it is made**: `plan_add` with the words of the person as they said them (or in clean words, when `CLAUDE.md` asks for that), one card for each thing in a long message. `plan_move` to doing when you begin.
 
 At the end:
 

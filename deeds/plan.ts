@@ -64,7 +64,7 @@ const read: Deed = {
 const add: Deed = {
   name: 'plan_add',
   about:
-    'Writes a wish into the plan before anything is made. `words` is what the person said, letter by letter, in their language: do not tidy it. Several wishes in one message become several cards, each with the words that belong to it.',
+    'Writes a wish into the plan before anything is made. `words` is what the person said, letter by letter, in their language: do not tidy it, unless CLAUDE.md of the game asks for clean words in one language, as a public game does. Several wishes in one message become several cards, each with the words that belong to it.',
   asks: {
     words: { kind: 'string', about: 'What the person said. Leave it out when the thought is your own.' },
     title: { kind: 'string', about: 'A few words. Without it: the first sentence of the words.' },

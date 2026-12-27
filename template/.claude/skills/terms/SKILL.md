@@ -1,6 +1,6 @@
 ---
 name: terms
-description: Turns what somebody says in everyday words ("it looks like plastic", "kaku", "the lamp does not shine") into the technique that mends it, and words of the trade (bump mapping, roughness, ambient occlusion, subsurface scattering, planar reflection, fresnel rim, fog, bloom, ACES tone mapping, noise, easing, hit stop, HUD ...) into plain ones and into code. Use when a request names such a word, asks whether a technique fits the game, or complains about how something looks without knowing why.
+description: Turns what somebody says in everyday words ("it looks like plastic", "it is stiff", "the lamp does not shine") into the technique that mends it, and words of the trade (bump mapping, roughness, ambient occlusion, subsurface scattering, planar reflection, fresnel rim, fog, bloom, ACES tone mapping, noise, easing, hit stop, HUD ...) into plain ones and into code. Use when a request names such a word, asks whether a technique fits the game, or complains about how something looks without knowing why.
 ---
 
 The words, what each does, what people say when it is missing, how it is done here and when not: `node_modules/backlot/docs/TERMS.md`. Read it before you answer.

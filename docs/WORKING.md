@@ -28,7 +28,7 @@ You may turn the numbers in **Things** at any time. You need not know git: Claud
 ## For Claude
 
 1. **Begin** with `info`, `plan_read` and `review_read`. "Not yet" comes before anything new.
-2. **Write it down first.** Every wish becomes a card with `plan_add` before anything is made: the words of the person as they said them, also with their mistakes and in their language, and under `points` what has to be true at the end. Five wishes in one message are five cards. What is made now goes to `doing`.
+2. **Write it down first.** Every wish becomes a card with `plan_add` before anything is made: the words of the person as they said them, also with their mistakes and in their language, and under `points` what has to be true at the end. A public game may ask in its `CLAUDE.md` for clean words in one language instead: then nothing of the meaning gets lost, only the slang. Five wishes in one message are five cards. What is made now goes to `doing`.
 3. **Ask only what decides the look or the feeling**, and only when two answers lead to different games. Everything else you decide.
 4. **Make it** after the [craft](CRAFT.md), one thing at a time.
 5. **Look yourself.** `film` for a movement, `look` for the running game, more than one side, near and far. What you would not show, you do not put up.

@@ -22,14 +22,14 @@ beforeEach(() => {
 })
 describe('a card', () => {
   test('keeps what was said letter by letter, and is named after it', async () => {
-    const words = 'bisa berenang gasi?  Kayak ikan gitu,, "cepet"\nterus lompat'
+    const words = 'can it swim?  Like a fish,, "fast"\nand then it jumps'
     const { data } = await claude('plan_add', { words, column: 'next', points: ['It floats'] })
-    expect([data.id, data.title]).toEqual(['bisa-berenang-gasi', 'bisa berenang gasi?'])
+    expect([data.id, data.title]).toEqual(['can-it-swim', 'can it swim?'])
     expect(card(data.id).words).toBe(words)
     // what is empty is not written, so git shows only what there is
     expect(Object.keys(all()[0])).toEqual(['id', 'title', 'kind', 'column', 'words', 'at', 'points'])
     expect((await claude('plan_read')).text).toContain(
-      'Next\n  bisa berenang gasi? (bisa-berenang-gasi; feat, 0 of 1 points)',
+      'Next\n  can it swim? (can-it-swim; feat, 0 of 1 points)',
     )
   })
   test('is changed by both, but its words only by the person, and the old ones stay', async () => {
