@@ -48,15 +48,11 @@ async function fetched(to: string) {
   const hashes = existsSync(HASHES)
     ? (JSON.parse(readFileSync(HASHES, 'utf8')) as Record<string, string>)
     : {}
-  if (!hashes[KIND] || !Bun.which('gh')) return false
-  const p = Bun.spawn(
-    [
-      ...['gh', 'release', 'download', `v${VERSION}`, '--repo', REPO, '--pattern', fileName()],
-      ...['--output', `${to}.new`, '--clobber'],
-    ],
-    { stdout: 'ignore', stderr: 'ignore' },
-  )
-  if (await p.exited) return false
+  if (!hashes[KIND]) return false
+  const url = `https://github.com/${REPO}/releases/download/v${VERSION}/${fileName()}`,
+    got = await fetch(url).catch(() => null)
+  if (!got?.ok) return false
+  await Bun.write(`${to}.new`, await got.arrayBuffer())
   if (hashOf(`${to}.new`) !== hashes[KIND])
     throw new Error(`the engine that came from ${REPO} is not the one that was released: it is not used`)
   chmodSync(`${to}.new`, 0o755)
@@ -69,10 +65,12 @@ export async function engine(say: (words: string) => void = () => {}): Promise<s
   if (ours()) {
     const exe = join(ENGINE, 'target/release', EXE)
     if (existsSync(exe) && !newer(exe)) return exe
-    say('building the engine')
-    return cargo(join(ENGINE, 'target'))
-  }
-  await follow(SOURCE, BACKLOT)
+    // who only wants to try it has no Rust: then it is the one of the last version
+    if (Bun.which('cargo')) {
+      say('building the engine')
+      return cargo(join(ENGINE, 'target'))
+    }
+  } else await follow(SOURCE, BACKLOT)
   const dir = join(HOME, 'engine', VERSION),
     exe = join(dir, EXE)
   if (existsSync(exe)) return exe
